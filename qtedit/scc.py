@@ -11,8 +11,10 @@ import os
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QMessageBox
 
-from qtedit import vcs
+from qtedit import conflicts, merge_conflicts, vcs
 from qtedit.blame import Blame
+from qtedit.inline_blame import PREF as INLINE_BLAME_PREF
+from qtedit.inline_blame import InlineBlame
 from qtedit.menus import Command
 from qtedit.scc_dialogs import BranchesDialog, ConflictWindow
 
@@ -22,6 +24,24 @@ class SourceControl(QObject):
         super().__init__(window)
         self.window = window
         self._conflict_windows = {}  # path -> ConflictWindow
+        self.inline_blame = InlineBlame(window, lambda: bool(self._prefs().get(INLINE_BLAME_PREF, False)))
+
+    @staticmethod
+    def _prefs():
+        from qtedit.prefs import get_global_prefs
+        return get_global_prefs()
+
+    def editor_changed(self, editor):
+        """The current view changed: its inline blame and conflict marks."""
+        self.inline_blame.set_editor(editor)
+        if editor is not None and hasattr(editor, "current_text"):
+            merge_conflicts.marks_for(editor)
+
+    def file_loaded(self, editor):
+        """A file was opened or reloaded: mark its conflicts."""
+        marks = merge_conflicts.marks_for(editor)
+        if marks is not None:
+            marks.update()
 
     # Where things are ------------------------------------------------------------------
 
@@ -55,7 +75,89 @@ class SourceControl(QObject):
             "cmd_SCCbranches": Command(self.branches, enabled=lambda: self.root() is not None),
             "cmd_SCCresolveConflicts": Command(self.resolve_conflicts, enabled=self._has_conflicts),
             "cmd_SCCmergeAbort": Command(self.abort_merge, enabled=self._merging),
+            "cmd_SCCinlineBlame": Command(self.toggle_inline_blame,
+                                          checked=lambda: bool(self._prefs().get(INLINE_BLAME_PREF, False))),
+            "cmd_conflictAcceptCurrent": Command(lambda: self.accept(conflicts.OURS), enabled=self._in_conflict),
+            "cmd_conflictAcceptIncoming": Command(lambda: self.accept(conflicts.THEIRS), enabled=self._in_conflict),
+            "cmd_conflictAcceptBoth": Command(lambda: self.accept(conflicts.OURS_THEN_THEIRS),
+                                              enabled=self._in_conflict),
+            "cmd_conflictAcceptBase": Command(lambda: self.accept(merge_conflicts.BASE),
+                                              enabled=lambda: self._in_conflict(with_base=True)),
+            "cmd_conflictNext": Command(lambda: self.go_to_conflict(1), enabled=self._has_blocks),
+            "cmd_conflictPrevious": Command(lambda: self.go_to_conflict(-1), enabled=self._has_blocks),
+            "cmd_conflictMarkResolved": Command(self.mark_resolved, enabled=self._can_mark_resolved),
         }
+
+    # Inline blame and conflicts in the editor (inline_blame.py, merge_conflicts.py) ----
+
+    def toggle_inline_blame(self):
+        prefs = self._prefs()
+        prefs.set(INLINE_BLAME_PREF, not prefs.get(INLINE_BLAME_PREF, False))
+        self.inline_blame.refresh()
+
+    def _code_editor(self):
+        editor = self.window._editor()
+        return editor if editor is not None and hasattr(editor, "current_text") else None
+
+    def _in_conflict(self, with_base=False):
+        editor = self._code_editor()
+        block = merge_conflicts.block_at(editor) if editor is not None else None
+        return block is not None and (not with_base or block.base is not None)
+
+    def _has_blocks(self):
+        editor = self._code_editor()
+        return editor is not None and conflicts.has_conflicts(editor.current_text())
+
+    def accept(self, choice):
+        editor = self._code_editor()
+        block = merge_conflicts.block_at(editor) if editor is not None else None
+        if block is None:
+            return False
+        merge_conflicts.resolve(editor, block, choice)
+        marks = merge_conflicts.marks_for(editor, create=False)
+        if marks is not None:
+            marks.update()
+        if not conflicts.has_conflicts(editor.current_text()):
+            self.window.status_bar.showMessage(
+                "No conflicts left in this file: save it, then Mark as Resolved (git add).", 8000)
+        return True
+
+    def go_to_conflict(self, direction):
+        editor = self._code_editor()
+        line = merge_conflicts.next_block(editor, direction) if editor is not None else None
+        if line is None:
+            return False
+        editor.gotoLine(line)
+        editor.scrollCaret()
+        return True
+
+    def _conflicted_rel(self):
+        editor, path = self._file()
+        if not path or editor is None or not hasattr(editor, "current_text"):
+            return None, None
+        root = vcs.repo_root(path)
+        if root is None:
+            return None, None
+        rel = vcs.relative_path(root, path)
+        return (root, rel) if rel in vcs.conflicted_files(root) else (None, None)
+
+    def _can_mark_resolved(self):
+        editor = self._code_editor()
+        if editor is None or editor.modify() or conflicts.has_conflicts(editor.current_text()):
+            return False
+        return self._conflicted_rel()[0] is not None
+
+    def mark_resolved(self):
+        root, rel = self._conflicted_rel()
+        if root is None:
+            return False
+        ok, message = vcs.git_mark_resolved(root, rel)
+        if not ok:
+            self.window.status_bar.showMessage(f"git add failed: {message}", 8000)
+            return False
+        self.window.status_bar.showMessage(f"{rel} is resolved.", 5000)
+        self.work_tree_changed()
+        return True
 
     def _has_conflicts(self):
         root = self.root()
@@ -119,6 +221,8 @@ class SourceControl(QObject):
     def work_tree_changed(self):
         """Files may have changed on disk (checkout, merge, abort)."""
         self.window.check_disk_files()
+        for editor in self.window._all_code_editors():
+            self.file_loaded(editor)
         root = self.root()
         if root:
             self.window.scc_ui().status_changed([root])

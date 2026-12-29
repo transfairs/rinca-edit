@@ -74,6 +74,8 @@ DEFAULT_PREFS = {
     "lsp_settings": {},
     # The integrated terminal's shell command line (empty: $SHELL).
     "terminal_shell": "",
+    # The current line's last commit at its end (inline_blame.py).
+    "blame_inline": False,
     # The project's virtual environment, Node version and mise/asdf tools
     # in front of PATH for the processes qtedit starts (project_env.py).
     "projectEnvironmentEnabled": True,

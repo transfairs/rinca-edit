@@ -87,9 +87,22 @@ FILE_ITEMS = [
 # qtedit's git tools (scc.py), after Komodo's items.
 EXTRA_ITEMS = [
     {"type": "menuitem", "label": "Blame", "accesskey": "B", "command": "cmd_SCCblame"},
+    {"type": "menuitem", "label": "Inline Blame", "accesskey": "I", "command": "cmd_SCCinlineBlame",
+     "checkable": "checkbox"},
     {"type": "menuitem", "label": "Branches...", "accesskey": "r", "command": "cmd_SCCbranches"},
     {"type": "menuitem", "label": "Resolve Conflicts...", "accesskey": "C", "command": "cmd_SCCresolveConflicts"},
     {"type": "menuitem", "label": "Abort Merge", "accesskey": "A", "command": "cmd_SCCmergeAbort"},
+    {"type": "menu", "id": "menu_SCCmergeConflict", "label": "Merge Conflict", "accesskey": "M", "children": [
+        {"type": "menuitem", "label": "Accept Current Change", "command": "cmd_conflictAcceptCurrent"},
+        {"type": "menuitem", "label": "Accept Incoming Change", "command": "cmd_conflictAcceptIncoming"},
+        {"type": "menuitem", "label": "Accept Both Changes", "command": "cmd_conflictAcceptBoth"},
+        {"type": "menuitem", "label": "Accept the Common Ancestor's Lines", "command": "cmd_conflictAcceptBase"},
+        {"type": "separator"},
+        {"type": "menuitem", "label": "Next Conflict", "command": "cmd_conflictNext"},
+        {"type": "menuitem", "label": "Previous Conflict", "command": "cmd_conflictPrevious"},
+        {"type": "separator"},
+        {"type": "menuitem", "label": "Mark as Resolved", "command": "cmd_conflictMarkResolved"},
+    ]},
 ]
 MENU_ID = "menu_SCCmenu"
 FILE_MENU = {
@@ -919,7 +932,15 @@ class SCCController(QObject):
         the disabled ones left out (.scc-menu)."""
         commands = self.window._komodo_commands()
         items = []
-        for node in FILE_MENU["children"]:
+
+        def flat(nodes):  # qtedit's submenus (Merge Conflict): their items in line
+            for node in nodes:
+                if node["type"] == "menu":
+                    yield {"type": "separator"}
+                    yield from flat(node.get("children", []))
+                else:
+                    yield node
+        for node in flat(FILE_MENU["children"]):
             if node["type"] == "separator":
                 if items and items[-1] is not None:
                     items.append(None)

@@ -4,6 +4,7 @@ window, against real repositories (Komodo IDE's commands are in
 test_scc_ui*.py)."""
 
 import os
+import subprocess
 import time
 import unittest
 from unittest import mock
@@ -256,6 +257,51 @@ class WindowTestCase(GitEnv, unittest.TestCase):
         self.assertEqual(nodes[nodes.index("Quick Bookmarks") + 1], "Source Code Control")
         menu.deleteLater()
 
+    def test_inline_blame(self):
+        from qtedit.prefs import get_global_prefs
+        editor = self.window._editor()
+        prefs = get_global_prefs()
+        self.addCleanup(prefs.delete, "blame_inline")
+        self.commands["cmd_SCCinlineBlame"].run()
+        self.assertTrue(self.commands["cmd_SCCinlineBlame"].checked())
+        editor.gotoLine(1)
+        self.scc.inline_blame._line = -1
+        self.scc.inline_blame._caret_moved()
+        self.assertTrue(wait_for(lambda: editor.eOLAnnotationText(1)))
+        self.assertIn("first", editor.eOLAnnotationText(1))
+        editor.insertText(0, "# x\n")  # an edit takes it away (the caret is on line 2 now)
+        self.assertEqual([editor.eOLAnnotationText(n) for n in range(editor.lineCount())], [""] * 3 + [""])
+        self.assertTrue(wait_for(lambda: "first" in editor.eOLAnnotationText(2)))
+        editor.gotoLine(0)
+        self.assertTrue(wait_for(lambda: "not committed" in editor.eOLAnnotationText(0)))
+        self.assertEqual(editor.eOLAnnotationText(2), "")
+        self.commands["cmd_SCCinlineBlame"].run()
+        self.assertFalse(self.commands["cmd_SCCinlineBlame"].checked())
+        for line in range(editor.lineCount()):
+            self.assertEqual(editor.eOLAnnotationText(line), "")
+
+    def test_conflict_in_the_editor(self):
+        self.git("checkout", "-q", "-b", "feature")
+        self.commit("f.py", "a = 1\nb = 3\n", "feature")
+        self.git("checkout", "-q", "main")
+        self.commit("f.py", "a = 1\nb = 4\n", "main")
+        merge = subprocess.run(["git", "-C", self.root, "merge", "feature"], capture_output=True, text=True)
+        self.assertNotEqual(merge.returncode, 0)
+        self.window.check_disk_files()
+        editor = self.window._editor()
+        self.assertTrue(wait_for(lambda: "<<<<<<<" in editor.current_text()))
+        self.scc.file_loaded(editor)
+        self.assertTrue(self.commands["cmd_conflictNext"].enabled())
+        self.assertFalse(self.commands["cmd_conflictMarkResolved"].enabled())
+        self.commands["cmd_conflictNext"].run()
+        self.assertTrue(self.commands["cmd_conflictAcceptIncoming"].enabled())
+        self.commands["cmd_conflictAcceptIncoming"].run()
+        self.assertEqual(editor.current_text(), "a = 1\nb = 3\n")
+        self.window.save_current()
+        self.assertTrue(self.commands["cmd_conflictMarkResolved"].enabled())
+        self.assertTrue(self.commands["cmd_conflictMarkResolved"].run() is not False)
+        self.assertEqual(vcs.conflicted_files(self.root), [])
+
     def test_blame_toggle_and_commit(self):
         editor = self.window._editor()
         self.assertFalse(self.commands["cmd_SCCblame"].checked())
@@ -337,3 +383,57 @@ class WindowTestCase(GitEnv, unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MergeConflictBlocksTestCase(unittest.TestCase):
+    TEXT = ("keep\n<<<<<<< HEAD\nours 1\nours 2\n||||||| base\nbase\n=======\ntheirs\n>>>>>>> feature\n"
+            "middle\n<<<<<<< HEAD\nx\n=======\ny\n>>>>>>> other\nend\n")
+
+    def test_blocks(self):
+        from qtedit import merge_conflicts
+        first, second = merge_conflicts.blocks(self.TEXT)
+        self.assertEqual((first.start, first.ours, first.base, first.separator, first.theirs, first.end),
+                         (1, (2, 4), (5, 6), 6, (7, 8), 8))
+        self.assertEqual((second.start, second.ours, second.base, second.separator, second.theirs, second.end),
+                         (10, (11, 12), None, 12, (13, 14), 14))
+
+    def test_resolve_in_an_editor(self):
+        from qtedit import merge_conflicts
+        from qtedit.editor import CodeEditor
+        editor = CodeEditor()
+        self.addCleanup(editor.deleteLater)
+        editor.setText(self.TEXT)
+        marks = merge_conflicts.marks_for(editor)
+        self.assertEqual(marks.count, 2)
+        self.assertTrue(editor.markerGet(2) & (1 << merge_conflicts.MARK_OURS))
+        self.assertTrue(editor.markerGet(7) & (1 << merge_conflicts.MARK_THEIRS))
+        self.assertTrue(editor.markerGet(1) & (1 << merge_conflicts.MARK_HEADER))
+        editor.gotoLine(12)
+        merge_conflicts.resolve(editor, merge_conflicts.block_at(editor), conflicts.OURS_THEN_THEIRS)
+        self.assertTrue(editor.current_text().endswith("middle\nx\ny\nend\n"))
+        editor.gotoLine(3)
+        merge_conflicts.resolve(editor, merge_conflicts.block_at(editor), merge_conflicts.BASE)
+        self.assertEqual(editor.current_text(), "keep\nbase\nmiddle\nx\ny\nend\n")
+        self.assertEqual(marks.update(), [])
+        self.assertFalse(editor.markerGet(1) & (1 << merge_conflicts.MARK_HEADER))
+
+    def test_next_and_previous(self):
+        from qtedit import merge_conflicts
+        from qtedit.editor import CodeEditor
+        editor = CodeEditor()
+        self.addCleanup(editor.deleteLater)
+        editor.setText(self.TEXT)
+        self.assertEqual(merge_conflicts.next_block(editor, 1), 1)
+        editor.gotoLine(1)
+        self.assertEqual(merge_conflicts.next_block(editor, 1), 10)
+        self.assertEqual(merge_conflicts.next_block(editor, -1), 10)  # wraps
+
+    def test_inline_blame_text(self):
+        from qtedit import inline_blame
+        line = vcs.BlameLine("a" * 40, "Ada", 1_000_000, "Fix the thing")
+        self.assertEqual(inline_blame.describe(line, now=1_000_000 + 3 * 86400),
+                         "Ada, 3 days ago \u2022 Fix the thing")
+        self.assertEqual(inline_blame.describe(vcs.BlameLine(vcs.UNCOMMITTED, "", 0, "")),
+                         inline_blame.NOT_COMMITTED)
+        self.assertEqual(inline_blame.age(100, now=130), "just now")
+        self.assertEqual(inline_blame.age(0, now=2 * 3600), "2 hours ago")

@@ -2573,6 +2573,7 @@ class MainWindow(QMainWindow):
                 and editor.filepath and getattr(self, "_places", None) is not None):
             self._places.show_file(editor.filepath)
         self.refresh_project_environment()
+        self.source_control().editor_changed(editor)
         if self._ui_started():
             addons.manager().emit("current_view_changed", self, editor)
 
@@ -6401,6 +6402,7 @@ class MainWindow(QMainWindow):
                 editor.lint.results_changed.connect(
                     lambda ed=editor: side_buttons.check_for_new(self, ed))
             self.lsp().attach(editor)
+            self.source_control().file_loaded(editor)
             # komodo.p.xul #editorContextMenu instead of Scintilla's own.
             editor.usePopUp(0)  # SC_POPUP_NEVER
             editor.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

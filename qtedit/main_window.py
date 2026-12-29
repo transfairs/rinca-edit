@@ -81,6 +81,7 @@ from qtedit.terminal import pane as terminal_pane
 from qtedit import expand_selection
 from qtedit import unittests as unittests_pkg
 from qtedit import remote_dev_ui
+from qtedit import updates as updates_module
 from qtedit import project_env
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
@@ -341,6 +342,7 @@ class MainWindow(QMainWindow):
         terminal_pane.ensure_registered()
         expand_selection.register()
         remote_dev_ui.ensure_registered()
+        updates_module.register()
         self._build_menu()
         self._build_places(project_dir)
         self._build_dbexplorer()
@@ -733,7 +735,7 @@ class MainWindow(QMainWindow):
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
                        tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu,
                        ai_ui.insert_menu, terminal_pane.insert_menu, expand_selection.insert_menu,
-                       unittests_pkg.insert_menu, remote_dev_ui.insert_menu):
+                       unittests_pkg.insert_menu, remote_dev_ui.insert_menu, updates_module.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -1233,6 +1235,7 @@ class MainWindow(QMainWindow):
             "menu_helpCheckConfig": Command(self._check_configuration),
             "cmd_komodoMemoryUsage": Command(self._memory_usage),
             "menu_runStartupWizard": Command(self._startup_wizard),
+            updates_module.COMMAND: Command(lambda: self.updates().check_now()),
             "menu_colorSchemeEditor": Command(self._color_scheme_editor),
             **{f"restartWithFlag:{flag}": Command(
                 lambda f=flag: troubleshooting.restart_with_flag(self, f))
@@ -5862,6 +5865,12 @@ class MainWindow(QMainWindow):
         if getattr(self, "_ai", None) is None:
             self._ai = ai_ui.AiController(self)
         return self._ai
+
+    def updates(self):
+        """The update check (updates.py)."""
+        if getattr(self, "_updates", None) is None:
+            self._updates = updates_module.Updates(self)
+        return self._updates
 
     def remote_dev(self):
         """SSH terminals and dev containers (remote_dev_ui.py)."""

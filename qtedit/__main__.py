@@ -197,6 +197,7 @@ def main():
     window.activateWindow()
     if new_profile:
         startup_wizard.show(window)
+    window.updates().startup()
     # This process's own files (isTheMan issues them to itself too).
     if project_dir:
         lines = [line for line in lines if commandline.parse_commandment(line)[1] != project_dir]

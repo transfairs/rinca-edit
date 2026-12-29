@@ -30,6 +30,7 @@ from qtedit import xml_indent
 from qtedit import file_associations, incremental_highlight, language_guess, schemes
 from qtedit.prefs import PrefSet, get_global_prefs
 from qtedit.udl import styles as udl_styles
+from qtedit.udl.incremental import UdlColoring
 from qtedit.udl.interpreter import FOLD_LEVEL_BASE, UDLInterpreter
 from qtedit.udl.lexres import LexResParseError, find_lexres_for_language, parse_lexres
 
@@ -447,7 +448,9 @@ class CodeEditor(ScintillaEdit):
         self._lexer = None
         self._udl_interpreter = None
         self._udl_language = None
-        self._udl_runs = ([], [])  # byte starts, UDL style numbers
+        self._udl_runs_cache = ([], [])  # byte starts, UDL style numbers
+        self._udl_coloring = None  # the last UDL run (udl/incremental.py)
+        self._udl_runs_stale = False  # _udl_runs to be made from _udl_coloring
         # Komodo's name for a Pygments-lexed (or unlexed) buffer's language,
         # when it came from Komodo's file associations or language menu.
         self._komodo_language = None
@@ -864,6 +867,20 @@ class CodeEditor(ScintillaEdit):
             return language
         pos = min(self.currentPos() if pos is None else pos, self.length() - 1)
         return families.get(udl_styles.family(self._meaningful_udl_style(pos))) or language
+
+    @property
+    def _udl_runs(self):
+        """(byte starts, UDL style numbers) of the UDL spans, made again
+        after an incremental recolouring when first asked for."""
+        if self._udl_runs_stale and self._udl_coloring is not None:
+            self._udl_runs_cache = _byte_runs(self.current_text(), self._udl_coloring.spans)
+            self._udl_runs_stale = False
+        return self._udl_runs_cache
+
+    @_udl_runs.setter
+    def _udl_runs(self, value):
+        self._udl_runs_cache = value
+        self._udl_runs_stale = False
 
     def udl_style_at(self, pos):
         """The UDL style number (SCE_UDL_*) the UDL lexer gave the byte at
@@ -1389,7 +1406,10 @@ class CodeEditor(ScintillaEdit):
             if self.lineCount() != self._line_count:
                 self._update_line_number_margin()
         if changed_text and not self._rehighlighting:
-            if self._incremental_highlighting():
+            if self._incremental_udl():
+                self._recolor_udl(position, length, text, bool(mod_type & Scintilla.ModificationFlags.InsertText))
+                self._full_pass_timer.start()
+            elif self._incremental_highlighting():
                 inserted = bool(mod_type & Scintilla.ModificationFlags.InsertText)
                 self._rehighlighting = True
                 try:
@@ -1453,10 +1473,13 @@ class CodeEditor(ScintillaEdit):
             self.setStyling(data_len, STYLE_DEFAULT)
             tokens = None
             self._udl_runs = ([], [])
+            self._udl_coloring = None
             if self._udl_interpreter is not None:
                 # Materialized (not left as a generator) since it's also
-                # needed below for fold-level computation.
-                udl_spans = self._udl_interpreter.colorize(text)
+                # needed below for fold-level computation; the line-start
+                # states are kept for the edits that follow.
+                self._udl_coloring = UdlColoring.full(self._udl_interpreter, text)
+                udl_spans = self._udl_coloring.spans
                 self._udl_runs = _byte_runs(text, udl_spans)
                 # UDLInterpreter.colorize() works in Python string (character)
                 # offsets, so slice out each span's text rather than reusing
@@ -1507,7 +1530,44 @@ class CodeEditor(ScintillaEdit):
                 and self.language_name() not in ("Batch", "Diff")
                 and self._prefs.get("colorizing_enabled", True) is not False)
 
+    def _incremental_udl(self):
+        """Whether an edit recolours only around itself: a large UDL
+        document (PHP, templates, ...) with colouring on, after a full run."""
+        return (self._udl_interpreter is not None and self._udl_coloring is not None
+                and self.length() > incremental_highlight.THRESHOLD
+                and self._prefs.get("colorizing_enabled", True) is not False)
+
+    def _recolor_udl(self, position, length, changed, inserted):
+        """udl/incremental.py after an edit of `length` bytes at `position`
+        (`changed` is the inserted or deleted text): new spans from the
+        last line-start state above it until the states agree again."""
+        text = self.current_text()
+        char_pos = len(self.textRange(0, position)) if position else 0
+        count = len(changed) if changed is not None else 0
+        added, removed = (count, 0) if inserted else (0, count)
+        coloring = self._udl_coloring
+        start, end = coloring.recolor(self._udl_interpreter, text, char_pos, removed, added)
+        self._udl_runs_stale = True
+        spans = coloring.spans
+        first = bisect.bisect_right([span[0] for span in spans], start) - 1
+        byte_pos = len(text[:spans[first][0]].encode("utf-8")) if spans and first >= 0 else 0
+        self._rehighlighting = True
+        try:
+            for span_start, span_end, style_num in spans[max(first, 0):]:
+                if span_start >= end:
+                    break
+                size = len(text[span_start:span_end].encode("utf-8"))
+                if size:
+                    self.startStyling(byte_pos, 0)
+                    self.setStyling(size, udl_styles.scintilla_style_id(style_num))
+                byte_pos += size
+        finally:
+            self._rehighlighting = False
+
     def _start_full_pass(self):
+        if self._incremental_udl():
+            self._udl_fold_pass()
+            return
         if not self._incremental_highlighting():
             return
         generation, lexer, language = self.edit_generation, self._lexer, self.language_name()
@@ -1522,6 +1582,17 @@ class CodeEditor(ScintillaEdit):
             except RuntimeError:  # the editor is gone
                 pass
         incremental_highlight.start_full_pass(lexer, _style_id_for, self.current_text(), levels, done)
+
+    def _udl_fold_pass(self):
+        """Once typing pauses: the fold levels from the current spans."""
+        levels = self._udl_interpreter.compute_fold_levels(self.current_text(), self._udl_coloring.spans)
+        self._rehighlighting = True
+        try:
+            for line, level in enumerate(levels):
+                if self.foldLevel(line) != level:
+                    self.setFoldLevel(line, level)
+        finally:
+            self._rehighlighting = False
 
     def _apply_full_pass(self, generation, lexer, runs, levels):
         if runs is None or generation != self.edit_generation or lexer is not self._lexer:

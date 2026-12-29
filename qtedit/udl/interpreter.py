@@ -61,22 +61,46 @@ class UDLInterpreter:
                         flags |= re.IGNORECASE
                     tran.compiled_regex = re.compile(tran.search_string, flags)
 
-    def colorize(self, text):
-        """Return a list of (start, end, style_id) spans covering `text`."""
-        spans = []
+    def colorize(self, text, checkpoints=None):
+        """Return a list of (start, end, style_id) spans covering `text`.
+        With a dict `checkpoints`, the lexer's state at line starts is
+        kept in it ({position: state}) for colorize_from."""
+        return self._run(text, 0, None, None, checkpoints, None, None)[0]
+
+    def colorize_from(self, text, start, state, prior, checkpoints=None, until=None, until_after=0):
+        """Continue at `start` (a line start where a checkpoint was taken)
+        in `state`, with `prior` the spans before the text that state
+        left unpainted (lookbacks read them). Stops at the first line
+        start whose unpainted text begins past `until_after` and where
+        until(position, state) holds. Returns (the spans from the
+        unpainted text on, the position it stopped at or None at the
+        end)."""
+        return self._run(text, start, state, prior, checkpoints, until, until_after)
+
+    def _run(self, text, start, state, prior, checkpoints, until, until_after):
+        spans = list(prior) if prior else []
+        first_new = len(spans)
         length_doc = len(text)
         states = self.lexres.states
-        istate = self.lexres.family_default_state.get(L.FAMILY_MARKUP, 1)
-        curr_family = L.FAMILY_MARKUP
-        state_stack = []
-        current_delimiter = ""
-        last_styled = 0
+        if state is None:
+            istate = self.lexres.family_default_state.get(L.FAMILY_MARKUP, 1)
+            curr_family = L.FAMILY_MARKUP
+            state_stack = []
+            current_delimiter = ""
+            # Pending (state,family) pair to jump to once the current line
+            # ends -- port of BufferStateInfo::curr_eol_transition
+            # (LexUDL.cxx:1263). 0 means "nothing pending"; once set,
+            # nothing can override it until it fires (see the at_eol
+            # handling in the main loop below).
+            curr_eol_transition = 0
+        pending = 0
+        if state is not None:
+            istate, curr_family, stack, current_delimiter, curr_eol_transition, pending = state
+            state_stack = list(stack)
+        last_styled = start - pending
         redo_count = 0
-        # Pending (state,family) pair to jump to once the current line ends
-        # -- port of BufferStateInfo::curr_eol_transition (LexUDL.cxx:1263).
-        # 0 means "nothing pending"; once set, nothing can override it until
-        # it fires (see the at_eol handling in the main loop below).
-        curr_eol_transition = 0
+        last_checkpoint = -1
+        stopped = None
 
         def line_start_after(pos):
             """Position of the start of the line following the one
@@ -174,10 +198,22 @@ class UDLInterpreter:
                     pos = seg_start - 1
             return True
 
-        i = 0
+        i = start
         while i < length_doc:
             if istate >= len(states):
                 break
+            if i != last_checkpoint and redo_count == 0 and (i == 0 or text[i - 1] == "\n"):
+                # The first arrival at a line start: what follows depends
+                # only on this state, the text after it and the text not
+                # painted yet before it (its length is in the state).
+                last_checkpoint = i
+                snapshot = (istate, curr_family, tuple(state_stack), current_delimiter, curr_eol_transition,
+                            i - last_styled)
+                if until is not None and last_styled > until_after and until(i, snapshot):
+                    stopped = i
+                    break
+                if checkpoints is not None:
+                    checkpoints[i] = snapshot
             state_info = states[istate]
 
             matched_tran = None
@@ -334,6 +370,9 @@ class UDLInterpreter:
                     i += 1
                     redo_count = 0
 
+        if stopped is not None:
+            return spans[first_new:], stopped
+
         if istate < len(states) and states[istate].eof_transition:
             tran = states[istate].eof_transition
             if not tran.token_check and i > 0:
@@ -342,7 +381,7 @@ class UDLInterpreter:
 
         if last_styled < length_doc:
             spans.append((last_styled, length_doc, 0))
-        return spans
+        return spans[first_new:], None
 
     def compute_fold_levels(self, text, spans, fold_at_else=True, fold_compact=True):
         """Return one Scintilla fold-level int per line of `text`, given the

@@ -7,3 +7,6 @@ apsw>=3.53
 debugpy>=1.8
 keyring>=25
 jsbeautifier>=1.14
+pyte>=0.8.2
+pywinpty>=2.0; sys_platform == "win32"
+anthropic>=2.25

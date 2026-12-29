@@ -2,7 +2,6 @@
 scrollback), this widget draws it and turns keys into what a terminal
 sends. Mouse wheel scrolls back, a drag selects, Ctrl+Shift+C copies,
 Ctrl+Shift+V pastes (bracketed when the program asked for that)."""
-import pyte
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QGuiApplication, QPainter, QPalette
 from PySide6.QtWidgets import QWidget
@@ -98,6 +97,7 @@ class TerminalView(QWidget):
         self.cwd = cwd
         self.env = env
         self.cols, self.rows = 80, 24
+        import pyte  # here: pyte and wcwidth take 20 ms to import, and most windows show no terminal
         self.screen = pyte.HistoryScreen(self.cols, self.rows, history=SCROLLBACK, ratio=0.5)
         self.stream = pyte.ByteStream(self.screen)
         self.scroll = 0  # lines scrolled back into the history

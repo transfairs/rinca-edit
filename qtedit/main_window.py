@@ -79,6 +79,7 @@ from qtedit.ai import chat as ai_chat
 from qtedit.ai import ui as ai_ui
 from qtedit.terminal import pane as terminal_pane
 from qtedit import expand_selection
+from qtedit import unittests as unittests_pkg
 from qtedit import project_env
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
@@ -729,7 +730,8 @@ class MainWindow(QMainWindow):
                        refactoring.insert_menu, profiler.insert_menu, formatters.insert_menu,
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
                        tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu,
-                       ai_ui.insert_menu, terminal_pane.insert_menu, expand_selection.insert_menu):
+                       ai_ui.insert_menu, terminal_pane.insert_menu, expand_selection.insert_menu,
+                       unittests_pkg.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -1278,6 +1280,11 @@ class MainWindow(QMainWindow):
                 enabled=lambda: self.shells().current() is not None),
             "cmd_configureInteractiveShell": Command(lambda: self.open_preferences("ishellItem")),
             "cmd_openUnittestDialog": Command(self.open_unittest_dialog),
+            unittests_pkg.RUN_AT_CURSOR: Command(lambda: self._run_tests(False),
+                                                 enabled=lambda: bool(getattr(editor(), "filepath", None))),
+            unittests_pkg.RUN_FILE: Command(lambda: self._run_tests(True),
+                                            enabled=lambda: bool(getattr(editor(), "filepath", None))),
+            unittests_pkg.RUN_AGAIN: Command(self._run_tests_again),
             "menu_compareFiles": Command(self._compare_files),
             "cmd_toolsRunCommand": Command(lambda: self._runner.show_dialog()),
             # Tools > Macros
@@ -2865,6 +2872,22 @@ class MainWindow(QMainWindow):
         self._unittest_panel = unittest_panel.register_panel(
             unittest_panel.UnitTestPanel(self, get_global_prefs()))
         self.bottom_pane.add_widget(unittest_panel.WIDGET_ID, unittest_panel.LABEL, self._unittest_panel, "lab")
+
+    def _show_unittest_panel(self):
+        from qtedit.unittests import panel as unittest_panel
+        self.pane_with(unittest_panel.WIDGET_ID).show_widget(unittest_panel.WIDGET_ID)
+
+    def _run_tests(self, whole_file):
+        """Tools > Tests > Run Test at Cursor / Run Tests in Current File:
+        in the Unit Testing pane."""
+        if self._unittest_panel.running:
+            return
+        if self._unittest_panel.run_at_cursor(whole_file):
+            self._show_unittest_panel()
+
+    def _run_tests_again(self):
+        if not self._unittest_panel.running and self._unittest_panel.run_again():
+            self._show_unittest_panel()
 
     def open_unittest_dialog(self):
         """cmd_openUnittestDialog: the Unit Testing window, opened or

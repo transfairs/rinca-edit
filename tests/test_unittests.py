@@ -393,6 +393,43 @@ class MainWindowTestCase(unittest.TestCase):
                 found[top.child(j).text(0)] = top.child(j)
         return found
 
+    def test_run_at_cursor(self):
+        self.panel.reload_configs("cfg1")
+        self.window.open_file(self.test_file)
+        editor = self.window._editor()
+        editor.gotoPos(SAMPLE_TESTS.index("assert 1"))
+        self.commands[unittests.RUN_AT_CURSOR].run()
+        self.assertTrue(wait_for(lambda: not self.panel.running))
+        self.assertEqual(self.panel.counter, {"total": 1, "success": 0, "failed": 1, "errors": 0})
+        self.assertIn("test_sample.py::test_bad", self.panel.output.toPlainText())
+        self.commands[unittests.RUN_FILE].run()
+        self.assertTrue(wait_for(lambda: not self.panel.running))
+        self.assertEqual(self.panel.counter["total"], 2)
+        self.commands[unittests.RUN_AGAIN].run()
+        self.assertTrue(wait_for(lambda: not self.panel.running))
+        self.assertEqual(self.panel.counter["total"], 2)
+        self.assertFalse(self.window.bottom_pane.isHidden())
+        self.assertEqual(self.window.bottom_pane.current_widget_id(), "unittest-widget")
+        from PySide6.QtGui import QAction
+        labels = [a.text().split("\t")[0] for a in self.window.menuBar().findChildren(QAction)]
+        self.assertIn("Run Test at Cursor", labels)
+        editor.document_modified = False
+
+    def test_detected_configuration(self):
+        with open(os.path.join(self.dir, "pytest.ini"), "w") as f:
+            f.write("[pytest]\n")
+        self.window.open_file(self.test_file)
+        self.panel.reload_configs()
+        labels = [self.panel.config_menu.itemText(i) for i in range(self.panel.config_menu.count())]
+        name = f"pytest ({os.path.basename(self.dir)}) - Detected"
+        self.assertIn(name, labels)
+        self.panel.config_menu.setCurrentIndex(labels.index(name))
+        self.assertEqual(self.panel.config()["handler"], "pytest3")
+        self.assertTrue(self.panel.start())
+        self.assertTrue(wait_for(lambda: not self.panel.running))
+        self.assertEqual(self.panel.counter["total"], 2)
+        self.window._editor().document_modified = False
+
     def test_pane_and_toolbar(self):
         from qtedit import toolbar
         self.assertIs(self.window.pane_with("unittest-widget"), self.window.bottom_pane)

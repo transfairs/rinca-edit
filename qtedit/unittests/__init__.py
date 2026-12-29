@@ -22,7 +22,8 @@ LAST_CONFIG_PREF = "unittest.panel.last-config"  # Komodo's simple storage lastU
 THROTTLE_VOLUME_PREF = "unittest_throttle_volume"
 THROTTLE_TIME_PREF = "unittest_throttle_time"
 SAVE_TO = ("global", "project", "file")
-SAVE_TO_LABELS = {"global": "Global", "project": "Project", "file": "File"}
+SAVE_TO_LABELS = {"global": "Global", "project": "Project", "file": "File", "detected": "Detected"}
+DETECT_PREF = "unittest_detect"  # list the frameworks the project uses (detect.py)
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,14 @@ HANDLERS = {
                      ("cannot load such file -- rspec_tap/formatter", "gem", "rspec_tap",
                       "gemDefaultInterpreter", "gem", ["install", "rspec_tap"])),
     "go": Handler("go", "testing", "Go", "go", "go test -v"),
+    # Newer than Komodo: these run the project's own tools (npx --no:
+    # only what the project installed).
+    "goall": Handler("goall", "go test (all packages)", "Go", "go", "go test -v ./..."),
+    "vitest": Handler("vitest", "Vitest", "JavaScript", "tap13", "npx --no vitest run --reporter=tap-flat"),
+    "jest": Handler("jest", "Jest", "JavaScript", "jest", "npx --no jest --json"),
+    "node": Handler("node", "node --test", "Node.js", "tap13", "node --test --test-reporter=tap"),
+    "deno": Handler("deno", "deno test", "TypeScript", "tap13", "deno test --reporter=tap"),
+    "cargo": Handler("cargo", "cargo test", "Rust", "cargo", "cargo test --color never"),
     "custom": Handler("custom", "Custom", "", "tap", ""),
 }
 
@@ -183,7 +192,7 @@ def command_line(config, prefs, interpolate=None):
         raise TestRunError("The selected unit test configuration has no command.")
     if interpolate is not None:
         command = interpolate(command)
-    argv = shlex.split(command, posix=sys.platform != "win32")
+    argv = shlex.split(command, posix=sys.platform != "win32") + [str(a) for a in config.get("args") or []]
     if not argv:
         raise TestRunError("The selected unit test configuration has no command.")
     exe = argv.pop(0)
@@ -325,7 +334,7 @@ class TestRun(QObject):
 
 COMMAND = "cmd_openUnittestDialog"
 keybindings.register_description(COMMAND, "Unittest: Open Dialog")
-DEFAULTS = {SHOW_DETAILS_PREF: False, RUN_ON_SAVE_PREF: False, LAST_CONFIG_PREF: "",
+DEFAULTS = {SHOW_DETAILS_PREF: False, RUN_ON_SAVE_PREF: False, LAST_CONFIG_PREF: "", DETECT_PREF: True,
             THROTTLE_VOLUME_PREF: 100, THROTTLE_TIME_PREF: 250}
 
 
@@ -336,3 +345,38 @@ def _register_defaults():
 
 
 _register_defaults()
+
+RUN_AT_CURSOR = "cmd_unittestRunAtCursor"
+RUN_FILE = "cmd_unittestRunFile"
+RUN_AGAIN = "cmd_unittestRunAgain"
+MENU_ID = "menu_unittests"
+MENU_COMMANDS = [
+    (RUN_AT_CURSOR, "Run Test at Cursor", "Unittest: Run the test at the cursor", "Ctrl+K, Ctrl+T"),
+    (RUN_FILE, "Run Tests in Current File", "Unittest: Run the tests in the current file", ""),
+    (RUN_AGAIN, "Run Tests Again", "Unittest: Run the last tests again", ""),
+]
+for _command, _label, _description, _keys in MENU_COMMANDS:
+    keybindings.register_description(_command, _description)
+    if _keys:
+        keybindings.set_addon_keys(_command, [_keys])
+
+
+def insert_menu(nodes):
+    """Tools > Tests, after Macros."""
+    children = [{"type": "menuitem", "id": f"{MENU_ID}_{command}", "label": label, "command": command,
+                 "children": []} for command, label, _description, _keys in MENU_COMMANDS]
+    children += [{"type": "separator", "id": f"{MENU_ID}_separator", "children": []},
+                 {"type": "menuitem", "id": f"{MENU_ID}_dialog", "label": "Unit Testing...", "command": COMMAND,
+                  "children": []}]
+    menu = {"type": "menu", "id": MENU_ID, "label": "Tests", "children": children}
+
+    def walk(items):
+        result = []
+        for item in items:
+            if item.get("children"):
+                item = dict(item, children=walk(item["children"]))
+            result.append(item)
+            if item.get("id") == "menu_macros":
+                result.append(menu)
+        return result
+    return walk(nodes)

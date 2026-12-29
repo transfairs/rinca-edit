@@ -1,5 +1,6 @@
 """The Unit Testing output parsers (Komodo IDE's unittest/parsers/*.js):
-TAP, TeamCity, Go testing and pytest. Each takes the test command's
+TAP, TeamCity, Go testing and pytest; and TAP 13 (node --test, Vitest,
+Deno), Jest's JSON report and cargo test. Each takes the test command's
 stdout piece by piece (feed) and returns the entries it made or changed,
 by uuid:
 
@@ -12,6 +13,7 @@ Unlike Komodo's, they keep a line that a read cut in two until its end
 arrives.
 """
 
+import os
 import re
 import uuid as _uuid
 
@@ -388,11 +390,249 @@ class PytestParser(LineParser):
                 results[self.last["uuid"]] = self.last
 
 
+class JestJsonParser(LineParser):
+    """jest --json (and vitest --reporter=json): one JSON report on
+    standard output when the run ends; each assertion a test."""
+
+    def __init__(self):
+        super().__init__()
+        self.text = []
+
+    def feed(self, text):
+        self.text.append(text)
+        return {}
+
+    def finish(self):
+        import json
+        raw = "".join(self.text)
+        self.text = []
+        start = raw.find("{")
+        results = {}
+        if start < 0:
+            return results
+        try:
+            report = json.loads(raw[start:raw.rfind("}") + 1])
+        except ValueError:
+            entry = self._entry("The test report could not be read", "", "", "error")
+            entry["data"]["message"] = raw[-4000:]
+            results[entry["uuid"]] = entry
+            return results
+        for suite in report.get("testResults") or []:
+            path = suite.get("name") or suite.get("testFilePath") or ""
+            assertions = suite.get("assertionResults") or suite.get("testResults") or []
+            if not assertions and suite.get("message"):
+                entry = self._entry(os.path.basename(path), path, "", "error")
+                entry["data"]["message"] = suite["message"]
+                results[entry["uuid"]] = entry
+            for test in assertions:
+                status = test.get("status")
+                if status in ("pending", "skipped", "todo", "disabled"):
+                    result = "ok"
+                elif status == "passed":
+                    result = "ok"
+                else:
+                    result = "not ok"
+                title = test.get("fullName") or test.get("title") or ""
+                entry = self._entry(title, path, test.get("title") or title, result)
+                entry["group"] = " > ".join(test.get("ancestorTitles") or []) or os.path.basename(path)
+                messages = test.get("failureMessages") or []
+                entry["data"]["message"] = "\n".join(str(m) for m in messages)
+                if status in ("pending", "skipped", "todo", "disabled"):
+                    entry["data"]["message"] = status
+                location = test.get("location") or {}
+                if location.get("line"):
+                    entry["location"]["line"] = int(location["line"])
+                if test.get("duration") is not None:
+                    entry["duration"] = f"{test['duration'] / 1000:.3f}s"
+                results[entry["uuid"]] = entry
+        return results
+
+    @staticmethod
+    def _entry(summary, path, symbol, result):
+        return {
+            "uuid": new_uuid(),
+            "summary": summary,
+            "group": os.path.basename(path),
+            "location": {"path": path, "symbol": symbol, "search": symbol},
+            "data": {"message": ""},
+            "state": "done",
+            "result": result,
+        }
+
+    def line(self, line, results):  # pragma: no cover - feed is overridden
+        pass
+
+
+class CargoParser(LineParser):
+    """cargo test: "test module::name ... ok", and the failures'
+    output after "---- module::name stdout ----"."""
+
+    TEST_RX = re.compile(r"^test (\S+?)(?: - should panic)? \.\.\. (ok|FAILED|ignored)")
+    OUTPUT_RX = re.compile(r"^---- (\S+) stdout ----$")
+    PANIC_RX = re.compile(r"panicked at (?:'.*?', )?([^:]+\.rs):(\d+):(\d+)")
+    LEFT_RX = re.compile(r"^\s*left: (.*)$")
+    RIGHT_RX = re.compile(r"^\s*right: (.*)$")
+
+    def __init__(self):
+        super().__init__()
+        self.tests = {}
+        self.output = None
+
+    def line(self, line, results):
+        match = self.TEST_RX.match(line)
+        if match:
+            name, outcome = match.groups()
+            entry = {
+                "uuid": new_uuid(),
+                "summary": summary_of(name.rsplit("::", 1)[-1]),
+                "group": name.rsplit("::", 1)[0] if "::" in name else "",
+                "location": {"symbol": name.rsplit("::", 1)[-1], "search": "fn " + name.rsplit("::", 1)[-1]},
+                "data": {"message": "ignored" if outcome == "ignored" else ""},
+                "state": "done",
+                "result": "not ok" if outcome == "FAILED" else "ok",
+            }
+            self.tests[name] = entry
+            self.output = None
+            results[entry["uuid"]] = entry
+            return
+        match = self.OUTPUT_RX.match(line)
+        if match:
+            self.output = self.tests.get(match.group(1))
+            return
+        if line.startswith(("failures:", "test result:")):
+            self.output = None
+            return
+        if self.output is not None:
+            data = self.output["data"]
+            data["message"] += line + "\n"
+            panic = self.PANIC_RX.search(line)
+            if panic:
+                self.output["location"]["path"] = panic.group(1)
+                self.output["location"]["line"] = int(panic.group(2))
+            left, right = self.LEFT_RX.match(line), self.RIGHT_RX.match(line)
+            if left:
+                data["actual"] = left.group(1)
+            if right:
+                data["expected"] = right.group(1)
+            results[self.output["uuid"]] = self.output
+
+
+class Tap13Parser(LineParser):
+    """TAP 13 with subtests and YAML diagnostics, as node --test
+    --test-reporter=tap, vitest --reporter=tap-flat and deno test
+    --reporter=tap write it: an indented result belongs to the "#
+    Subtest:" lines above it; a result whose YAML says type: 'suite' is a
+    describe block, not a test."""
+
+    RESULT_RX = re.compile(r"^(\s*)(ok|not ok)\b\s*(\d+)?\s*(?:-\s*)?(.*)$")
+    SUBTEST_RX = re.compile(r"^(\s*)# Subtest: (.*)$")
+    LOCATION_RX = re.compile(r"""^(?:location|at):\s*['"]?(.*?):(\d+)(?::\d+)?['"]?$""")
+    VALUE_RX = re.compile(r"^(expected|actual|message|error):\s*(.*)$")
+    DIRECTIVE_RX = re.compile(r"\s+#\s*(SKIP|TODO)\b.*$", re.IGNORECASE)
+    TIME_RX = re.compile(r"\s+#\s*time=([\d.]+)ms\s*$")
+
+    def __init__(self):
+        super().__init__()
+        self.names = {}
+        self.held = None
+        self.yaml = None
+
+    def line(self, line, results):
+        if self.yaml is not None:
+            if line.strip() == "...":
+                self._yaml_done(results)
+            else:
+                self.yaml.append(line)
+            return
+        if self.held is not None and line.strip() == "---":
+            self.yaml = []
+            return
+        self._release(results)
+        match = self.SUBTEST_RX.match(line)
+        if match:
+            indent = len(match.group(1))
+            self.names = {k: v for k, v in self.names.items() if k < indent}
+            self.names[indent] = match.group(2).strip()
+            return
+        match = self.RESULT_RX.match(line)
+        if match:
+            spaces, outcome, number, summary = match.groups()
+            indent = len(spaces)
+            time = self.TIME_RX.search(summary)
+            summary = self.TIME_RX.sub("", summary)
+            directive = self.DIRECTIVE_RX.search(summary)
+            summary = self.DIRECTIVE_RX.sub("", summary).strip()
+            group = " > ".join(v for k, v in sorted(self.names.items()) if k < indent)
+            self.names = {k: v for k, v in self.names.items() if k < indent}
+            self.held = {
+                "uuid": new_uuid(),
+                "summary": summary,
+                "number": number or "",
+                "group": group,
+                "location": {"path": "", "symbol": summary.rsplit(" > ", 1)[-1],
+                             "search": summary.rsplit(" > ", 1)[-1]},
+                "data": {"message": directive.group(1).lower() if directive else ""},
+                "state": "done",
+                "result": "ok" if outcome == "ok" or directive else "not ok",
+            }
+            if time:
+                self.held["duration"] = f"{float(time.group(1)) / 1000:.3f}s"
+
+    def _yaml_done(self, results):
+        lines, self.yaml = self.yaml, None
+        entry = self.held
+        stripped = [text.strip() for text in lines]
+        if any(text in ("type: 'suite'", 'type: "suite"', "type: suite") for text in stripped):
+            self.held = None
+            return
+        message = []
+        for text in lines:
+            bare = text.strip()
+            if bare.startswith(("duration_ms:", "type:")):
+                if bare.startswith("duration_ms:"):
+                    try:
+                        entry["duration"] = f"{float(bare.split(':', 1)[1]) / 1000:.3f}s"
+                    except ValueError:
+                        pass
+                continue
+            location = self.LOCATION_RX.match(bare)
+            if location:
+                path = location.group(1)
+                if path.startswith("file://"):
+                    path = path[len("file://"):]
+                entry["location"]["path"] = path
+                entry["location"]["line"] = int(location.group(2))
+            value = self.VALUE_RX.match(bare)
+            if value and value.group(1) in ("expected", "actual") and value.group(2) not in ("", "|-", "|"):
+                entry["data"][value.group(1)] = value.group(2).strip("'\"")
+            message.append(text)
+        if message:
+            width = min(len(t) - len(t.lstrip()) for t in message if t.strip()) if any(
+                t.strip() for t in message) else 0
+            entry["data"]["message"] = "\n".join(t[width:] for t in message).strip() + "\n"
+        self._release(results)
+
+    def _release(self, results):
+        if self.held is not None:
+            results[self.held["uuid"]] = self.held
+            self.held = None
+
+    def finish(self):
+        results = super().finish()
+        if self.yaml is not None:
+            self._yaml_done(results)
+        self._release(results)
+        return results
+
+
 PARSERS = {
     "tap": ("TAP (Test Anything Protocol)", TapParser),
     "teamcity": ("TeamCity", TeamCityParser),
     "go": ("Go testing", GoParser),
     "pytest": ("pytest", PytestParser),
+    "tap13": ("TAP 13 (node --test, Vitest, Deno)", Tap13Parser),
+    "jest": ("Jest JSON report", JestJsonParser),
+    "cargo": ("cargo test", CargoParser),
 }
 
 

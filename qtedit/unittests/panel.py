@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
 )
 
 from qtedit import icons, unittests
+from qtedit.unittests import detect
 
 WIDGET_ID = "unittest-widget"
 LABEL = "Unit Testing"
@@ -274,6 +275,7 @@ class UnitTestPanel(QWidget):
         menu.clear()
         menu.addItem(SELECT_ONE, "-1")
         configs = unittests.sorted_configs(unittests.get_configs(self.sources()))
+        configs += self.detected_configs()
         if configs:
             menu.insertSeparator(1)
         for config_id, config in configs:
@@ -290,7 +292,33 @@ class UnitTestPanel(QWidget):
 
     def config(self):
         config_id = self.config_id()
-        return unittests.get_config(self.sources(), config_id) if config_id else None
+        if not config_id:
+            return None
+        if config_id.startswith(detect.DETECTED_PREFIX):
+            return dict(self.detected_configs()).get(config_id)
+        return unittests.get_config(self.sources(), config_id)
+
+    def detection_folder(self, path=None):
+        """The folder whose test frameworks are listed: the current file's
+        project folder (package.json, go.mod, ...), else the project's."""
+        window = self.window_
+        if path is None:
+            editor = window._editor() if window is not None and hasattr(window, "_editor") else None
+            path = getattr(editor, "filepath", None)
+        project_dir = window.current_project_dir() if window is not None and hasattr(
+            window, "current_project_dir") else None
+        if path and "://" not in path:
+            found = detect.find_project_folder(os.path.dirname(path))
+            if found:
+                return found
+        return project_dir if project_dir and os.path.isdir(project_dir) else None
+
+    def detected_configs(self, path=None):
+        """The configurations of the frameworks found, not saved."""
+        if not self._prefs.get(unittests.DETECT_PREF, True):
+            return []
+        folder = self.detection_folder(path)
+        return detect.detected_configs(folder, unittests.HANDLERS) if folder else []
 
     def _on_select_config(self, _index=None):
         self._prefs.set(unittests.LAST_CONFIG_PREF, self.config_id() or "")
@@ -318,6 +346,9 @@ class UnitTestPanel(QWidget):
         self._open_editor(config_id, config)
 
     def _open_editor(self, config_id, config):
+        if config_id is not None and config_id.startswith(detect.DETECTED_PREFIX):
+            config_id = None  # editing a detected configuration saves it
+            config = {key: value for key, value in config.items() if key not in ("saveTo", "language")}
         editor = self.window_._editor() if self.window_ is not None and hasattr(self.window_, "_editor") else None
         has_project = getattr(self.window_, "_project", None) is not None
         has_file = editor is not None and bool(getattr(editor, "filepath", None))
@@ -345,6 +376,10 @@ class UnitTestPanel(QWidget):
         if config is None:
             QMessageBox.information(self, LABEL, "The selected configuration could not be found, your "
                                     "preferences may be corrupted")
+            return
+        if config_id.startswith(detect.DETECTED_PREFIX):
+            QMessageBox.information(self, LABEL, "This configuration was found in the project's files and is "
+                                    "not saved, so there is nothing to delete. Edit saves a copy you can change.")
             return
         answer = QMessageBox.question(self, LABEL, f"Are you sure you want to delete {config.get('name', '')}?")
         if answer != QMessageBox.StandardButton.Yes:
@@ -382,11 +417,12 @@ class UnitTestPanel(QWidget):
         view = interpolate.view_data_for(editor, getattr(window, "_project", None))
         return interpolate.interpolate([command], prefs=self._prefs, parent=self, **view)[0]
 
-    def start(self):
-        """doRun."""
+    def start(self, config=None):
+        """doRun: the selected configuration, or the one given (with the
+        "args" that pick the tests)."""
         if self.running:
             return False
-        config = self.config()
+        config = config or self.config()
         if config is None:
             self._warn("Please select a unit test configuration")
             return False
@@ -403,6 +439,7 @@ class UnitTestPanel(QWidget):
             QMessageBox.warning(self, LABEL, f"Unit test failed, reported error message: {exc}")
             return False
         self.run = run
+        self.last_config = dict(config)
         run.results.connect(self.handle_results)
         run.stdout.connect(lambda text: self._append(self.output, text, 1))
         run.stderr.connect(lambda text: self._append(self.errors, text, 2))
@@ -420,6 +457,49 @@ class UnitTestPanel(QWidget):
     def stop(self):
         if self.run is not None:
             self.run.stop()
+
+    def _config_for_file(self, path):
+        """The selected configuration if the file is under its folder and
+        its framework can pick tests, else the first detected one."""
+        config = self.config()
+        if config is not None and config.get("handler") in detect.PICKABLE and path.startswith(
+                os.path.join(config.get("path") or "", "")):
+            return config
+        for _config_id, found in self.detected_configs(path):
+            return found
+        return None
+
+    def run_at_cursor(self, whole_file=False):
+        """Run only the test at the caret (or the current file's tests),
+        with the selected or a detected configuration."""
+        window = self.window_
+        editor = window._editor() if window is not None and hasattr(window, "_editor") else None
+        path = getattr(editor, "filepath", None)
+        if editor is None or not path or "://" in path:
+            self._warn("Open a saved test file first")
+            return False
+        config = self._config_for_file(path)
+        if config is None:
+            self._warn("No test framework found for this file; add a unit test configuration")
+            return False
+        relative = os.path.relpath(path, config.get("path") or os.path.dirname(path))
+        if whole_file:
+            lines, line = [""], 0
+        else:
+            lines = editor.current_text().split("\n")
+            line = editor.lineFromPosition(editor.currentPos())
+        args = detect.test_at(config.get("handler"), relative, lines, line)
+        if args is None:
+            self._warn("This test framework can't run a single test")
+            return False
+        run_config = dict(config, args=args)
+        return self.start(run_config)
+
+    def run_again(self):
+        config = getattr(self, "last_config", None)
+        if config is None:
+            return self.start()
+        return self.start(dict(config))
 
     def _on_finished(self):
         run = self.run

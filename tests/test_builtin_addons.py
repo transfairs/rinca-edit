@@ -287,6 +287,98 @@ class TrackChangesTestCase(_Base):
         self.assertFalse([b for b in panel.bindings if b.ids == ["trackchanges_enabled"]])
 
 
+@unittest.skipUnless(shutil.which("git"), "needs git")
+class GitTrackChangesTestCase(_Base):
+    """Track Changes against the git index (trackchanges_scc)."""
+
+    def git(self, *args, data=None):
+        import subprocess
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                   GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                   GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+        return subprocess.run(["git", "-C", self.tmp, *args], env=env, capture_output=True, text=True,
+                              input=data, check=True).stdout
+
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q")
+        self.path = self.write("file.txt", "one\ntwo\nthree\nfour\n")
+        self.git("add", "file.txt")
+        self.git("commit", "-q", "-m", "first")
+        self.module = self.manager.get(TRACKCHANGES).addon.module
+        self.module._git_dirs.clear()
+
+    def open(self, text=None):
+        if text is not None:
+            with open(self.path, "w", newline="") as f:
+                f.write(text)
+        editor = self.window.open(self.path)
+        return editor, self.module.tracker_for(editor)
+
+    def wait_markers(self, tracker, expected):
+        import time
+        end = time.monotonic() + 10
+        markers = None
+        while time.monotonic() < end:
+            _app.processEvents()
+            markers = {line: tracker.change_type_at_line(line) for line in range(tracker.editor.lineCount())
+                       if tracker.change_type_at_line(line)}
+            if markers == expected:
+                return markers
+            time.sleep(0.02)
+        return markers
+
+    def test_saved_changes_not_staged_are_marked(self):
+        m = self.module
+        editor, tracker = self.open("one\nTWO\nthree\nfour\nfive\n")
+        self.assertFalse(editor.modify())
+        self.assertIsNotNone(tracker.scc_reference())
+        tracker.update()
+        self.assertEqual(self.wait_markers(tracker, {1: m.CHANGES_REPLACE, 4: m.CHANGES_INSERT}),
+                         {1: m.CHANGES_REPLACE, 4: m.CHANGES_INSERT})
+
+    def test_stage_and_revert(self):
+        m = self.module
+        editor, tracker = self.open("one\nTWO\nthree\nfour\nfive\n")
+        tracker.update()
+        self.wait_markers(tracker, {1: m.CHANGES_REPLACE, 4: m.CHANGES_INSERT})
+        self.assertTrue(tracker.can_stage())
+        self.assertIsNone(tracker.stage(1))
+        self.assertEqual(self.git("show", ":file.txt"), "one\nTWO\nthree\nfour\n")
+        self.assertEqual(self.wait_markers(tracker, {4: m.CHANGES_INSERT}), {4: m.CHANGES_INSERT})
+        self.assertIsNone(tracker.stage(4))
+        self.assertEqual(self.git("show", ":file.txt"), "one\nTWO\nthree\nfour\nfive\n")
+        self.assertEqual(self.wait_markers(tracker, {}), {})
+        # Revert: back to the index's version.
+        editor.setText("one\nTWO\nthree\nFOUR\nfive\n")
+        tracker.update()
+        self.wait_markers(tracker, {3: m.CHANGES_REPLACE})
+        self.assertTrue(tracker.revert(3))
+        self.assertEqual(editor.current_text(), "one\nTWO\nthree\nfour\nfive\n")
+
+    def test_untracked_and_pref_off_compare_with_the_disk(self):
+        m = self.module
+        other = self.write("new.txt", "a\nb\n")
+        editor = self.window.open(other)
+        tracker = self.module.tracker_for(editor)
+        tracker.update()
+        import time
+        end = time.monotonic() + 10
+        while tracker.scc_reference() is not None and time.monotonic() < end:
+            _app.processEvents()
+            time.sleep(0.02)
+        self.assertIsNone(tracker.scc_reference())  # not in the index
+        self.assertEqual(self.wait_markers(tracker, {}), {})
+        editor.setText("a\nB\n")
+        tracker.update()
+        self.assertEqual(self.wait_markers(tracker, {1: m.CHANGES_REPLACE}), {1: m.CHANGES_REPLACE})
+        self.prefs.set(m.SCC_PREF, False)
+        editor2, tracker2 = self.open("one\nTWO\nthree\nfour\n")
+        self.assertIsNone(tracker2.scc_reference())
+        tracker2.update()
+        self.assertEqual(self.wait_markers(tracker2, {}), {})  # saved: no changes against the disk
+
+
 class EditorConfigTestCase(_Base):
     def setUp(self):
         super().setUp()

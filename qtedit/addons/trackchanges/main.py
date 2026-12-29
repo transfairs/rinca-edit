@@ -10,14 +10,19 @@ Revert Changes button; Track Changes: Move to the Next/Previous Change
 go from change to change. Preferences > Editor > Smart Editing turns it
 off (trackchanges_enabled).
 
-As in Komodo Edit, only the file on disk is compared against: source
-code control tracking was Komodo IDE's.
+Komodo Edit compared with the file on disk only. qtedit compares a file
+in a git work tree with its version in the index, as Komodo IDE's
+source code control tracking did with the repository (trackchanges_scc):
+saved changes not yet staged are marked too, Revert Changes discards a
+change, and Stage Change puts it in the index. Files outside a work
+tree, untracked ones and remote ones are compared with the disk.
 """
 import difflib
 import html
 import logging
 import os
 import re
+import subprocess
 import threading
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, Signal
@@ -28,6 +33,7 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QMenu, QPushButton, QTextBro
 log = logging.getLogger("trackchanges")
 
 PREF = "trackchanges_enabled"
+SCC_PREF = "trackchanges_scc"  # compare with the git index where there is one
 DELAY = 500  # msec, CHANGE_TRACKER_TIMEOUT_DELAY
 MARGIN = 2  # ISciMoz MARGIN_TRACKING
 MARGIN_WIDTH = 6  # pixels
@@ -49,6 +55,8 @@ CHANGES_DELETE = 2
 CHANGES_REPLACE = 3
 
 TOOLTIP = "Click on the changebar for details."
+STAGE_LABEL = "Stage Change"
+STAGE_TIP = "Put this change in the git index (git add for these lines only)"
 NEXT_LABEL = "Track Changes: Move to the Next Change in the Document"
 PREVIOUS_LABEL = "Track Changes: Move to the Previous Change in the Document"
 
@@ -82,6 +90,7 @@ def activate(addon):
     global _addon
     _addon = addon
     addon.register_pref_default(PREF, True)
+    addon.register_pref_default(SCC_PREF, True)
     # pref-editsmart-overlay.xul
     addon.register_pref_overlay("editsmart", {
         "tag": "groupbox",
@@ -90,6 +99,9 @@ def activate(addon):
             {"tag": "caption", "attrs": {"label": "Track Changes"}},
             {"tag": "checkbox", "attrs": {
                 "id": PREF, "label": "Enable Change Tracking in the editor margin",
+                "pref": "true", "preftype": "boolean", "prefdefault": "true"}},
+            {"tag": "checkbox", "attrs": {
+                "id": SCC_PREF, "label": "Compare with the version in git (the index) where there is one",
                 "pref": "true", "preftype": "boolean", "prefdefault": "true"}},
         ],
     }, before="highlightvariable_groupbox")
@@ -157,6 +169,12 @@ def _saved(editor):
 
 
 def _pref_changed(name):
+    if name == SCC_PREF:
+        _cache.clear()
+        for tracker in list(_trackers.values()):
+            if tracker.enabled:
+                tracker.update()
+        return
     if name != PREF:
         return
     on = enabled()
@@ -211,6 +229,58 @@ def _read(path):
     return eol.read_text(path)
 
 
+# -- the git index (trackchanges_scc) ----------------------------------------------
+
+_git_dirs = {}  # directory -> (work tree root, index file) or None
+_untracked = set()  # (path, index mtime) not in the index
+
+
+def _git(root, args, data=None):
+    """(exit code, stdout bytes) of a git command in root."""
+    from qtedit import environ
+    env = dict(environ.user_environment(), GIT_OPTIONAL_LOCKS="0")
+    try:
+        result = subprocess.run(["git", "-C", root, *args], input=data, capture_output=True, env=env,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return 1, b""
+    return result.returncode, result.stdout
+
+
+def git_location(path):
+    """(work tree root, path relative to it, index file) of a local file
+    in a git work tree, or None."""
+    directory = os.path.dirname(os.path.abspath(path))
+    if directory not in _git_dirs:
+        info = None
+        code, out = _git(directory, ["rev-parse", "--show-toplevel", "--git-path", "index"])
+        lines = out.decode("utf-8", "replace").splitlines() if code == 0 else []
+        if len(lines) >= 2:
+            root = os.path.normpath(lines[0])
+            index = lines[1] if os.path.isabs(lines[1]) else os.path.join(directory, lines[1])
+            info = (root, os.path.normpath(index))
+        _git_dirs[directory] = info
+    info = _git_dirs[directory]
+    if info is None:
+        return None
+    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(info[0])).replace(os.sep, "/")
+    return info[0], rel, info[1]
+
+
+def _mtime(path):
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+
+
+def _decode(data, encoding):
+    try:
+        return data.decode(encoding or "utf-8")
+    except (LookupError, UnicodeDecodeError):
+        return data.decode("utf-8", "replace")
+
+
 # -- one view's tracker ---------------------------------------------------------
 
 class ChangeTracker(QObject):
@@ -226,6 +296,7 @@ class ChangeTracker(QObject):
         self.enabled = enabled()
         self.reference_lines = None
         self.reference_final_eol = True
+        self.reference_eol = None
         self._loading = None
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
@@ -333,12 +404,38 @@ class ChangeTracker(QObject):
     def update_with_delay(self):
         self._timer.start()
 
+    def scc_reference(self):
+        """(root, relative path, key) when the file is compared with the
+        git index, else None."""
+        ed = self.editor
+        if _addon is None or not _addon.prefs.get(SCC_PREF, True):
+            return None
+        from qtedit import remotefiles
+        if not ed.filepath or remotefiles.is_remote(ed.filepath) or not os.path.isfile(ed.filepath):
+            return None
+        location = git_location(ed.filepath)
+        if location is None:
+            return None
+        root, rel, index = location
+        stamp = _mtime(index)
+        if (ed.filepath, stamp) in _untracked:
+            return None
+        return root, rel, ("scc", ed.filepath, stamp)
+
+    def _key(self):
+        scc = self.scc_reference()
+        return scc[2] if scc is not None else _disk_key(self.editor)
+
     def update(self):
         if not self.enabled or self.editor is None:
             return
         ed = self.editor
         if not ed.filepath:
             return  # no file to compare with
+        scc = self.scc_reference()
+        if scc is not None:
+            self._update_from_index(*scc)
+            return
         if not ed.modify():
             self.notify_changes([])
             return
@@ -370,15 +467,35 @@ class ChangeTracker(QObject):
             return
         self._loaded(key, text)
 
+    def _update_from_index(self, root, rel, key):
+        cached = _cache.get(self.editor)
+        if cached is not None and cached[0] == key:
+            self._diff(cached[1], cached[2])
+            return
+        if self._loading == key:
+            return
+        self._loading = key
+        encoding, loader = getattr(self.editor, "encoding", None), self._loader
+
+        def read():
+            code, out = _git(root, ["show", ":" + rel])
+            loader.loaded.emit(key, _decode(out, encoding) if code == 0 else None)
+        threading.Thread(target=read, name="trackchanges index", daemon=True).start()
+
     def _loaded(self, key, text):
         if self.editor is None:
             return
         self._loading = None
         if text is None:
+            if key[0] == "scc":
+                # Untracked (or git failed): compare with the disk.
+                _untracked.add((key[1], key[2]))
+                self.update()
             return
         lines = split_lines(text)
         _cache[self.editor] = (key, lines, ends_with_eol(text))
-        if key == _disk_key(self.editor) and self.editor.modify():
+        self.reference_eol = _EOL_RE.search(text).group(0) if _EOL_RE.search(text) else None
+        if key == self._key() and (key[0] == "scc" or self.editor.modify()):
             self._diff(lines, ends_with_eol(text))
 
     def _diff(self, ondisk_lines, final_eol=True):
@@ -490,6 +607,44 @@ class ChangeTracker(QObject):
             ed.endUndoAction()
         self.update()
         return True
+
+    def can_stage(self):
+        return self.enabled and self.scc_reference() is not None and self.reference_lines is not None
+
+    def stage(self, line):
+        """Put the change at a line in the git index: the index's version
+        with these lines as in the buffer. Returns an error message, or
+        None when staged."""
+        scc = self.scc_reference()
+        change_type = self.change_type_at_line(line)
+        change = self.old_and_new_lines(line, change_type) if change_type else None
+        if scc is None or change is None:
+            return "There is no change to stage here."
+        root, rel, _key = scc
+        (i1, i2), _new_range, _old_lines, new_lines = change
+        reference = list(self.reference_lines or [])
+        lines = reference[:i1] + list(new_lines) + reference[i2:]
+        eol = self.reference_eol or _EOL_STRINGS.get(self.editor.eOLMode(), "\n")
+        final_eol = self.reference_final_eol
+        if i2 >= len(reference):  # the change ends the file: as the buffer does
+            final_eol = ends_with_eol(self.editor.current_text())
+        text = eol.join(lines) + (eol if final_eol and lines else "")
+        encoding = getattr(self.editor, "encoding", None) or "utf-8"
+        try:
+            data = text.encode(encoding)
+        except (LookupError, UnicodeEncodeError):
+            data = text.encode("utf-8")
+        code, out = _git(root, ["ls-files", "-s", "--", rel])
+        mode = out.decode("utf-8", "replace").split(" ", 1)[0] if code == 0 and out.strip() else "100644"
+        code, sha = _git(root, ["hash-object", "-w", "--stdin", "--path", rel], data)
+        if code != 0:
+            return "git could not store the change."
+        code, _out = _git(root, ["update-index", "--cacheinfo", f"{mode},{sha.decode().strip()},{rel}"])
+        if code != 0:
+            return "git could not update the index (is another git command running?)."
+        _cache.pop(self.editor, None)
+        self.update()
+        return None
 
     # Moving (margin.js moveToNextChange/moveToPreviousChange) -----------------
 
@@ -621,6 +776,12 @@ class ChangesPanel(QFrame):
         self.revert_button = QPushButton("Revert Changes")
         self.revert_button.clicked.connect(self.revert)
         buttons.addWidget(self.revert_button)
+        self.stage_button = None
+        if tracker.can_stage():
+            self.stage_button = QPushButton(STAGE_LABEL)
+            self.stage_button.setToolTip(STAGE_TIP)
+            self.stage_button.clicked.connect(self.stage)
+            buttons.addWidget(self.stage_button)
         # share/sources/trackchanges.js: Share, on the changeset.
         from qtedit import share
         self.share_button = None
@@ -645,6 +806,14 @@ class ChangesPanel(QFrame):
         self.close()
         self.tracker.revert(self.line)
         QWidget.setFocus(self.tracker.editor)  # CodeEditor.setFocus is SCI_SETFOCUS
+
+    def stage(self):
+        self.close()
+        error = self.tracker.stage(self.line)
+        status = getattr(self.tracker.editor.window(), "status_bar", None)
+        if error and status is not None:
+            status.showMessage(error, 6000)
+        QWidget.setFocus(self.tracker.editor)
 
 
 def _editor_font(editor):

@@ -131,6 +131,12 @@ class _Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_GET(self):
+        self.server.requests.append((self.path, dict(self.headers), None))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps({"data": [{"id": "models/b-model"}, {"id": "a-model"}]}).encode())
+
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.requests.append((self.path, dict(self.headers), body))
@@ -190,6 +196,57 @@ class LocalServerTestCase(unittest.TestCase):
             provider.stream(Request(messages=[], model="m"), lambda t: None, lambda: False)
         self.assertIn("401", str(cm.exception))
         self.assertIn("bad key", str(cm.exception))
+
+    def test_providers_of_the_openai_api(self):
+        for name, info in providers.PROVIDERS.items():
+            provider = providers.make(name, api_key="k", base_url=self.url)
+            expected = {"anthropic": providers.AnthropicProvider, "openai": providers.OpenAIProvider,
+                        "ollama": providers.OllamaProvider}[info["kind"]]
+            self.assertIsInstance(provider, expected, name)
+        with self.assertRaises(ProviderError):
+            providers.make("nonesuch")
+
+    def test_azure_key_header_and_openai_limits(self):
+        provider = providers.make(providers.AZURE, api_key="az", base_url=self.url + "/openai/v1")
+        provider.stream(Request(messages=[{"role": "user", "content": "q"}], model="dep", max_tokens=256,
+                                temperature=0.2), lambda t: None, lambda: False)
+        path, headers, body = self.server.requests[0]
+        self.assertEqual(path, "/openai/v1/chat/completions")
+        self.assertEqual({k.lower(): v for k, v in headers.items()}["api-key"], "az")
+        self.assertNotIn("Authorization", headers)
+        self.assertEqual(body["max_completion_tokens"], 256)
+        self.assertNotIn("temperature", body)
+
+    def test_long_answers_go_without_a_limit(self):
+        provider = providers.make(providers.MISTRAL, api_key="m", base_url=self.url)
+        provider.stream(Request(messages=[], model="mistral-large-latest", max_tokens=32000, temperature=0.2),
+                        lambda t: None, lambda: False)
+        body = self.server.requests[0][2]
+        self.assertNotIn("max_tokens", body)
+        self.assertEqual(body["temperature"], 0.2)
+        self.assertNotIn("stream_options", body)
+
+    def test_list_models(self):
+        self.assertEqual(providers.list_models(providers.GEMINI, api_key="g", base_url=self.url),
+                         ["a-model", "b-model"])
+        path, headers, _ = self.server.requests[0]
+        self.assertEqual((path, headers["Authorization"]), ("/models", "Bearer g"))
+        self.assertIn("claude-opus-5-6", providers.list_models(providers.ANTHROPIC))
+        with self.assertRaises(ProviderError):
+            providers.list_models(providers.COMPATIBLE)
+
+    def test_address_needed(self):
+        with self.assertRaises(ProviderError) as cm:
+            providers.make(providers.COMPATIBLE).stream(Request(messages=[], model="m"), lambda t: None,
+                                                        lambda: False)
+        self.assertIn("address", str(cm.exception))
+
+    def test_key_from_the_environment(self):
+        with mock.patch.object(settings, "stored_key", lambda name: None), \
+                mock.patch("qtedit.environ.user_environment", lambda *a, **k: {"MISTRAL_API_KEY": "env-key"}):
+            self.assertEqual(settings.api_key(providers.MISTRAL), "env-key")
+            self.assertIsNone(settings.api_key(providers.GROQ))
+            self.assertIsNone(settings.api_key(providers.ANTHROPIC))
 
     def test_no_model_chosen(self):
         with self.assertRaises(ProviderError):
@@ -454,7 +511,7 @@ class PrefsTestCase(unittest.TestCase):
         panel = prefs_panels.Panel(prefs_ui.PANEL_URL)
         self.addCleanup(panel.deleteLater)
         keys = {}
-        with mock.patch.object(settings, "api_key", lambda name: keys.get(name)), \
+        with mock.patch.object(settings, "stored_key", lambda name: keys.get(name)), \
                 mock.patch.object(settings, "set_api_key", lambda name, key: keys.__setitem__(name, key) or True), \
                 mock.patch.object(providers, "ollama_models", lambda *a, **k: ["llama3"]):
             panel.load(prefs)
@@ -474,6 +531,40 @@ class PrefsTestCase(unittest.TestCase):
         self.assertEqual(changes[settings.PREF_PROVIDER], providers.OLLAMA)
         self.assertEqual(changes[settings.model_pref(providers.OLLAMA, "chat")], "llama3")
         self.assertNotIn(settings.model_pref(providers.ANTHROPIC, "chat"), changes)
+
+    def test_list_models_button(self):
+        from qtedit import prefs_panels
+        from qtedit.ai import prefs_ui
+        from qtedit.prefs import PrefSet
+        prefs_ui.register_panel()
+        prefs = PrefSet()
+        panel = prefs_panels.Panel(prefs_ui.PANEL_URL)
+        self.addCleanup(panel.deleteLater)
+        asked = []
+
+        def fake_list(name, api_key=None, base_url=None):
+            asked.append((name, api_key, base_url))
+            if name == providers.XAI:
+                raise ProviderError("https://api.x.ai/v1/models: HTTP 401")
+            return ["m-one", "m-two"]
+        with mock.patch.object(settings, "stored_key", lambda name: None), \
+                mock.patch.object(settings, "env_key", lambda name: None), \
+                mock.patch.object(providers, "list_models", fake_list):
+            panel.load(prefs)
+            script = next(s for s in panel.findChildren(prefs_ui.AiPrefsScript))
+            w = script.widget
+            w.provider.setCurrentIndex(w.provider.findData(providers.GEMINI))
+            w.api_key.setText("g-key")
+            self.assertEqual(script.fetch_models(), ["m-one", "m-two"])
+            self.assertEqual(asked[-1], (providers.GEMINI, "g-key", None))
+            self.assertEqual(w.chat_model.currentText(), "m-one")
+            self.assertIn("GEMINI_API_KEY", script._note(providers.GEMINI))
+            w.provider.setCurrentIndex(w.provider.findData(providers.XAI))
+            self.assertEqual(script.fetch_models(), [])
+            self.assertIn("401", w.key_note.text())
+            w.provider.setCurrentIndex(w.provider.findData(providers.LMSTUDIO))
+            self.assertFalse(w.api_key.isEnabled())
+            self.assertEqual(w.chat_model.itemText(0), "m-one")
 
 
 if __name__ == "__main__":

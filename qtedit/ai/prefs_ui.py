@@ -1,9 +1,9 @@
 """Preferences > AI: AI on or off, the provider, its models, server and
 API key (kept in the system's keyring), inline suggestions, whether the
 current file goes along with chat questions, and how hard Claude thinks."""
-from PySide6.QtCore import QObject
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QGroupBox, QLabel, QLineEdit, QSpinBox,
-                               QVBoxLayout, QWidget)
+from PySide6.QtCore import QObject, Qt
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel,
+                               QLineEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from qtedit.ai import providers, settings
 
@@ -39,7 +39,13 @@ class AiPrefsWidget(QWidget):
         self.chat_model = QComboBox()
         self.chat_model.setObjectName("ai-chat-model")
         self.chat_model.setEditable(True)
-        form.addRow("Chat model:", self.chat_model)
+        self.list_models = QPushButton("List Models")
+        self.list_models.setObjectName("ai-list-models")
+        self.list_models.setToolTip("Ask the provider's server which models it offers")
+        chat_row = QHBoxLayout()
+        chat_row.addWidget(self.chat_model, 1)
+        chat_row.addWidget(self.list_models)
+        form.addRow("Chat model:", chat_row)
         self.inline_model = QComboBox()
         self.inline_model.setObjectName("ai-inline-model")
         self.inline_model.setEditable(True)
@@ -93,6 +99,7 @@ class AiPrefsScript(QObject):
         self._per_provider = {}  # name -> {chat, inline, base_url, key}
         self._shown = None
         self.widget.provider.currentIndexChanged.connect(self._provider_changed)
+        self.widget.list_models.clicked.connect(self.fetch_models)
 
     def _prefs(self):
         from qtedit.prefs import get_global_prefs
@@ -106,7 +113,7 @@ class AiPrefsScript(QObject):
             self._per_provider[name] = {
                 "chat": settings.model(prefs, "chat", name), "inline": settings.model(prefs, "inline", name),
                 "base_url": prefs.get(settings.base_url_pref(name)) or "",
-                "key": settings.api_key(name) or ""}
+                "key": settings.stored_key(name) or ""}
         self._original_keys = {name: v["key"] for name, v in self._per_provider.items()}
         w.inline.setChecked(bool(prefs.get(settings.PREF_INLINE)))
         w.delay.setValue(int(prefs.get(settings.PREF_INLINE_DELAY) or settings.DEFAULTS[settings.PREF_INLINE_DELAY]))
@@ -137,28 +144,67 @@ class AiPrefsScript(QObject):
         values = self._per_provider[name]
         info = providers.PROVIDERS[name]
         models = list(info["models"])
-        if name == providers.OLLAMA:
-            models = providers.ollama_models(values["base_url"] or None) or models
+        if info.get("local"):
+            # On this computer: asking is quick, and costs nothing.
+            try:
+                models = providers.list_models(name, base_url=values["base_url"] or None) or models
+            except providers.ProviderError:
+                pass
+        self._fill_models(models, values)
+        w.base_url.setText(values["base_url"])
+        w.base_url.setPlaceholderText(info["base_url"] or info.get("url_hint") or "the default API address")
+        w.api_key.setText(values["key"])
+        w.api_key.setEnabled(not info.get("local"))
+        w.effort.setEnabled(name == providers.ANTHROPIC)
+        w.key_note.setText(self._note(name))
+        self._shown = name
+
+    def _fill_models(self, models, values):
+        w = self.widget
         for combo, kind in ((w.chat_model, "chat"), (w.inline_model, "inline")):
             combo.clear()
             combo.addItems(models)
             combo.setEditText(values[kind])
-        w.base_url.setText(values["base_url"])
-        w.base_url.setPlaceholderText(info["base_url"] or "the default API address")
-        w.api_key.setText(values["key"])
-        w.api_key.setEnabled(name != providers.OLLAMA)
-        w.effort.setEnabled(name == providers.ANTHROPIC)
+
+    def _note(self, name):
+        info = providers.PROVIDERS[name]
+        variable = info.get("key_env")
         if name == providers.ANTHROPIC:
             note = ("Without a key here, the key in ANTHROPIC_API_KEY or the sign-in from `ant auth login` "
                     "is used. Claude Opus 5.6 needs an organization with 30-day data retention.")
-        elif name == providers.OLLAMA:
-            note = "Ollama runs models on this computer; no key is needed."
+        elif info.get("local"):
+            note = f"{info['label'].split(' (')[0]} runs models on this computer; no key is needed."
+        elif name == providers.COMPATIBLE:
+            note = "Any server with OpenAI's chat completions API (vLLM, llama.cpp, LiteLLM, a company gateway...)."
         else:
-            note = "Any server with OpenAI's chat completions API (LM Studio, vLLM, llama.cpp, OpenRouter...)."
-        if name != providers.OLLAMA and not settings.keyring_available():
+            note = "List Models asks the server which models your key can use."
+            if name == providers.AZURE:
+                note = "Enter your resource's address; the model is the name of your deployment. " + note
+            if variable:
+                note += f" Without a key here, the one in {variable} is used."
+        if not info.get("local") and not settings.keyring_available():
             note += " No keyring is available, so the key can't be stored."
-        w.key_note.setText(note)
-        self._shown = name
+        return note
+
+    def fetch_models(self):
+        """List Models: the shown provider's models, from its server."""
+        self._store_shown()
+        name = self._shown
+        values = self._per_provider[name]
+        key = values["key"] or settings.env_key(name)
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            models = providers.list_models(name, api_key=key, base_url=values["base_url"] or None)
+        except providers.ProviderError as exc:
+            self.widget.key_note.setText(str(exc))
+            return []
+        finally:
+            QApplication.restoreOverrideCursor()
+        self._fill_models(models, values)
+        self.widget.key_note.setText(f"{len(models)} models." if models else "The server lists no models.")
+        if models and not values["chat"]:
+            self.widget.chat_model.setEditText(models[0])
+        return models
 
     def values(self):
         self._store_shown()

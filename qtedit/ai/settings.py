@@ -4,6 +4,7 @@ Nothing is sent anywhere until AI is turned on (ai_enabled) in
 Preferences > AI; inline suggestions need their own switch.
 """
 import logging
+import os
 
 from qtedit.ai import providers
 
@@ -78,7 +79,26 @@ def _backend():
     return server_passwords._keyring()
 
 
+def env_key(name):
+    """The key in the provider's environment variable (OPENAI_API_KEY...),
+    if one is set; Claude's is read by its SDK itself."""
+    variable = providers.info(name).get("key_env")
+    if not variable or name == providers.ANTHROPIC:
+        return None
+    from qtedit import environ
+    try:
+        env = environ.user_environment()
+    except Exception:  # noqa: BLE001
+        env = os.environ
+    return env.get(variable) or None
+
+
 def api_key(name):
+    """The stored key, else the one in the environment."""
+    return stored_key(name) or env_key(name)
+
+
+def stored_key(name):
     backend = _backend()
     if backend is None:
         return None
@@ -116,3 +136,10 @@ def make_provider(prefs, name=None):
     name = name or provider_name(prefs)
     return providers.make(name, api_key=api_key(name), base_url=base_url(prefs, name)
                           if name != providers.ANTHROPIC else (prefs.get(base_url_pref(name)) or None))
+
+
+def list_models(prefs, name=None, key=None, url=None):
+    """The provider's models from its server (raises ProviderError)."""
+    name = name or provider_name(prefs)
+    return providers.list_models(name, api_key=key if key is not None else api_key(name),
+                                 base_url=url or base_url(prefs, name))

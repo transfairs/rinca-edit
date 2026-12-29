@@ -27,7 +27,7 @@ from pyside6_scintilla import ScintillaEdit, Scintilla, colour_from_scintilla
 from qtedit import abbrev, editor_commands, elastic_tabstops, folding, indentation, lint, soft_chars, tabstops
 from qtedit import hyperlinks, tag_match, variable_highlight
 from qtedit import xml_indent
-from qtedit import file_associations, language_guess, schemes
+from qtedit import file_associations, incremental_highlight, language_guess, schemes
 from qtedit.prefs import PrefSet, get_global_prefs
 from qtedit.udl import styles as udl_styles
 from qtedit.udl.interpreter import FOLD_LEVEL_BASE, UDLInterpreter
@@ -281,11 +281,15 @@ def diff_pieces(text):
         yield line, diff_line_style(line.rstrip("\r\n"))
 
 
+_STYLE_IDS = {}
+
+
 def _style_id_for(token_type):
-    for token, style_id in TOKEN_STYLES:
-        if token_type in token:
-            return style_id
-    return STYLE_DEFAULT
+    style_id = _STYLE_IDS.get(token_type)
+    if style_id is None:
+        style_id = next((s for token, s in TOKEN_STYLES if token_type in token), STYLE_DEFAULT)
+        _STYLE_IDS[token_type] = style_id
+    return style_id
 
 
 def _udl_language_for_filename(filename):
@@ -430,6 +434,8 @@ def _editor_font():
 
 class CodeEditor(ScintillaEdit):
     breakpointClicked = Signal(int)  # 0-based line, a click in the breakpoint margin
+    # incremental_highlight's full pass: (edit generation, lexer, runs, fold levels).
+    _full_pass_done = Signal(int, object, object, object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -446,6 +452,12 @@ class CodeEditor(ScintillaEdit):
         # when it came from Komodo's file associations or language menu.
         self._komodo_language = None
         self._rehighlighting = False
+        # Large documents: highlighting after edits (incremental_highlight).
+        self._full_pass_timer = QTimer(self)
+        self._full_pass_timer.setSingleShot(True)
+        self._full_pass_timer.setInterval(incremental_highlight.FULL_PASS_DELAY)
+        self._full_pass_timer.timeout.connect(self._start_full_pass)
+        self._full_pass_done.connect(self._apply_full_pass)
         # Plain attribute, not a Qt property: ScintillaEdit already has an
         # (unrelated, read-only) meta-property literally named "filepath",
         # which silently swallows writes via setProperty("filepath", ...).
@@ -1377,7 +1389,17 @@ class CodeEditor(ScintillaEdit):
             if self.lineCount() != self._line_count:
                 self._update_line_number_margin()
         if changed_text and not self._rehighlighting:
-            self._rehighlight()
+            if self._incremental_highlighting():
+                inserted = bool(mod_type & Scintilla.ModificationFlags.InsertText)
+                self._rehighlighting = True
+                try:
+                    incremental_highlight.restyle(self, self._lexer, _style_id_for, position,
+                                                  position + (length if inserted else 0))
+                finally:
+                    self._rehighlighting = False
+                self._full_pass_timer.start()
+            else:
+                self._rehighlight()
         if changed_text and getattr(self, "_elastic_tabstops", False):
             # _onModifiedHandler: the lines the change touched (after
             # the styling, which the cells' widths depend on).
@@ -1474,6 +1496,49 @@ class CodeEditor(ScintillaEdit):
                 levels = [FOLD_LEVEL_BASE] * (text.count("\n") + 1)
             for line, level in enumerate(levels):
                 self.setFoldLevel(line, level)
+        finally:
+            self._rehighlighting = False
+
+    def _incremental_highlighting(self):
+        """Whether an edit restyles only around itself: a large document
+        lexed by Pygments (not UDL, Batch or Diff) with colouring on."""
+        return (self._lexer is not None and self._udl_interpreter is None
+                and self.length() > incremental_highlight.THRESHOLD
+                and self.language_name() not in ("Batch", "Diff")
+                and self._prefs.get("colorizing_enabled", True) is not False)
+
+    def _start_full_pass(self):
+        if not self._incremental_highlighting():
+            return
+        generation, lexer, language = self.edit_generation, self._lexer, self.language_name()
+        separate = bool(self._prefs.get("foldSeparateBlockParts"))
+
+        def levels(text, tokens):
+            return folding.fold_levels(language, text, tokens, separate)
+
+        def done(runs, fold_levels):
+            try:
+                self._full_pass_done.emit(generation, lexer, runs, fold_levels)
+            except RuntimeError:  # the editor is gone
+                pass
+        incremental_highlight.start_full_pass(lexer, _style_id_for, self.current_text(), levels, done)
+
+    def _apply_full_pass(self, generation, lexer, runs, levels):
+        if runs is None or generation != self.edit_generation or lexer is not self._lexer:
+            return  # edited again meanwhile: a later pass comes
+        self._rehighlighting = True
+        try:
+            pos, length = 0, self.length()
+            for size, style in runs:
+                if pos >= length:
+                    break
+                size = min(size, length - pos)
+                self.startStyling(pos, 0)
+                self.setStyling(size, style)
+                pos += size
+            if levels is not None:
+                for line, level in enumerate(levels):
+                    self.setFoldLevel(line, level)
         finally:
             self._rehighlighting = False
 

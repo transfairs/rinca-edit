@@ -534,6 +534,67 @@ class Addon:
         self._cleanups[("scope", id)] = lambda: commando_scopes.unregister_addon_scope(id, scope)
         return scope
 
+    def register_language_server(self, spec):
+        """A language server for the LSP client: a dict as in the
+        lsp_servers pref ({"id", "name", "commands": [[argv...]],
+        "languages": {qtedit language: LSP languageId}, "extensions":
+        {".ext": languageId}, "root_markers", "install_hint",
+        "initialization_options", "settings", "env"}) or a
+        qtedit.lsp.servers.ServerSpec. It replaces a built-in server with
+        the same id; the user's own lsp_servers entries win over it.
+        Files opened afterwards use it."""
+        from qtedit.lsp import servers
+        if isinstance(spec, dict):
+            spec = servers.ServerSpec.from_dict(spec)
+        servers.register_addon_server(spec)
+        self._cleanups[("language server", spec.id)] = lambda: servers.unregister_addon_server(spec.id, spec)
+        return spec
+
+    def register_formatter(self, formatter):
+        """A formatter (qtedit.formatters.service.Formatter: name,
+        pretty_name, languages, format(context) returning the text) that
+        formatter configurations can use."""
+        from qtedit.formatters import service
+        service.register_formatter(formatter)
+        self._cleanups[("formatter", formatter.name)] = lambda: service.unregister_formatter(
+            formatter.name, formatter)
+        return formatter
+
+    def register_linter(self, language, linter):
+        """linter(request) returns qtedit.lint.LintResult objects for a
+        lint request (text, language, path, cwd, prefs) and runs on the
+        linting thread; it is used for the language instead of the
+        built-in linter. Raise qtedit.linters.LintError when the check
+        can't run."""
+        from qtedit import linters
+        linters.register_addon_linter(language, linter)
+        self._cleanups[("linter", language, id(linter))] = lambda: linters.unregister_addon_linter(
+            language, linter)
+
+    def register_test_framework(self, id, label, command, parser="tap", language="", detect=None):
+        """A Unit Testing framework: command is the command line
+        (interpolated like Komodo's), parser a parser id ("tap", "tap13",
+        "teamcity", "go", "pytest", "jest", "cargo") or a class with
+        feed(text) and finish() returning entries by uuid (see
+        qtedit.unittests.parsers); detect(folder) -> bool lists it for
+        projects without a saved configuration."""
+        from qtedit import unittests
+        from qtedit.unittests import detect as detect_module, parsers
+        parser_id = parser
+        if not isinstance(parser, str):
+            parser_id = "addon:" + id
+            parsers.PARSERS[parser_id] = (label, parser)
+        unittests.HANDLERS[id] = unittests.Handler(id, label, language, parser_id, command)
+        if detect is not None:
+            detect_module.ADDON_DETECTORS[id] = detect
+
+        def undo():
+            unittests.HANDLERS.pop(id, None)
+            detect_module.ADDON_DETECTORS.pop(id, None)
+            if parser_id.startswith("addon:"):
+                parsers.PARSERS.pop(parser_id, None)
+        self._cleanups[("test framework", id)] = undo
+
     def unregister_button(self, id):
         if id in self._buttons:
             from qtedit import toolbar

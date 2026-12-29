@@ -152,9 +152,24 @@ def _prefs_get(prefs, name, default=None):
     return default if value is None else value
 
 
+# Servers add-ons registered (addons.Addon.register_language_server): id -> spec.
+ADDON_SERVERS = {}
+
+
+def register_addon_server(spec):
+    ADDON_SERVERS[spec.id] = spec
+
+
+def unregister_addon_server(server_id, spec=None):
+    if spec is None or ADDON_SERVERS.get(server_id) is spec:
+        ADDON_SERVERS.pop(server_id, None)
+
+
 def all_servers(prefs=None):
-    """The default servers with the pref's ones merged in by id."""
+    """The default servers, then the add-ons', then the pref's ones,
+    merged by id."""
     by_id = {spec.id: spec for spec in DEFAULT_SERVERS}
+    by_id.update(ADDON_SERVERS)
     for data in _prefs_get(prefs, PREF_SERVERS, []) or []:
         try:
             spec = ServerSpec.from_dict(data)

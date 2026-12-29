@@ -71,6 +71,14 @@ and whatever the add-on had registered is removed again.
 | `addon.notify(message)` | `require("notify/notify").send` |
 | `addon.window()`, `addon.windows()`, `addon.editor()` | `require("ko/windows").getMain()`, `ko.views.manager.currentView` |
 | `addon.data_dir()` | the profile folder an add-on wrote into |
+| `addon.register_scope(id, name, handler, icon=, description=, invisible=, weight=)` | `require("commando/commando").registerScope` |
+| `addon.register_share(name, label, share)` | `require("ko/share").register` |
+| `addon.register_dynamic_button(id, label, command=, icon=, menuitems=, is_enabled=, state=, ...)` | `require("ko/dynamic-button").register` |
+| `addon.register_macro_global(name, obj)`, `addon.register_macro_script(code, run)` | objects and JavaScript macros an add-on's toolbox macros used |
+| `addon.register_language_server(spec)` | (new) a language server for the LSP client |
+| `addon.register_formatter(formatter)` | `koIFormatter` components |
+| `addon.register_linter(language, linter)` | `koILinter` components (`category-komodo-linter`) |
+| `addon.register_test_framework(id, label, command, parser=, language=, detect=)` | Komodo IDE's `unittest/handlers/*.js` |
 | `addon.path`, `addon.id`, `addon.manifest` | `startupData.installPath`, `startupData.id` |
 
 Notes:
@@ -122,6 +130,87 @@ Callbacks get the window first.
 | `file_saved` | `(window, editor, path)` |
 | `current_view_language_changed` | `(window, editor)` |
 
+## Language tools
+
+These add support for a language or tool to the features that came after
+Komodo. Like everything else, they are removed when the add-on stops.
+
+**Language servers.** `register_language_server` takes the same
+dictionary as an entry of the `lsp_servers` pref, or a
+`qtedit.lsp.servers.ServerSpec`:
+
+```python
+addon.register_language_server({
+    "id": "zls",
+    "name": "Zig Language Server",
+    "commands": [["zls"]],                      # tried in order, the first installed one wins
+    "extensions": {".zig": "zig", ".zon": "zig"},  # or "languages": {"Zig": "zig"}
+    "root_markers": ["build.zig", ".git"],
+    "install_hint": "Install zls from https://github.com/zigtools/zls",
+    "settings": {"zls": {"enable_snippets": True}},
+})
+```
+
+An add-on's server replaces a built-in one with the same id, and a
+server the user added in Preferences > Code Intelligence > Language Servers replaces the
+add-on's. Executables are looked up on the project's PATH (its virtual
+environment, `node_modules/.bin` and the tools `project_env.py` finds)
+first. Files opened after the registration use the server; Code >
+Language Server > Restart Language Servers applies it to open files.
+
+**Formatters.** A formatter is a `qtedit.formatters.service.Formatter`
+subclass. `format(context)` returns the formatted text of
+`context.text`; `context.lang`, `context.path` and `context.prefs`
+say what it is formatting. Raise `FormatterError` with a message when it
+fails. Once registered, the formatter can be picked in Preferences >
+Formatters like the built-in ones.
+
+```python
+from qtedit.formatters.service import Formatter, FormatterError
+
+class ZigFmt(Formatter):
+    name = "zigfmt"
+    pretty_name = "zig fmt"
+    languages = ("Zig",)
+
+    def format(self, context):
+        ...  # run "zig fmt --stdin" and return its output
+
+addon.register_formatter(ZigFmt())
+```
+
+**Linters.** `register_linter(language, linter)` uses `linter(request)`
+for the language instead of the built-in linter. It runs on the linting
+thread with `request.text`, `request.path`, `request.cwd`,
+`request.project_dir` and `request.prefs`, and returns
+`qtedit.lint.LintResult(description, severity, line_start,
+column_start, line_end, column_end)` objects (lines and columns count
+from 1, severities are `lint.SEV_ERROR`, `lint.SEV_WARNING` and
+`lint.SEV_INFO`). Raise `qtedit.linters.LintError` when the check cannot
+run, for example because the tool is missing. A language server's
+diagnostics are shown in addition to the linter's.
+
+**Test frameworks.** `register_test_framework` adds a framework to
+Unit Testing. `command` is the command line, interpolated like Run
+Command's (`%F`, `%p`, ...); it runs in the configuration's folder.
+`parser` is the id of a built-in parser (`"tap"`, `"tap13"`,
+`"teamcity"`, `"go"`, `"pytest"`, `"jest"`, `"cargo"`) or a class whose
+`feed(text)` and `finish()` return the entries they made or changed, by
+uuid (the format is described at the top of
+`qtedit/unittests/parsers.py`). With `detect(folder)`, the framework is
+listed for projects that have no saved configuration, the way pytest,
+Jest, Vitest, `node --test`, Deno, Go and cargo are.
+
+```python
+addon.register_test_framework(
+    "bats", "Bats", "bats --tap --recursive test", parser="tap", language="Bash",
+    detect=lambda folder: os.path.isdir(os.path.join(folder, "test")) and any(
+        name.endswith(".bats") for name in os.listdir(os.path.join(folder, "test"))))
+```
+
+Run Test at Cursor (Tools > Tests) works for the built-in frameworks
+only, since it has to know how each one selects a single test.
+
 ## Where add-ons live
 
 - `<profile>/addons/<id>/`: installed by the user. These can be uninstalled.
@@ -148,8 +237,10 @@ These Komodo modules ship converted, in `qtedit/addons/`:
   Revert Changes. `cmd_trackchanges_nextChange` and
   `cmd_trackchanges_previousChange` move between changes. Preferences >
   Editor > Smart Editing has the on/off switch (`trackchanges_enabled`).
-  Like Komodo Edit it compares with the file on disk, not with source
-  control.
+  In a git work tree it compares with the version in the index, as Komodo
+  IDE did with source control, and Stage Change puts one change into the
+  index; elsewhere it compares with the file on disk, as Komodo Edit did
+  (`trackchanges_scc` switches the git comparison off).
 - **.editorconfig Support** (`editorconfig@activestate.com`): when a file
   first becomes current, the `.editorconfig` files above it set its file
   preferences (indentation, tab width, line endings, trailing

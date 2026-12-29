@@ -1025,5 +1025,25 @@ def _html_lint():
     return html_lint
 
 
+# Linters add-ons registered, by language: the last one registered is used
+# in place of the built-in one (addons.Addon.register_linter).
+ADDON_LINTERS = {}
+
+
+def register_addon_linter(language, linter):
+    ADDON_LINTERS.setdefault(language, []).append(linter)
+
+
+def unregister_addon_linter(language, linter):
+    stack = ADDON_LINTERS.get(language, [])
+    if linter in stack:
+        stack.remove(linter)
+    if not stack:
+        ADDON_LINTERS.pop(language, None)
+
+
 def linter_for(language):
+    stack = ADDON_LINTERS.get(language)
+    if stack:
+        return stack[-1]
     return _LINTERS.get(language)

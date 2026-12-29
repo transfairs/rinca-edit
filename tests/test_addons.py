@@ -127,6 +127,59 @@ class LifecycleTestCase(_Base):
             self.manager.disable("sharer@t")
             self.assertNotIn("paste", share.MODULES)
 
+    def test_language_tools_go_with_the_addon(self):
+        from qtedit import linters, unittests
+        from qtedit.formatters import service
+        from qtedit.lsp import servers
+        from qtedit.unittests import detect, parsers
+        body = """
+from qtedit.formatters.service import Formatter
+from qtedit.lint import LintResult
+
+class Upper(Formatter):
+    name = "upper"
+    pretty_name = "Upper case"
+    languages = ("Text",)
+
+    def format(self, context):
+        return context.text.upper()
+
+class Parser:
+    def feed(self, text):
+        return {}
+
+    def finish(self):
+        return {}
+
+addon.register_language_server({"id": "zls-x", "name": "Zed", "commands": [["zls-x"]],
+                                 "extensions": {"zz": "zz"}})
+addon.register_formatter(Upper())
+addon.register_linter("Text", lambda request: [LintResult("shout", 1, 1, 1)])
+addon.register_test_framework("bats", "Bats", "bats --tap .", parser="tap",
+                              detect=lambda folder: folder.endswith("batsy"))
+addon.register_test_framework("odd", "Odd", "odd", parser=Parser)
+"""
+        write_addon(self.user, "tools@t", body=body)
+        before_linter = linters.linter_for("Text")
+        self.manager.start()
+        self.assertEqual(servers.server_for("", "/x/a.zz")[0].id, "zls-x")
+        self.assertEqual(service.formatter_with_name("upper").pretty_name, "Upper case")
+        self.assertEqual(linters.linter_for("Text")(None)[0].description, "shout")
+        self.assertEqual(unittests.HANDLERS["bats"].parser, "tap")
+        self.assertEqual(detect.frameworks(os.path.join(self.tmp, "batsy")), [])  # no such folder yet
+        os.makedirs(os.path.join(self.tmp, "batsy"))
+        self.assertEqual(detect.frameworks(os.path.join(self.tmp, "batsy")), ["bats"])
+        self.assertEqual(type(parsers.make_parser(unittests.HANDLERS["odd"].parser)).__name__, "Parser")
+        self.manager.disable("tools@t")
+        self.assertNotIn("zls-x", servers.ADDON_SERVERS)
+        self.assertIsNone(servers.server_for("", "/x/a.zz")[0])
+        self.assertIsNone(service.formatter_with_name("upper"))
+        self.assertIs(linters.linter_for("Text"), before_linter)
+        self.assertNotIn("bats", unittests.HANDLERS)
+        self.assertNotIn("odd", unittests.HANDLERS)
+        self.assertNotIn("addon:odd", parsers.PARSERS)
+        self.assertEqual(detect.frameworks(os.path.join(self.tmp, "batsy")), [])
+
     def test_disabled_ones_stay_off(self):
         write_addon(self.user, "one@t")
         self.prefs.set(addons.DISABLED_PREF, ["one@t"])

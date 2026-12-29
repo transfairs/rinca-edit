@@ -11,6 +11,9 @@ DETECTED_PREFIX = "detected:"
 # The frameworks test_at can pick single tests for.
 PICKABLE = {"pytest", "pytest3", "jest", "vitest", "node", "deno", "go", "goall", "cargo"}
 
+# Add-on frameworks' detectors: handler id -> callable(folder) -> bool.
+ADDON_DETECTORS = {}
+
 PYTEST_MARKERS = ("pytest.ini", "conftest.py", "tox.ini", "setup.cfg", "pyproject.toml")
 
 
@@ -93,6 +96,12 @@ def frameworks(folder):
         found.append("goall")
     if _uses_pytest(folder):
         found.append("pytest3")
+    for handler_id, detector in list(ADDON_DETECTORS.items()):
+        try:
+            if detector(folder) and handler_id not in found:
+                found.insert(0, handler_id)
+        except Exception:  # an add-on's bug must not break the list
+            pass
     return found
 
 

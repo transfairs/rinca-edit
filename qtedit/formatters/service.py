@@ -288,6 +288,17 @@ class ProjectFormatter(Formatter):
 FORMATTERS = [GenericFormatter(), JavaScriptFormatter(), CSSFormatter(), ProjectFormatter()]
 
 
+def register_formatter(formatter):
+    """An add-on's Formatter (name, pretty_name, languages, format(context)),
+    offered in the formatter configurations like the built-in ones."""
+    unregister_formatter(formatter.name)
+    FORMATTERS.append(formatter)
+
+
+def unregister_formatter(name, formatter=None):
+    FORMATTERS[:] = [f for f in FORMATTERS if f.name != name or (formatter is not None and f is not formatter)]
+
+
 def all_formatters():
     return list(FORMATTERS)
 

@@ -79,6 +79,10 @@ DEFAULT_PREFS = {
     # The project's virtual environment, Node version and mise/asdf tools
     # in front of PATH for the processes qtedit starts (project_env.py).
     "projectEnvironmentEnabled": True,
+    # Commando: results that only match fuzzily (fuzzy.py), and files git
+    # ignores left out of the file search.
+    "commando_fuzzy": True,
+    "commando_respect_gitignore": True,
 }
 
 # Defaults add-ons declare (prefs.xml / install.rdf's default prefs),

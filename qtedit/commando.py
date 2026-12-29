@@ -93,10 +93,38 @@ class Scope:
         return icons.ko_svg(self.icon[0], self.icon[1], size, color)
 
 
-def filter_results(results, query, field_name="name"):
-    """commando.filter: every word of the query in the field."""
+FUZZY_PREF = "commando_fuzzy"
+FUZZY_MINIMUM = 0.3  # fuzzy.normalized: weaker matches are left out
+
+
+def fuzzy_enabled(prefs=None):
+    """Whether results that only have the query's letters in order
+    (fuzzy.py) are listed after those with every word in them."""
+    if prefs is None:
+        from qtedit.prefs import get_global_prefs
+        prefs = get_global_prefs()
+    value = prefs.get(FUZZY_PREF) if prefs is not None else None
+    return True if value is None else bool(value)
+
+
+def filter_results(results, query, field_name="name", fuzzy_match=None):
+    """commando.filter: every word of the query in the field; then, with
+    fuzzy matching on, the results that have the query's letters in
+    order, the best first."""
     words = query.lower().split()
-    return [r for r in results if all(w in getattr(r, field_name, "").lower() for w in words)]
+    exact = [r for r in results if all(w in getattr(r, field_name, "").lower() for w in words)]
+    if not words or not (fuzzy_enabled() if fuzzy_match is None else fuzzy_match):
+        return exact
+    from qtedit import fuzzy
+    chosen = {id(r) for r in exact}
+    scored = []
+    for index, result in enumerate(results):
+        if id(result) in chosen:
+            continue
+        value = fuzzy.normalized(query, getattr(result, field_name, "") or "")
+        if value >= FUZZY_MINIMUM:
+            scored.append((-value, index, result))
+    return exact + [result for _value, _index, result in sorted(scored, key=lambda item: item[:2])]
 
 
 def sort_results(results, by_name=False):
@@ -116,6 +144,8 @@ def highlight_runs(text, words):
     if not words or not text:
         return [(text, False)]
     rx = re.compile("(" + "|".join(re.escape(w) for w in words) + ")", re.IGNORECASE)
+    if not any(m.end() > m.start() for m in rx.finditer(text)):
+        return fuzzy_runs(text, "".join(words))
     runs = []
     pos = 0
     for match in rx.finditer(text):
@@ -127,6 +157,20 @@ def highlight_runs(text, words):
         pos = match.end()
     if pos < len(text):
         runs.append((text[pos:], False))
+    return runs
+
+
+def fuzzy_runs(text, query):
+    """(segment, matched) runs for the letters a fuzzy match found."""
+    from qtedit import fuzzy
+    _score, positions = fuzzy.match(query, text)
+    if not positions:
+        return [(text, False)]
+    runs = []
+    marked = set(positions)
+    for matched, group in itertools.groupby(range(len(text)), key=lambda i: i in marked):
+        indexes = list(group)
+        runs.append((text[indexes[0]:indexes[-1] + 1], matched))
     return runs
 
 

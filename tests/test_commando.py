@@ -131,6 +131,19 @@ class HelpersTestCase(unittest.TestCase):
                          [("General: ", False), ("Save", True), (" All", False)])
         self.assertEqual(commando.highlight_runs("abc", []), [("abc", False)])
 
+    def test_fuzzy_highlight(self):
+        self.assertEqual(commando.highlight_runs("Save All", ["sva"]),
+                         [("S", True), ("a", False), ("v", True), ("e ", False), ("A", True), ("ll", False)])
+
+    def test_fuzzy_filter(self):
+        results = [Result(id=1, name="Save All"), Result(id=2, name="Save As Other"), Result(id=3, name="Quit"),
+                   Result(id=4, name="savoury things al dente")]
+        self.assertEqual([r.id for r in commando.filter_results(results, "sva", fuzzy_match=False)], [])
+        self.assertEqual([r.id for r in commando.filter_results(results, "save", fuzzy_match=True)][:2], [1, 2])
+        found = [r.id for r in commando.filter_results(results, "sall", fuzzy_match=True)]
+        self.assertEqual(found[0], 1)
+        self.assertNotIn(3, found)
+
     def test_filter_and_sort(self):
         results = [Result(id=1, name="Open", weight=50), Result(id=2, name="Favourite", weight=40),
                    Result(id=3, name="beta"), Result(id=4, name="alpha", favourite=True)]
@@ -174,6 +187,25 @@ class FileSearchTestCase(unittest.TestCase):
         self.assertEqual(kind, "file")
         self.assertEqual(prefix, os.path.basename(self.root))
         self.assertEqual(description, os.sep + os.path.join("src", "main.py"))
+
+    def test_fuzzy(self):
+        self.assertEqual([row[0] for row in self.run_search("shlp")], [])
+        rows = self.run_search("shlp", fuzzy=True)
+        self.assertEqual([row[0] for row in rows], ["helper.py"])
+        self.assertLessEqual(rows[0][5], commando_scopes.FUZZY_PATH_WEIGHT)
+        self.assertGreater(self.run_search("helper", fuzzy=True)[0][5], commando_scopes.FUZZY_PATH_WEIGHT)
+
+    def test_gitignore(self):
+        import subprocess
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        import shutil
+        shutil.rmtree(os.path.join(self.root, ".git"))
+        subprocess.run(["git", "init", "-q", self.root], check=True, env=env)
+        with open(os.path.join(self.root, ".gitignore"), "w") as f:
+            f.write("sub/\n")
+        self.assertEqual([r[0] for r in self.run_search("py")], ["main.py", "helper.py"])
+        rows = self.run_search("py", gitignore=True, env=env)
+        self.assertEqual([r[0] for r in rows], ["main.py"])
 
     def test_empty_query_lists_one_level(self):
         rows = self.run_search("", recursive=False)
@@ -364,3 +396,11 @@ class CommandoTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrefsTestCase(unittest.TestCase):
+    def test_matching_prefs_on_the_page(self):
+        from qtedit import prefs, prefs_panels
+        self.assertTrue({commando.FUZZY_PREF, commando_scopes.GITIGNORE_PREF} <= prefs_panels.overlay_prefs())
+        self.assertIs(prefs.DEFAULT_PREFS[commando.FUZZY_PREF], True)
+        self.assertIs(prefs.DEFAULT_PREFS[commando_scopes.GITIGNORE_PREF], True)

@@ -9,13 +9,17 @@ import xml.etree.ElementTree as ET
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from qtedit import addons_ui, icons, keybindings, shell_scope
-from qtedit.commando import Result, Scope
+from qtedit import fuzzy
+from qtedit.commando import FUZZY_MINIMUM, Result, Scope, fuzzy_enabled
 from qtedit.file_associations import suggest_language_for_file
 from qtedit.places import name_passes_filter, split_patterns
 from qtedit.skin.css import load_colors
 
 FILES_WEIGHT_LIMIT = 80  # scope_openfiles: "we want to leave 100 for more relevant scopes"
 RESULT_BATCH_SECONDS = 0.05  # Searcher.returnResult's Timer
+FUZZY_PATH_MINIMUM = 0.35  # fuzzy.path_score of a file that only matches fuzzily
+FUZZY_PATH_WEIGHT = 50  # its weight at best, below the matches with every word (up to 100)
+GITIGNORE_PREF = "commando_respect_gitignore"
 
 
 def _file_icon(name):
@@ -179,6 +183,10 @@ class OpenFilesScope:
                 path = full_path[len(cur_path):]
                 prefix = cur_prefix
             weight = openfiles_weight(path, title, words)
+            if weight is None and query.strip() and fuzzy_enabled(c.prefs):
+                value = max(fuzzy.path_score(query, path), fuzzy.normalized(query, title))
+                if value >= FUZZY_MINIMUM:
+                    weight = value * FILES_WEIGHT_LIMIT * 0.5
             if weight is None:
                 continue
             c.render_result(Result(
@@ -216,8 +224,19 @@ class CommandsScope:
 
     def search(self, c, query, uuid, done):
         words = query.lower().split()
-        commands = [r for r in self._items(c)
-                    if all(w in (r.id + r.name).lower() for w in words)]
+        items = self._items(c)
+        commands = [r for r in items if all(w in (r.id + r.name).lower() for w in words)]
+        if words and fuzzy_enabled(c.prefs):
+            chosen = {r.id for r in commands}
+            scored = []
+            for r in items:
+                if r.id in chosen:
+                    continue
+                value = max(fuzzy.normalized(query, r.name), fuzzy.normalized(query, r.id[4:]))
+                if value >= FUZZY_MINIMUM:
+                    r.weight = -1 + value  # after the results with every word
+                    scored.append((-value, r.name.lower(), r))
+            commands += [r for _v, _n, r in sorted(scored, key=lambda item: item[:2])]
         if commands:
             c.render_results(list(commands), uuid)
         done()
@@ -374,6 +393,11 @@ class FileSearch:
         max_depth = int(self.opts.get("maxDepth", 8))
         excludes, includes = self.opts.get("excludes", []), self.opts.get("includes", [])
         recursive = self.opts.get("recursive", True)
+        use_fuzzy = bool(self.opts.get("fuzzy")) and bool(words)
+        query = " ".join(words)
+        top, ignored = (None, frozenset())
+        if self.opts.get("gitignore"):
+            top, ignored = fuzzy.IGNORED.for_root(real, env=self.opts.get("env"))
         last_emit = [0.0]
         import time
         dirnames = [real]
@@ -384,22 +408,32 @@ class FileSearch:
                 if self.stopped.is_set():
                     return True
                 dirs, files = self.cache.listing(dirname, excludes, includes)
+                skipped = set()
                 for name in dirs + files:
                     sub_path = os.path.join(dirname, name)
+                    if ignored and fuzzy.IgnoredPaths.is_ignored(top, ignored, sub_path, name in dirs):
+                        skipped.add(name)
+                        continue
                     relative = strip.sub("", sub_path)
                     score = 0
                     if words:
                         score = match_score(sub_path.lower(), relative, words, 75, max_depth=max_depth)
-                        if score <= 0:
+                        if score > 0:
+                            score += match_score(name.lower(), relative, words, 25, lazy=True)
+                        elif use_fuzzy:
+                            value = fuzzy.path_score(query, relative)
+                            if value < FUZZY_PATH_MINIMUM:
+                                continue
+                            score = value * FUZZY_PATH_WEIGHT
+                        else:
                             continue
-                        score += match_score(name.lower(), relative, words, 25, lazy=True)
                     description = sub_path if self.opts.get("fullpath") else relative
                     pending.append([name, sub_path, "dir" if name in dirs else "file",
                                     os.path.basename(parent_path.rstrip(os.sep)) or "", description, score])
                     self.num_results += 1
                     if self.num_results >= self.opts.get("maxresults", 200):
                         return True
-                next_dirs.extend(os.path.join(dirname, d) for d in dirs)
+                next_dirs.extend(os.path.join(dirname, d) for d in dirs if d not in skipped)
                 now = time.monotonic()
                 if pending and now - last_emit[0] >= RESULT_BATCH_SECONDS:
                     self.emit(list(pending))
@@ -505,7 +539,12 @@ class FilesScope:
             "recursive": True,
             "cacheable": True,
             "maxDepth": int(prefs.get("commando_files_max_depth", 8)),
+            "fuzzy": fuzzy_enabled(prefs),
+            "gitignore": prefs.get(GITIGNORE_PREF, True) is not False,
         }
+        if opts["gitignore"]:
+            from qtedit import environ
+            opts["env"] = environ.user_environment()
         window = c.window
         project = getattr(window, "_project", None)
         in_subscope = c.subscope is not None and c.subscope.scope == "scope-files"
@@ -858,3 +897,22 @@ def default_scopes():
               description="Run Shell commands, invoke package managers"),
         addons_ui.packages_scope(),
     ]
+
+
+def _register_prefs():
+    """Fuzzy matching and .gitignore on Commando's preferences page."""
+    from qtedit import prefs_panels
+    from qtedit.commando import FUZZY_PREF
+    node = {"tag": "vbox", "attrs": {"id": "commando_qtedit_matching"}, "children": [
+        {"tag": "checkbox", "attrs": {
+            "id": FUZZY_PREF, "label": "Also list results that have the letters of the query in order (fuzzy)",
+            "pref": "true", "prefstring": FUZZY_PREF, "prefattribute": "checked"}, "children": []},
+        {"tag": "checkbox", "attrs": {
+            "id": GITIGNORE_PREF, "label": "Leave out the files git ignores (.gitignore)",
+            "pref": "true", "prefstring": GITIGNORE_PREF, "prefattribute": "checked"}, "children": []},
+    ]}
+    prefs_panels.SUPPORTED_PREFS.update({FUZZY_PREF, GITIGNORE_PREF})
+    prefs_panels.add_overlay(__name__, "chrome://commando/content/ui/pref.xul", node)
+
+
+_register_prefs()

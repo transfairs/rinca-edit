@@ -1,0 +1,52 @@
+# Built by tools/build_flatpak.sh, which prepares build-flatpak/src (the
+# tracked files plus the staged Komodo data) and runs flatpak-builder.
+app-id: io.github.transfairs.qtedit
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: qtedit
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  # an editor opens and saves files anywhere
+  - --filesystem=host
+  # remote server and AI keys in the Secret Service
+  - --talk-name=org.freedesktop.secrets
+  # the terminal, source code control and the tools qtedit runs go to the
+  # host system (flatpak-spawn --host)
+  - --talk-name=org.freedesktop.Flatpak
+  # light/dark mode and the desktop's settings
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --env=QT_QPA_PLATFORMTHEME=xdgdesktopportal
+modules:
+  # pyenchant's library (Check Spelling); Hunspell and its dictionaries
+  # come with the runtime
+  - name: enchant
+    buildsystem: autotools
+    config-opts: [--disable-static, --with-hunspell, --without-aspell, --without-nuspell,
+                  --without-applespell, --without-voikko, --without-zemberek]
+    cleanup: [/include, /lib/pkgconfig, '*.la', /share/man, /bin]
+    sources:
+      - type: archive
+        url: https://github.com/rrthomas/enchant/releases/download/v2.8.22/enchant-2.8.22.tar.gz
+        sha256: f3e79415f72d9a164093fda774f38744549ce7ce8203e644e3034d858204b32d
+  - name: qtedit
+    buildsystem: simple
+    build-options:
+      # pip fetches the dependencies' wheels
+      build-args: [--share=network]
+    build-commands:
+      - pip3 install --prefix=/app --no-cache-dir --no-warn-script-location --no-compile .
+      - mkdir -p /app/share/qtedit && cp -a build-data/komodo /app/share/qtedit/komodo
+      - install -Dm755 packaging/flatpak/qtedit-launcher.sh /app/bin/qtedit
+      - install -Dm755 packaging/flatpak/host-shim.sh /app/libexec/qtedit/host-shim.sh
+      - install -Dm644 packaging/linux/io.github.transfairs.qtedit.desktop -t /app/share/applications
+      - install -Dm644 packaging/linux/io.github.transfairs.qtedit.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 build-data/komodo/src/main/komodo128.edit.png /app/share/icons/hicolor/128x128/apps/io.github.transfairs.qtedit.png
+    sources:
+      - type: dir
+        path: ../../build-flatpak/src

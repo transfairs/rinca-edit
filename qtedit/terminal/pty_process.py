@@ -22,6 +22,9 @@ class PtyError(Exception):
 def default_shell():
     if WINDOWS:
         return [os.environ.get("COMSPEC", "cmd.exe")]
+    from qtedit import sandbox
+    if sandbox.in_flatpak():
+        return list(sandbox.HOST_SHELL)
     shell = os.environ.get("SHELL")
     if not shell:
         import pwd
@@ -64,6 +67,10 @@ class PtyProcess(QObject):
         import fcntl
         import pty
         import termios
+        from qtedit import sandbox
+        if sandbox.in_flatpak():
+            # The shell and what it runs belong to the host system.
+            argv = sandbox.host_argv(argv, cwd, env)
         master, slave = pty.openpty()
         self._set_size(slave, cols, rows)
 

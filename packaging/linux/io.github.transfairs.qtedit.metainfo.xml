@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.transfairs.qtedit</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later</project_license>
+  <name>qtedit</name>
+  <summary>Komodo Edit, rebuilt on Qt 6</summary>
+  <description>
+    <p>
+      The editor Komodo Edit was, with everything it did, on a current Qt and
+      Python: code intelligence, debugging, source code control, macros,
+      projects and Komodo's color schemes and key bindings, plus language
+      servers, an integrated terminal, remote development and AI assistance.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.transfairs.qtedit.desktop</launchable>
+  <url type="homepage">https://github.com/transfairs/KomodoEdit</url>
+  <url type="bugtracker">https://github.com/transfairs/KomodoEdit/issues</url>
+  <developer id="io.github.transfairs">
+    <name>Robin Trauer</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>qtedit</binary>
+  </provides>
+  <releases>
+    <release version="0.0.1" date="2026-12-29"/>
+  </releases>
+</component>

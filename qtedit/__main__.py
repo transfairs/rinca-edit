@@ -31,6 +31,14 @@ from qtedit.skin import qss as skin
 DESKTOP_FILE_ID = "qtedit-dev"
 
 
+def packaged_desktop_id(env=None):
+    """The desktop entry of an installed package: the AppImage's launcher
+    sets QTEDIT_DESKTOP_ID, a Flatpak has FLATPAK_ID. Those bring their own
+    .desktop file, so no dev entry is written."""
+    env = os.environ if env is None else env
+    return env.get("QTEDIT_DESKTOP_ID") or env.get("FLATPAK_ID") or None
+
+
 def _desktop_exec_works(path):
     """Whether the .desktop file at `path` has an Exec= whose program
     exists."""
@@ -130,7 +138,7 @@ def main():
     if options.exit_text:
         _print(options.exit_text)
         return 0
-    if _LINUX:
+    if _LINUX and not packaged_desktop_id():
         _ensure_desktop_file()
     elif sys.platform.startswith("win"):
         _set_app_user_model_id()
@@ -162,7 +170,7 @@ def main():
     # running instance back to the .desktop file _ensure_desktop_file()
     # just wrote (Dock/App-Grid icon resolution, see its docstring).
     if _LINUX:
-        QGuiApplication.setDesktopFileName(DESKTOP_FILE_ID)
+        QGuiApplication.setDesktopFileName(packaged_desktop_id() or DESKTOP_FILE_ID)
     # Some window managers use the application-level icon (taskbar, Alt-Tab,
     # desktop-file association) rather than the per-window one set in
     # MainWindow -- set both.

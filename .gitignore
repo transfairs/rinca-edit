@@ -17,3 +17,8 @@ logs/
 # tools/build_windows.py (and setuptools' build/ while it runs)
 /build-windows/
 /build/
+/build-appimage/
+*.AppImage
+/build-flatpak/
+/.flatpak-builder/
+*.flatpak

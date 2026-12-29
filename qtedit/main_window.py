@@ -77,6 +77,7 @@ from qtedit import framework_tools, perldevkit, rails, tcldevkit
 from qtedit.lsp import ui as lsp_ui
 from qtedit.ai import chat as ai_chat
 from qtedit.ai import ui as ai_ui
+from qtedit.terminal import pane as terminal_pane
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
 from qtedit import state as state_tool_module
@@ -333,6 +334,7 @@ class MainWindow(QMainWindow):
         framework_tools.ensure_registered()
         lsp_ui.ensure_registered()
         ai_ui.ensure_registered()
+        terminal_pane.ensure_registered()
         self._build_menu()
         self._build_places(project_dir)
         self._build_dbexplorer()
@@ -724,7 +726,7 @@ class MainWindow(QMainWindow):
                        refactoring.insert_menu, profiler.insert_menu, formatters.insert_menu,
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
                        tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu,
-                       ai_ui.insert_menu):
+                       ai_ui.insert_menu, terminal_pane.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -1189,6 +1191,7 @@ class MainWindow(QMainWindow):
             **rails.commands(self),
             **self.lsp().commands(),
             **self.ai().commands(),
+            **self.terminal().commands(),
             "cmd_closeProject": Command(self.close_project, enabled=has_project),
             "cmd_closeAllProjects": Command(self.close_all_projects, enabled=has_project),
             "cmd_saveProject": Command(self._save_project, enabled=self._project_dirty),
@@ -4788,6 +4791,7 @@ class MainWindow(QMainWindow):
         # modules/klint: the Syntax Checking Status widget.
         self._klint = klint.KlintPane(parent=self)
         self.bottom_pane.add_widget("klint_tabpanel", "Syntax Checking Status", self._klint, "circle-code")
+        self.bottom_pane.add_widget(terminal_pane.WIDGET_ID, terminal_pane.LABEL, self.terminal().pane)
 
     def _refresh_toolbox(self):
         """The global toolbox with the current project's tools; with
@@ -5794,6 +5798,12 @@ class MainWindow(QMainWindow):
             self._ai = ai_ui.AiController(self)
         return self._ai
 
+    def terminal(self):
+        """The integrated terminal (terminal/)."""
+        if getattr(self, "_terminal", None) is None:
+            self._terminal = terminal_pane.TerminalController(self)
+        return self._terminal
+
     def lsp(self):
         """The language servers (lsp/), started as files need them."""
         if getattr(self, "_lsp", None) is None:
@@ -6229,6 +6239,8 @@ class MainWindow(QMainWindow):
             self._lsp.shutdown()
         if getattr(self, "_ai", None) is not None:
             self._ai.shutdown()
+        if getattr(self, "_terminal", None) is not None:
+            self._terminal.shutdown()
         self._history.close()
         # A closed window no longer checks its files when the app is activated.
         try:

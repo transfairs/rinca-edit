@@ -24,6 +24,10 @@ dependencies = [
     # Komodo IDE's JS Beautify formatter (the official Python port of
     # js-beautify)
     "jsbeautifier>=1.14",
+    # the integrated terminal's screen (VT100/xterm emulation), and
+    # ConPTY on Windows
+    "pyte>=0.8.2",
+    "pywinpty>=2.0; sys_platform == 'win32'",
     # AI assistance with Claude (the OpenAI-compatible and Ollama
     # providers use only the standard library)
     "anthropic>=2.25",

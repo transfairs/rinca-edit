@@ -29,6 +29,9 @@ if not sys.platform.startswith("linux"):
 # would start for the files tests open: off unless a test turns them on.
 from qtedit import prefs as _lsp_prefs  # noqa: E402
 _lsp_prefs.DEFAULT_PREFS["lsp_enabled"] = False
+# The integrated terminal runs /bin/sh, not the user's shell and its rc files.
+from qtedit.terminal import pane as _terminal_pane  # noqa: E402
+_terminal_pane.DEFAULT_ARGV = ["/bin/sh"] if os.path.exists("/bin/sh") else None
 
 # The tests build their text with "\n": the new-file EOL is LF for them on
 # Windows too, where Komodo's (and qtedit's) default is CRLF.

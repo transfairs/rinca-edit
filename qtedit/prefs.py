@@ -72,6 +72,8 @@ DEFAULT_PREFS = {
     "lsp_servers": [],
     "lsp_disabled_servers": [],
     "lsp_settings": {},
+    # The integrated terminal's shell command line (empty: $SHELL).
+    "terminal_shell": "",
 }
 
 # Defaults add-ons declare (prefs.xml / install.rdf's default prefs),

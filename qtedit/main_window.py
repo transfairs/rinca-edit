@@ -7,6 +7,7 @@ import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 
+import shiboken6
 from PySide6.QtCore import QEvent, QFile, QMimeData, QModelIndex, QPoint, QSize, QStandardPaths, Qt, QTimer, QUrl
 from PySide6.QtGui import (QAction, QColor, QDesktopServices, QGuiApplication, QIcon, QPixmap,
                            QStandardItem)
@@ -73,6 +74,7 @@ from qtedit import dbexplorer
 from qtedit import clipboard_manager, devdocs, runinline, shell_scope
 from qtedit import projectwizard
 from qtedit import framework_tools, perldevkit, rails, tcldevkit
+from qtedit.lsp import ui as lsp_ui
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
 from qtedit import state as state_tool_module
@@ -169,6 +171,8 @@ CODEINTEL_GO_PREFS = ("golangDefaultLocation", "gocodeDefaultLocation", "godefDe
 CODEINTEL_MARKUP_PREFS = ("defaultHTMLDecl", "defaultHTMLNamespace", "defaultHTML5Decl",
                           "defaultHTML5Namespace")
 # The global prefs the code intelligence gets (_send_catalog_selections).
+# Prefs after which the language servers start again (lsp/).
+LSP_RESTART_PREFS = ("lsp_enabled", "lsp_servers", "lsp_disabled_servers", "lsp_settings")
 CODEINTEL_PREFS = (catalogs.PREF, "pythonDefaultInterpreter", "python3DefaultInterpreter",
                    "pythonExtraPaths", "python3ExtraPaths", "pythonExcludePaths",
                    "python3ExcludePaths", "phpDefaultInterpreter", "perlDefaultInterpreter", "rubyDefaultInterpreter",
@@ -325,6 +329,7 @@ class MainWindow(QMainWindow):
         tcldevkit.ensure_registered()
         rails.ensure_registered()
         framework_tools.ensure_registered()
+        lsp_ui.ensure_registered()
         self._build_menu()
         self._build_places(project_dir)
         self._build_dbexplorer()
@@ -715,7 +720,7 @@ class MainWindow(QMainWindow):
         for insert in (rxx.insert_menu, httpinspector.insert_menu, ishell.insert_menu, publishing.insert_menu,
                        refactoring.insert_menu, profiler.insert_menu, formatters.insert_menu,
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
-                       tcldevkit.insert_menu, rails.insert_menu):
+                       tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -786,6 +791,8 @@ class MainWindow(QMainWindow):
             self._multiple_projects_pref_changed()
         elif name in CODEINTEL_PREFS and hasattr(self, "codeintel"):
             self._send_catalog_selections()
+        elif name in LSP_RESTART_PREFS and getattr(self, "_lsp", None) is not None:
+            self._lsp.restart()
         elif name in LAYOUT_PREFS.values() and hasattr(self, "_panes"):
             self._apply_pane_layouts(name)
         elif name in (toolbar_module.CLASSIC_PREF, toolbar_module.NOTIFICATION_PREF,
@@ -1081,7 +1088,7 @@ class MainWindow(QMainWindow):
             "cmd_goToDefinition": Command(
                 self._go_to_definition,
                 enabled=lambda: editor() is not None and bool(editor().filepath)
-                and editor().language_name() in self.CODEINTEL_LANGUAGES),
+                and (editor().language_name() in self.CODEINTEL_LANGUAGES or self.lsp().handles(editor()))),
             "cmd_jumpToCorrespondingLine": Command(
                 self._jump_to_corresponding_line,
                 enabled=lambda: editor() is not None and editor().language_name() == "Diff"),
@@ -1174,6 +1181,7 @@ class MainWindow(QMainWindow):
             "createKoLangExtProject": Command(self._create_ext_gen_project),
             # Komodo IDE's Rails module (rails/)
             **rails.commands(self),
+            **self.lsp().commands(),
             "cmd_closeProject": Command(self.close_project, enabled=has_project),
             "cmd_closeAllProjects": Command(self.close_all_projects, enabled=has_project),
             "cmd_saveProject": Command(self._save_project, enabled=self._project_dirty),
@@ -2161,6 +2169,8 @@ class MainWindow(QMainWindow):
         editor.prefs.set("language", name)
         editor.guess_indentation()  # _setLangPrefs
         editor.relint("language changed")
+        if getattr(self, "_lsp", None) is not None and isinstance(editor, CodeEditor):
+            self._lsp.manager.reattach(editor)
         self._update_tab_icon(editor)
         self.status_bar.refresh()
         if self._ui_started():
@@ -3116,6 +3126,8 @@ class MainWindow(QMainWindow):
         insert.append((scc_controller.EDITOR_CONTEXT_ANCHOR, refactoring.context_menu_node()))
         # formatters-overlay.xul: insertbefore="editor-context-sep-extensions"
         insert.append((scc_controller.EDITOR_CONTEXT_ANCHOR, formatters.menu_node(formatters.CONTEXT_MENU_ID)))
+        if self.lsp().handles(editor):
+            insert.append((scc_controller.EDITOR_CONTEXT_ANCHOR, lsp_ui.context_menu_node()))
         menu = self._menu_builder.context_menu("editorContextMenu", self, insert=insert)
         addons.manager().add_context_items(menu, "editorContextMenu", self)
         # share/sources/editor.js: "Share .." at the end.
@@ -5767,9 +5779,17 @@ class MainWindow(QMainWindow):
         """koCatalogsTree's adder and remover: no new dirs, a rescan."""
         self.codeintel.request("add-dirs", **{"catalog-dirs": []})
 
+    def lsp(self):
+        """The language servers (lsp/), started as files need them."""
+        if getattr(self, "_lsp", None) is None:
+            self._lsp = lsp_ui.LspController(self)
+        return self._lsp
+
     def trigger_autocomplete(self):
         editor = self._editor()
         if editor is None:
+            return
+        if self.lsp().complete(editor):
             return
         path = editor.filepath
         if not self.codeintel_view_enabled(editor) or editor.language_name() not in self.CODEINTEL_LANGUAGES:
@@ -5826,6 +5846,8 @@ class MainWindow(QMainWindow):
     def codeintel_char_added(self, editor, char):
         """views-buffer onModified's ko.codeintel.trigger(view, true): a
         typed character may start completions or a calltip."""
+        if self.lsp().char_added(editor, char):
+            return
         prefs = editor.prefs
         if not (prefs.get("codeintel_completion_triggering_enabled")
                 or prefs.get("codeintel_calltip_triggering_enabled")):
@@ -5982,6 +6004,8 @@ class MainWindow(QMainWindow):
         codeintel3 serves saved Python files only."""
         if not editor.filepath:
             return
+        if self.lsp().go_to(editor):
+            return
         if not self.codeintel_view_enabled(editor):
             self.status_bar.showMessage("Go to definition not available for this file", 4000)
             return
@@ -6044,6 +6068,9 @@ class MainWindow(QMainWindow):
             # (codeintel's paths are lower case on Windows)
             if editor is not None and same_path(editor.filepath, defn["path"]):
                 editor.gotoLine(int(defn["line"]) - 1)
+                if defn.get("column"):
+                    editor.gotoPos(lint.position_at_char(
+                        editor, editor.positionFromLine(int(defn["line"]) - 1), int(defn["column"])))
                 editor.verticalCentreCaret()
             return
         self.status_bar.showMessage(
@@ -6181,6 +6208,8 @@ class MainWindow(QMainWindow):
         if self._unittest_dialog is not None:
             self._unittest_dialog.close()
         self.codeintel.shutdown()
+        if getattr(self, "_lsp", None) is not None:
+            self._lsp.shutdown()
         self._history.close()
         # A closed window no longer checks its files when the app is activated.
         try:
@@ -6308,6 +6337,7 @@ class MainWindow(QMainWindow):
             if editor.lint is not None:
                 editor.lint.results_changed.connect(
                     lambda ed=editor: side_buttons.check_for_new(self, ed))
+            self.lsp().attach(editor)
             # komodo.p.xul #editorContextMenu instead of Scintilla's own.
             editor.usePopUp(0)  # SC_POPUP_NEVER
             editor.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -7089,7 +7119,16 @@ class MainWindow(QMainWindow):
             self.publishing().on_file_saved(path)
         if isinstance(editor, CodeEditor):
             self.call_hooked_macros("trigger_postsave", editor)
+            # After Save As set the new path.
+            QTimer.singleShot(0, lambda ed=editor: self._lsp_saved(ed))
         return True
+
+    def _lsp_saved(self, editor):
+        try:
+            if shiboken6.isValid(editor) and self.tabs.indexOf(editor) >= 0:
+                self.lsp().manager.saved(editor)
+        except RuntimeError:
+            pass
 
     def change_encoding(self, name, editor=None):
         """statusbar.p.js changeEncoding / koDocument.set_encoding: the
@@ -7378,6 +7417,8 @@ class MainWindow(QMainWindow):
             self._closed_tabs.note(widget.filepath)
         self.tabs.removeTab(index)
         self._view_history.view_closed(widget)
+        if isinstance(widget, CodeEditor) and getattr(self, "_lsp", None) is not None:
+            self._lsp.detach(widget)
         widget.deleteLater()
         if self.tabs.count() == 0:
             self.open_quickstart()  # uilayout.updateViewDeck

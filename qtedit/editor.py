@@ -576,6 +576,7 @@ class CodeEditor(ScintillaEdit):
         self._prefs = PrefSet(get_global_prefs())
         # lint.js's view.lintBuffer, for the views MainWindow lints.
         self.lint = None
+        self.lsp_uri = None  # the document a language server has open (lsp/)
         self.charAdded.connect(self._on_char_added)
         soft_chars.setup(self)
         self._apply_editor_prefs()
@@ -1044,14 +1045,18 @@ class CodeEditor(ScintillaEdit):
                 and soft_chars.is_soft(self, self.currentPos())):
             event.accept()
             return True
-        if event.type() == QEvent.Type.ToolTip and self.lint is not None:
+        if event.type() == QEvent.Type.ToolTip and (self.lint is not None or getattr(self, "lsp_uri", None)):
             pos = self.positionFromPointClose(int(event.pos().x()), int(event.pos().y()))
-            text = lint.tooltip_text(self, self.lint.results, pos) if pos >= 0 else ""
+            text = lint.tooltip_text(self, self.lint.results, pos) if pos >= 0 and self.lint is not None else ""
             if text:
                 QToolTip.showText(event.globalPos(), text, self)
             else:
                 QToolTip.hideText()
                 event.ignore()
+            # The language server's documentation for the code there.
+            lsp = getattr(self.window(), "_lsp", None)
+            if pos >= 0 and lsp is not None and getattr(self, "lsp_uri", None):
+                lsp.hover(self, pos, event.globalPos(), text)
             return True
         return super().event(event)
 

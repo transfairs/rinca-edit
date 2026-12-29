@@ -347,7 +347,9 @@ class LintBuffer(QObject):
     def __init__(self, view):
         super().__init__(view)
         self.view = view
-        self.results = None
+        self.results = None  # the linters' and the external ones together
+        self.linter_results = None
+        self.external = {}  # source (e.g. "lsp") -> LintResults
         self.error = None
         self.recalculating = False
         self._last_request = None
@@ -410,16 +412,42 @@ class LintBuffer(QObject):
         self._pending = None
         self.error = error
         if results is not None:
-            self.results = results
-            display(self.view, results)
+            self.linter_results = results
+            self._merge()
         self.recalculating = False
         self.results_changed.emit()
 
+    def _merge(self):
+        """The linters' results with the external ones, shown."""
+        external = [r for results in self.external.values() for r in results or ()]
+        if self.linter_results is None and not external:
+            self.results = None
+            display_clear(self.view)
+            return
+        merged = LintResults(self.linter_results or ())
+        merged.extend(external)
+        self.results = merged
+        if self.enabled():
+            display(self.view, merged)
+        else:
+            display_clear(self.view)
+
+    def set_external(self, source, results):
+        """Results from elsewhere (a language server's diagnostics), kept
+        until replaced; None removes them."""
+        if results is None:
+            if self.external.pop(source, None) is None:
+                return
+        else:
+            self.external[source] = results
+        self._merge()
+        self.results_changed.emit()
+
     def clear(self):
-        """_clearResults."""
-        self.results = None
+        """_clearResults (the external results stay)."""
+        self.linter_results = None
         self.error = None
-        display_clear(self.view)
+        self._merge()
         self.results_changed.emit()
 
     def cancel(self):

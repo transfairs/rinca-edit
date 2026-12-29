@@ -25,6 +25,11 @@ for _name in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_H
 if not sys.platform.startswith("linux"):
     os.environ["QTEDIT_USERDATADIR"] = os.path.join(_XDG_DIR, "userdata")
 
+# Language servers installed on the machine (pyright, rust-analyzer...)
+# would start for the files tests open: off unless a test turns them on.
+from qtedit import prefs as _lsp_prefs  # noqa: E402
+_lsp_prefs.DEFAULT_PREFS["lsp_enabled"] = False
+
 # The tests build their text with "\n": the new-file EOL is LF for them on
 # Windows too, where Komodo's (and qtedit's) default is CRLF.
 if sys.platform.startswith("win"):

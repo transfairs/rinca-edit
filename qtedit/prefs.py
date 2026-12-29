@@ -63,6 +63,15 @@ DEFAULT_PREFS = {
     # Komodo IDE's formatter configurations (configuredFormatters and one
     # dict per configuration id, formatters/defaults.py).
     **FORMATTER_DEFAULTS,
+    # Language servers (lsp/): on, hover tooltips, completion after this
+    # many identifier characters, servers added or turned off, and each
+    # server's workspace settings.
+    "lsp_enabled": True,
+    "lsp_hover": True,
+    "lsp_completion_min_chars": 2,
+    "lsp_servers": [],
+    "lsp_disabled_servers": [],
+    "lsp_settings": {},
 }
 
 # Defaults add-ons declare (prefs.xml / install.rdf's default prefs),

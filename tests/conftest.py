@@ -35,6 +35,9 @@ _lsp_prefs.DEFAULT_PREFS["projectEnvironmentEnabled"] = False
 # The integrated terminal runs /bin/sh, not the user's shell and its rc files.
 from qtedit.terminal import pane as _terminal_pane  # noqa: E402
 _terminal_pane.DEFAULT_ARGV = ["/bin/sh"] if os.path.exists("/bin/sh") else None
+# The SSH host list never reads the user's SSH client configuration.
+from qtedit import remote_dev as _remote_dev  # noqa: E402
+_remote_dev.SSH_CONFIG = os.devnull
 
 # The tests build their text with "\n": the new-file EOL is LF for them on
 # Windows too, where Komodo's (and qtedit's) default is CRLF.

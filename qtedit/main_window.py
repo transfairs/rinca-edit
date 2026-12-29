@@ -80,6 +80,7 @@ from qtedit.ai import ui as ai_ui
 from qtedit.terminal import pane as terminal_pane
 from qtedit import expand_selection
 from qtedit import unittests as unittests_pkg
+from qtedit import remote_dev_ui
 from qtedit import project_env
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
@@ -339,6 +340,7 @@ class MainWindow(QMainWindow):
         ai_ui.ensure_registered()
         terminal_pane.ensure_registered()
         expand_selection.register()
+        remote_dev_ui.ensure_registered()
         self._build_menu()
         self._build_places(project_dir)
         self._build_dbexplorer()
@@ -731,7 +733,7 @@ class MainWindow(QMainWindow):
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
                        tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu,
                        ai_ui.insert_menu, terminal_pane.insert_menu, expand_selection.insert_menu,
-                       unittests_pkg.insert_menu):
+                       unittests_pkg.insert_menu, remote_dev_ui.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -1201,6 +1203,7 @@ class MainWindow(QMainWindow):
             **self.lsp().commands(),
             **self.ai().commands(),
             **self.terminal().commands(),
+            **self.remote_dev().commands(),
             "cmd_closeProject": Command(self.close_project, enabled=has_project),
             "cmd_closeAllProjects": Command(self.close_all_projects, enabled=has_project),
             "cmd_saveProject": Command(self._save_project, enabled=self._project_dirty),
@@ -5859,6 +5862,12 @@ class MainWindow(QMainWindow):
         if getattr(self, "_ai", None) is None:
             self._ai = ai_ui.AiController(self)
         return self._ai
+
+    def remote_dev(self):
+        """SSH terminals and dev containers (remote_dev_ui.py)."""
+        if getattr(self, "_remote_dev", None) is None:
+            self._remote_dev = remote_dev_ui.RemoteDevController(self)
+        return self._remote_dev
 
     def terminal(self):
         """The integrated terminal (terminal/)."""

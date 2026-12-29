@@ -101,7 +101,7 @@ class TerminalPane(QWidget):
         if not self.tabs.count():
             self.new_terminal()
 
-    def new_terminal(self, cwd=None, argv=None):
+    def new_terminal(self, cwd=None, argv=None, title=None):
         from qtedit import environ
         from qtedit.prefs import get_global_prefs
         cwd = cwd or self.cwd() or os.path.expanduser("~")
@@ -110,7 +110,7 @@ class TerminalPane(QWidget):
             argv = shlex.split(command, posix=os.name != "nt") if command else DEFAULT_ARGV
         self._count += 1
         view = TerminalView(argv=argv, cwd=cwd, env=environ.user_environment())
-        name = f"Terminal {self._count}"
+        name = title or f"Terminal {self._count}"
         index = self.tabs.addTab(view, name)
         self.tabs.setTabToolTip(index, cwd)
         view.title_changed.connect(lambda title, v=view, n=name: self._retitle(v, title or n))
@@ -170,6 +170,12 @@ class TerminalController(QObject):
         return self.pane.new_terminal(cwd)
 
     def open_here(self):
+        remote = getattr(self.window, "remote_dev", None)
+        if remote is not None:
+            # A remote file: a terminal on its machine, in its folder.
+            view = remote().open_remote_here()
+            if view is not None:
+                return view
         editor = self.window._editor()
         path = getattr(editor, "filepath", None)
         cwd = os.path.dirname(path) if path and "://" not in path else None

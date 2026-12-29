@@ -203,9 +203,11 @@ class FileSearchTestCase(unittest.TestCase):
         subprocess.run(["git", "init", "-q", self.root], check=True, env=env)
         with open(os.path.join(self.root, ".gitignore"), "w") as f:
             f.write("sub/\n")
-        self.assertEqual([r[0] for r in self.run_search("py")], ["main.py", "helper.py"])
-        rows = self.run_search("py", gitignore=True, env=env)
-        self.assertEqual([r[0] for r in rows], ["main.py"])
+        # (the words are matched against the whole path, the temporary
+        # folder's included: "helper" is in no such folder name)
+        self.assertEqual([r[0] for r in self.run_search("helper")], ["helper.py"])
+        self.assertEqual(self.run_search("helper", gitignore=True, env=env), [])
+        self.assertEqual([r[0] for r in self.run_search("main", gitignore=True, env=env)], ["main.py"])
 
     def test_empty_query_lists_one_level(self):
         rows = self.run_search("", recursive=False)

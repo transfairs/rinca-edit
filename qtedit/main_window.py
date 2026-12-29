@@ -75,6 +75,8 @@ from qtedit import clipboard_manager, devdocs, runinline, shell_scope
 from qtedit import projectwizard
 from qtedit import framework_tools, perldevkit, rails, tcldevkit
 from qtedit.lsp import ui as lsp_ui
+from qtedit.ai import chat as ai_chat
+from qtedit.ai import ui as ai_ui
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
 from qtedit import state as state_tool_module
@@ -330,6 +332,7 @@ class MainWindow(QMainWindow):
         rails.ensure_registered()
         framework_tools.ensure_registered()
         lsp_ui.ensure_registered()
+        ai_ui.ensure_registered()
         self._build_menu()
         self._build_places(project_dir)
         self._build_dbexplorer()
@@ -720,7 +723,8 @@ class MainWindow(QMainWindow):
         for insert in (rxx.insert_menu, httpinspector.insert_menu, ishell.insert_menu, publishing.insert_menu,
                        refactoring.insert_menu, profiler.insert_menu, formatters.insert_menu,
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
-                       tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu):
+                       tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu,
+                       ai_ui.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -793,6 +797,8 @@ class MainWindow(QMainWindow):
             self._send_catalog_selections()
         elif name in LSP_RESTART_PREFS and getattr(self, "_lsp", None) is not None:
             self._lsp.restart()
+        elif name.startswith("ai_") and getattr(self, "_ai", None) is not None:
+            self._ai.prefs_changed(name)
         elif name in LAYOUT_PREFS.values() and hasattr(self, "_panes"):
             self._apply_pane_layouts(name)
         elif name in (toolbar_module.CLASSIC_PREF, toolbar_module.NOTIFICATION_PREF,
@@ -1182,6 +1188,7 @@ class MainWindow(QMainWindow):
             # Komodo IDE's Rails module (rails/)
             **rails.commands(self),
             **self.lsp().commands(),
+            **self.ai().commands(),
             "cmd_closeProject": Command(self.close_project, enabled=has_project),
             "cmd_closeAllProjects": Command(self.close_all_projects, enabled=has_project),
             "cmd_saveProject": Command(self._save_project, enabled=self._project_dirty),
@@ -3128,6 +3135,7 @@ class MainWindow(QMainWindow):
         insert.append((scc_controller.EDITOR_CONTEXT_ANCHOR, formatters.menu_node(formatters.CONTEXT_MENU_ID)))
         if self.lsp().handles(editor):
             insert.append((scc_controller.EDITOR_CONTEXT_ANCHOR, lsp_ui.context_menu_node()))
+        insert.append((scc_controller.EDITOR_CONTEXT_ANCHOR, ai_ui.context_menu_node()))
         menu = self._menu_builder.context_menu("editorContextMenu", self, insert=insert)
         addons.manager().add_context_items(menu, "editorContextMenu", self)
         # share/sources/editor.js: "Share .." at the end.
@@ -4765,6 +4773,7 @@ class MainWindow(QMainWindow):
         self._refresh_toolbox()
 
         self.right_pane.add_widget("toolbox2viewbox", "Toolbox", self._toolbox_panel)
+        self.right_pane.add_widget(ai_chat.WIDGET_ID, "AI Chat", self.ai().widget)
 
         self._run_pane = run.RunOutputPane()
         self.bottom_pane.add_widget("runoutput-desc-tabpanel", "Command Output", self._run_pane)
@@ -5779,6 +5788,12 @@ class MainWindow(QMainWindow):
         """koCatalogsTree's adder and remover: no new dirs, a rescan."""
         self.codeintel.request("add-dirs", **{"catalog-dirs": []})
 
+    def ai(self):
+        """The AI assistance (ai/): chat, rewrites, inline suggestions."""
+        if getattr(self, "_ai", None) is None:
+            self._ai = ai_ui.AiController(self)
+        return self._ai
+
     def lsp(self):
         """The language servers (lsp/), started as files need them."""
         if getattr(self, "_lsp", None) is None:
@@ -5846,6 +5861,8 @@ class MainWindow(QMainWindow):
     def codeintel_char_added(self, editor, char):
         """views-buffer onModified's ko.codeintel.trigger(view, true): a
         typed character may start completions or a calltip."""
+        if getattr(self, "_ai", None) is not None:
+            self._ai.char_added(editor)
         if self.lsp().char_added(editor, char):
             return
         prefs = editor.prefs
@@ -6210,6 +6227,8 @@ class MainWindow(QMainWindow):
         self.codeintel.shutdown()
         if getattr(self, "_lsp", None) is not None:
             self._lsp.shutdown()
+        if getattr(self, "_ai", None) is not None:
+            self._ai.shutdown()
         self._history.close()
         # A closed window no longer checks its files when the app is activated.
         try:

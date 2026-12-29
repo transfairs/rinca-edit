@@ -40,6 +40,11 @@ HISTORY_PREF = "commit_message_history"
 HISTORY_SIZE = 20
 MAX_FILES_PREF = "scc_commit_max_files"
 GROUP_STAGED, GROUP_DIRTY = "staged", "dirty"
+# ai/ui.py's suggest_commit_message(view, diff, done) once AI is loaded:
+# the Suggest Message button writes a message for the checked changes.
+SUGGEST_MESSAGE = None
+SUGGEST_TIP = "Suggest a Message for the Checked Changes (AI)"
+NO_CHANGES = "There are no changes to describe."
 PATH_ROLE = Qt.ItemDataRole.UserRole + 1
 KIND_ROLE = Qt.ItemDataRole.UserRole + 2  # "file", "group", "empty"
 
@@ -151,6 +156,14 @@ class CommitView(QWidget):
         self.reload_button.setText("\u21bb")
         self.reload_button.clicked.connect(self.reload)
         buttons.addWidget(self.reload_button)
+        self.suggest_button = QToolButton()
+        self.suggest_button.setObjectName("suggest-message")
+        self.suggest_button.setToolTip(SUGGEST_TIP)
+        self.suggest_button.setText("AI")
+        self.suggest_button.clicked.connect(self.suggest_message)
+        self.suggest_button.setVisible(SUGGEST_MESSAGE is not None)
+        buttons.addWidget(self.suggest_button)
+        self._suggest_job = None
         buttons.addStretch(1)
         self.commit_button = QPushButton("Commit")
         self.commit_button.setObjectName("commit")
@@ -288,6 +301,45 @@ class CommitView(QWidget):
             if self.backend is backend and request == self._diff_request:
                 self.load_diff(result if error is None else error_text(error), base.path_dirname(entry.path))
         run_async(lambda _o: backend.diff([entry.path], "", ""), done, backend)
+
+    def suggest_message(self):
+        """A message for the checked changes (all listed ones when none
+        is checked) by the AI, streamed into the summary."""
+        if SUGGEST_MESSAGE is None or self.backend is None:
+            return
+        if self._suggest_job is not None:
+            self._suggest_job.cancel()
+            self._suggest_job = None
+            return
+        paths = self.staged_paths() or [e.path for e in self.entries.values()] or list(self.paths)
+        backend = self.backend
+
+        def finished(error):
+            self._suggest_job = None
+            self.suggest_button.setText("AI")
+            if error:
+                self._show_message(error)
+
+        def got_diff(result, error):
+            if error is not None:
+                finished(error_text(error))
+                return
+            if not (result or "").strip():
+                finished(NO_CHANGES)
+                return
+            self._suggest_job = SUGGEST_MESSAGE(self, result, finished)
+            if self._suggest_job is not None:
+                self.suggest_button.setText("\u25a0")
+        self.suggest_button.setText("\u2026")
+        run_async(lambda _o: backend.diff(paths, "", ""), got_diff, backend)
+
+    def _show_message(self, text):
+        window = self.controller.window if self.controller else None
+        status = getattr(window, "status_bar", None)
+        if status is not None:
+            status.showMessage(text, 8000)
+        else:
+            dialogs.alert(common.prefs(), text, parent=self)
 
     def load_diff(self, diff, cwd=None):
         self.preview.load_diff(diff, cwd)

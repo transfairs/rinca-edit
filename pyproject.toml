@@ -24,6 +24,9 @@ dependencies = [
     # Komodo IDE's JS Beautify formatter (the official Python port of
     # js-beautify)
     "jsbeautifier>=1.14",
+    # AI assistance with Claude (the OpenAI-compatible and Ollama
+    # providers use only the standard library)
+    "anthropic>=2.25",
 ]
 
 [project.optional-dependencies]

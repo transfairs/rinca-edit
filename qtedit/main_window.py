@@ -78,6 +78,7 @@ from qtedit.lsp import ui as lsp_ui
 from qtedit.ai import chat as ai_chat
 from qtedit.ai import ui as ai_ui
 from qtedit.terminal import pane as terminal_pane
+from qtedit import expand_selection
 from qtedit import project_env
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
@@ -336,6 +337,7 @@ class MainWindow(QMainWindow):
         lsp_ui.ensure_registered()
         ai_ui.ensure_registered()
         terminal_pane.ensure_registered()
+        expand_selection.register()
         self._build_menu()
         self._build_places(project_dir)
         self._build_dbexplorer()
@@ -727,7 +729,7 @@ class MainWindow(QMainWindow):
                        refactoring.insert_menu, profiler.insert_menu, formatters.insert_menu,
                        projectwizard.insert_menu, tutorials.insert_menu, perldevkit.insert_menu,
                        tcldevkit.insert_menu, rails.insert_menu, lsp_ui.insert_menu,
-                       ai_ui.insert_menu, terminal_pane.insert_menu):
+                       ai_ui.insert_menu, terminal_pane.insert_menu, expand_selection.insert_menu):
             menu_nodes = insert(menu_nodes)
         self._menu_builder.build(self.menuBar(), menu_nodes, extra_menus=[("View", debugger_controller.MENU)])
         # scc.css .scc-menu: the disabled items of File > Source Code
@@ -1106,6 +1108,10 @@ class MainWindow(QMainWindow):
             "cmd_findAllFunctions": Command(self._find_all_functions, enabled=has_functions),
             "cmd_selectToMatchingBrace": Command(self._on_editor(editor_commands.go_matching_brace, True)),
             "cmd_blockSelect": Command(self._block_select),
+            expand_selection.EXPAND: Command(self._on_editor(expand_selection.expand),
+                                             enabled=lambda: editor() is not None),
+            expand_selection.SHRINK: Command(self._on_editor(expand_selection.shrink),
+                                             enabled=lambda: editor() is not None),
             "cmd_delimitedBlockSelect": Command(self._delimited_block_select),
             "cmd_historyBack": Command(lambda: self._history.go_back(editor()),
                                        enabled=self._history.can_go_back),

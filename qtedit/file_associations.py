@@ -7,6 +7,13 @@ taken yet, each language's defaultExtension ("*" + ext) and
 extraFileAssociations. On top of these "factory" associations, the pref
 'fileAssociationDiffs' holds the user's changes: the repr of a list of
 ('+' or '-', pattern, language).
+
+qtedit adds associations for file types newer than Komodo 12
+(QTEDIT_ASSOCIATIONS, where a pattern isn't taken yet) and, for
+languages Komodo doesn't have, the Pygments lexer
+(PYGMENTS_ASSOCIATIONS). A whole file name ("CMakeLists.txt") comes
+before its extension: Komodo looked at "txt" first, so its own
+CMakeLists.txt association never applied.
 """
 import ast
 import fnmatch
@@ -17,6 +24,33 @@ PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "skin", "komodo12", "file_associations.json")
 
 DIFFS_PREF = "fileAssociationDiffs"
+
+# File types newer than Komodo 12, in Komodo's languages.
+QTEDIT_ASSOCIATIONS = {
+    "*.mts": "TypeScript", "*.cts": "TypeScript", "*.mjs": "JavaScript", "*.cjs": "JavaScript",
+    "*.mdx": "Markdown", "*.markdown": "Markdown", "*.jsonc": "JSON", "*.json5": "JSON",
+    "*.webmanifest": "JSON", ".babelrc": "JSON", ".eslintrc": "JSON", "tsconfig.json": "JSON",
+    "Containerfile": "Docker", "*.dockerfile": "Docker", "*.containerfile": "Docker",
+    "*.cmake": "CMake", "*.r": "R", "*.svelte": "HTML5", "*.astro": "HTML5",
+    "*.pyi": "Python3", "*.pyw": "Python3", "*.ipy": "Python3", "*.reb": "REBOL", "*.rebol": "REBOL",
+}
+
+# Komodo's associations these replace: "*.r" was REBOL, "*.sol" Scriptol and
+# "*.groovy" Java (Komodo had no Groovy); R, Solidity and Groovy are what
+# such files are now.
+QTEDIT_OVERRIDES = {"*.r"}
+PYGMENTS_OVERRIDES = {"*.sol", "*.groovy"}
+
+# Languages Komodo doesn't have: the Pygments lexer's alias.
+PYGMENTS_ASSOCIATIONS = {
+    "*.sol": "solidity", "*.glsl": "glsl", "*.vert": "glsl", "*.frag": "glsl", "*.geom": "glsl",
+    "*.comp": "glsl", "*.tesc": "glsl", "*.tese": "glsl", "*.http": "http", "*.rest": "http",
+    "uv.lock": "toml", "cargo.lock": "toml", "poetry.lock": "toml", "pdm.lock": "toml",
+    ".env": "bash", "*.env": "bash", ".env.*": "bash", ".envrc": "bash",
+    "*.bzl": "python", "BUILD.bazel": "python", "WORKSPACE.bazel": "python", "MODULE.bazel": "python",
+    "Tiltfile": "python", "*.star": "python", "*.groovy": "groovy", "Jenkinsfile": "groovy",
+    "*.socket": "systemd", "*.timer": "systemd", "*.mount": "systemd", "*.target": "systemd",
+}
 
 _tables = None
 _user_tables = (None, None)  # (diffs repr, tables)
@@ -118,6 +152,13 @@ def _load():
         for language, info in sorted(data["languages"].items()):
             for pattern in info.get("extraFileAssociations", []):
                 _add(tables, pattern, language, override=False)
+        for pattern, language in QTEDIT_ASSOCIATIONS.items():
+            if language in data["languages"]:
+                _add(tables, pattern, language, override=pattern in QTEDIT_OVERRIDES)
+        # Komodo's own for these go: Pygments has the language they mean today.
+        for pattern in PYGMENTS_OVERRIDES:
+            if pattern in tables[0]:
+                _remove(tables, pattern, tables[0][pattern])
         _tables = tables
     return _tables
 
@@ -137,14 +178,33 @@ def suggest_language_for_file(path, tables=None):
     basename = os.path.basename(path).lower()
     parts = basename.split(".")[1:]
     exts = [".".join(parts[i:]) for i in range(len(parts))]
+    language = from_ext_or_basename.get(basename)
+    if language is not None:
+        return language
     for ext in exts:
         language = from_ext_or_basename.get(ext)
         if language is not None:
             return language
-    language = from_ext_or_basename.get(basename)
-    if language is not None:
-        return language
     for pattern, language in from_other.items():
         if fnmatch.fnmatch(basename, pattern):
             return language
     return ""
+
+
+def pygments_alias_for_file(path):
+    """The Pygments lexer alias for a file of a language Komodo doesn't
+    have (PYGMENTS_ASSOCIATIONS), or None: the whole name, then the
+    longest extension, then the other patterns."""
+    basename = os.path.basename(path).lower()
+    table = {pattern.lower(): alias for pattern, alias in PYGMENTS_ASSOCIATIONS.items()}
+    if basename in table:
+        return table[basename]
+    parts = basename.split(".")[1:]
+    for i in range(len(parts)):
+        alias = table.get("*." + ".".join(parts[i:]))
+        if alias:
+            return alias
+    for pattern, alias in table.items():
+        if "*" in pattern and fnmatch.fnmatch(basename, pattern):
+            return alias
+    return None

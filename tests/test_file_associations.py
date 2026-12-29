@@ -54,3 +54,25 @@ class EditorLanguageTestCase(unittest.TestCase):
         self.editor.set_lexer_for_filename("a.mixal", "x = 1\n")  # MMIXAL
         self.assertEqual(self.editor.language_name(), "MMIXAL")
         self.assertEqual({self.editor.styleAt(i) for i in range(5)}, {STYLE_DEFAULT})
+
+
+class ModernFileTypesTestCase(unittest.TestCase):
+    """qtedit's associations for file types newer than Komodo 12."""
+
+    def test_komodo_languages(self):
+        from qtedit import file_associations as fa
+        for name, language in [("CMakeLists.txt", "CMake"), ("notes.txt", "Text"), ("a.mts", "TypeScript"),
+                               ("a.mdx", "Markdown"), ("tsconfig.json", "JSON"), ("a.jsonc", "JSON"),
+                               ("Containerfile", "Docker"), ("analysis.R", "R"), ("x.reb", "REBOL"),
+                               ("App.svelte", "HTML5"), ("stubs.pyi", "Python3")]:
+            self.assertEqual(fa.suggest_language_for_file(name), language, name)
+
+    def test_pygments_languages(self):
+        from qtedit import file_associations as fa
+        from qtedit.editor import language_for_filename
+        self.assertEqual(fa.suggest_language_for_file("Token.sol"), "")  # Komodo's Scriptol gone
+        for name, language in [("Token.sol", "Solidity"), ("build.groovy", "Groovy"), ("uv.lock", "TOML"),
+                               ("Cargo.lock", "TOML"), (".env.local", "Bash"), ("BUILD.bazel", "Python"),
+                               ("shader.frag", "GLSL"), ("api.http", "HTTP"), ("main.rs", "Rust")]:
+            self.assertEqual(language_for_filename(name), language, name)
+        self.assertIsNone(fa.pygments_alias_for_file("readme.txt"))

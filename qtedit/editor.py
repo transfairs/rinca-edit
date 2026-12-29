@@ -332,8 +332,9 @@ def language_for_filename(filename):
     udl_language = _udl_language_for_filename(filename)
     if udl_language and find_lexres_for_language(udl_language):
         return udl_language
+    alias = file_associations.pygments_alias_for_file(filename)
     try:
-        lexer = get_lexer_for_filename(filename)
+        lexer = get_lexer_by_name(alias) if alias else get_lexer_for_filename(filename)
     except ClassNotFound:
         return None
     return editor_commands.komodo_language_name([lexer.name, *lexer.aliases]) or lexer.name
@@ -1243,10 +1244,12 @@ class CodeEditor(ScintillaEdit):
         if udl_language and self._set_udl_language(udl_language):
             return
         self._udl_interpreter = None
+        alias = file_associations.pygments_alias_for_file(filename)
         try:
-            self._lexer = get_lexer_for_filename(
-                filename, text, stripnl=False, ensurenl=False
-            )
+            if alias:
+                self._lexer = get_lexer_by_name(alias, stripnl=False, ensurenl=False)
+            else:
+                self._lexer = get_lexer_for_filename(filename, text, stripnl=False, ensurenl=False)
         except ClassNotFound:
             self._lexer = None
         self._rehighlight()

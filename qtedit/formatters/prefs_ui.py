@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QCheckBox, QCompleter, QDialog, QDialogButtonBox,
                                QSizePolicy, QToolButton, QVBoxLayout, QWidget)
 
 from qtedit.formatters import service
-from qtedit.formatters.defaults import CONFIGURED_PREF
+from qtedit.formatters.defaults import CONFIGURED_PREF, PROJECT_PREF
 from qtedit.formatters.service import ANY_LANGUAGE, CSS_PREFS, GENERIC_PREFS, JS_PREFS, Configuration
 from qtedit.skin.menulist import Menulist
 
@@ -37,6 +37,11 @@ COLUMN_TIPS = ["Whether this formatting configuration is the default used for th
                "The name given to the formatter configuration.",
                "The language the formatter configuration will work with.",
                "The formatter instance that does the actual formatting."]
+# qtedit's: the project's own tool first (formatters/detect.py).
+PROJECT_LABEL = "Format with the project's own formatter when it has one (ruff, black, prettier, biome, gofmt, ...)"
+PROJECT_TIP = ("Format runs the tool the file's project is set up for (pyproject.toml's [tool.ruff], a .prettierrc, "
+               "a biome.json, a .clang-format, ...; gofmt and rustfmt always), and the configurations above only for "
+               "files whose project has none.")
 ADD_TIP = "Create a new formatter..."
 EDIT_TIP = "Edit the selected formatter..."
 DELETE_TIP = "Delete the selected formatter"
@@ -447,6 +452,9 @@ def panel_node():
                  {"tag": "description", "attrs": {"id": "formatters_description"}, "text": OVERVIEW},
                  {"tag": "vbox", "attrs": {"id": EDITOR_BOX, "flex": "1"}},
              ]},
+            {"tag": "checkbox", "attrs": {"id": PROJECT_PREF, "label": PROJECT_LABEL, "tooltiptext": PROJECT_TIP,
+                                          "pref": "true", "prefstring": PROJECT_PREF,
+                                          "prefattribute": "checked"}, "children": []},
         ]},
     ]}
 
@@ -705,5 +713,6 @@ class FormattersPanelScript(QObject):
 def register_panel():
     """pref-formatters-overlay.xul: the page after Find."""
     from qtedit import prefs_panels
+    prefs_panels.SUPPORTED_PREFS.update([PROJECT_PREF])
     prefs_panels.register_panel(dict(PANEL_ENTRY), panel_node(), after="findItem")
     prefs_panels.PANEL_SCRIPTS["pref-formatters.xul"] = FormattersPanelScript

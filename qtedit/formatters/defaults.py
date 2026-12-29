@@ -12,7 +12,12 @@ Differences from Komodo:
 - "Python3 Reindent" is new: Komodo 12 opened .py files as Python3,
   for which it had no formatter configured;
 - GoFmt is in the list (Komodo declared it but never listed it, and its
-  "%(go)fmt" executable used an interpolation code Komodo didn't have).
+  "%(go)fmt" executable used an interpolation code Komodo didn't have);
+- with formatter_use_project_tool on, Format first runs the tool the
+  file's project formats with (ruff, black, prettier, biome, gofmt,
+  rustfmt, clang-format ..., formatters/detect.py) and the configurations
+  only when it has none; "Project Formatter" can also be configured
+  like any formatter (for Format on Save).
 """
 
 CONFIGURED_PREF = "configuredFormatters"
@@ -91,6 +96,10 @@ DEFAULT_ORDER = [
     "{cf500001-ec59-4047-86e7-369d257f4b80}",
 ]
 
+# Format runs the tool the file's project formats with (ruff, prettier,
+# gofmt ..., formatters/detect.py) before the configurations.
+PROJECT_PREF = "formatter_use_project_tool"
+
 # How many lines around the old caret line the caret search looks at
 # after formatting a whole document (formatters.js).
 SCAN_MAX_LINES_PREF = "formatter_context_scan_max_lines"
@@ -98,5 +107,6 @@ SCAN_MAX_LINES_PREF = "formatter_context_scan_max_lines"
 DEFAULT_PREFS = {
     CONFIGURED_PREF: list(DEFAULT_ORDER),
     SCAN_MAX_LINES_PREF: 50,
+    PROJECT_PREF: True,
     **DEFAULT_CONFIGURATIONS,
 }

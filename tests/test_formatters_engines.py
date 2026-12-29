@@ -82,14 +82,18 @@ class ServiceTestCase(unittest.TestCase):
         return ids
 
     def test_registry(self):
-        self.assertEqual([f.name for f in service.all_formatters()], ["generic", "js_beautifier", "css_beautify"])
+        self.assertEqual([f.name for f in service.all_formatters()],
+                         ["generic", "js_beautifier", "css_beautify", "project"])
         self.assertEqual(service.formatter_with_name("css_beautify").pretty_name, "CSS Beautify")
         self.assertEqual(service.formatter_with_pretty_name("JS Beautifier").name, "js_beautifier")
         self.assertIsNone(service.formatter_with_name("astyle"))
-        # The generic formatter supports any language (Komodo looked for "all").
-        self.assertEqual([f.name for f in service.formatters_for_language("HTML")], ["generic"])
-        self.assertEqual([f.name for f in service.formatters_for_language("JSON")], ["generic", "js_beautifier"])
-        self.assertEqual([f.name for f in service.formatters_for_language("SCSS")], ["generic", "css_beautify"])
+        # The generic formatter supports any language (Komodo looked for
+        # "all"), and the Project Formatter (qtedit's) too.
+        self.assertEqual([f.name for f in service.formatters_for_language("HTML")], ["generic", "project"])
+        self.assertEqual([f.name for f in service.formatters_for_language("JSON")],
+                         ["generic", "js_beautifier", "project"])
+        self.assertEqual([f.name for f in service.formatters_for_language("SCSS")],
+                         ["generic", "css_beautify", "project"])
 
     def test_first_configuration_for_the_language_or_any(self):
         ids = self.configure(("HTML", "a", "generic"), ("*", "any", "generic"), ("CSS", "c", "css_beautify"),

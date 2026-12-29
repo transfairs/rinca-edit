@@ -70,7 +70,7 @@ class DialogTestCase(unittest.TestCase):
         menu = dialog.formatters.build_menu()
         self.addCleanup(menu.deleteLater)
         top = [a.text() for a in menu.actions() if a.menu() is None]
-        self.assertEqual(top, ["Generic command-line formatter", "JS Beautifier"])
+        self.assertEqual(top, ["Generic command-line formatter", "JS Beautifier", service.ProjectFormatter.pretty_name])
         other = next(a.menu() for a in menu.actions() if a.menu() is not None)
         self.assertEqual(menu.actions()[-1].text(), prefs_ui.OTHER)
         self.assertIn("CSS Beautify", [a.text() for a in other.actions()])
@@ -81,7 +81,7 @@ class DialogTestCase(unittest.TestCase):
         self.assertIsInstance(dialog.options, prefs_ui.JavaScriptOptions)
         # A language change: its formatters.
         dialog.select_language("CSS")
-        self.assertEqual([f.name for f in dialog.formatters.lang_formatters], ["generic", "css_beautify"])
+        self.assertEqual([f.name for f in dialog.formatters.lang_formatters], ["generic", "css_beautify", "project"])
 
     def test_options_follow_the_formatter(self):
         dialog = self.dialog({"name": "x", "lang": "HTML", "formatter_name": "generic",
@@ -215,6 +215,13 @@ class PanelTestCase(unittest.TestCase):
         self.assertIn([GOFMT_NAME, "Go", "Generic command-line formatter", True], rows)
         self.assertFalse(script.editor.edit_button.isEnabled())
         self.assertEqual(script.changes(self.prefs), {})
+
+    def test_project_formatter_checkbox(self):
+        panel, _script = self.panel()
+        box = panel.elements[defaults.PROJECT_PREF]
+        self.assertTrue(box.isEnabled())
+        self.assertTrue(box.isChecked())  # the default
+        self.assertIn("project", box.text())
 
     def test_current_language_selected(self):
         panel, script = self.panel("CSS")

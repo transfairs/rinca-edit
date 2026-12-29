@@ -22,7 +22,7 @@ import subprocess
 import sys
 import uuid
 
-from qtedit.formatters.defaults import CONFIGURED_PREF
+from qtedit.formatters.defaults import CONFIGURED_PREF, PROJECT_PREF
 
 FORMAT_LINE = 1
 FORMAT_SELECTION = 2
@@ -231,7 +231,61 @@ class CSSFormatter(Formatter):
                                             **css_options(context.formatter_prefs))
 
 
-FORMATTERS = [GenericFormatter(), JavaScriptFormatter(), CSSFormatter()]
+class ProjectFormatter(Formatter):
+    """The tool the file's project formats with (formatters/detect.py):
+    ruff or black, biome, prettier or dprint, gofmt, rustfmt,
+    clang-format, shfmt ... When the project has none, the next
+    configuration for the language formats, as if this one weren't
+    there."""
+    name = "project"
+    pretty_name = "Project Formatter (ruff, black, prettier, biome, gofmt, rustfmt ...)"
+    languages = (ANY_LANGUAGE,)
+
+    def tool(self, context):
+        from qtedit import environ, remotefiles
+        from qtedit.formatters import detect
+        env = environ.user_environment(context.prefs)
+        path = context.path if context.path and not remotefiles.is_remote(context.path) else None
+        stop = os.path.dirname(context.project_file) if context.project_file else None
+        return detect.detect(path, context.lang, stop=stop, env_path=env.get("PATH")), env
+
+    def fallback(self, context):
+        """The next configuration's formatter for the language (one that
+        isn't a Project Formatter), with its prefs in the context."""
+        for config in all_configurations(context.prefs):
+            formatter = config.formatter
+            if (config.lang in (context.lang, ANY_LANGUAGE) and formatter is not None
+                    and not isinstance(formatter, ProjectFormatter)):
+                context.formatter_prefs = copy.deepcopy(config.data)
+                return formatter
+        return None
+
+    def format(self, context):
+        tool, env = self.tool(context)
+        if tool is None:
+            formatter = self.fallback(context)
+            if formatter is None:
+                raise FormatterError(f"No formatter for '{context.lang}': the project configures none "
+                                     "(ruff, black, prettier, biome, clang-format ...) and no other formatter "
+                                     "is configured for the language.")
+            formatter.format(context)
+            return
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        try:
+            result = subprocess.run(tool.argv, input=context.text.encode("utf-8"), capture_output=True,
+                                    cwd=tool.cwd, env=env, timeout=GENERIC_TIMEOUT, creationflags=flags)
+        except subprocess.TimeoutExpired:
+            raise FormatterError(f"{tool.name} took longer than {GENERIC_TIMEOUT} seconds.")
+        except OSError as exc:
+            raise FormatterError(f"{tool.name} could not run: {exc}")
+        if result.returncode != 0:
+            message = (result.stderr or result.stdout).decode("utf-8", "replace").strip()
+            lines = [line for line in message.splitlines() if line.strip()][-6:]
+            raise FormatterError(f"{tool.name} failed: " + ("\n".join(lines) or f"exit code {result.returncode}"))
+        context.text = result.stdout.decode("utf-8", "replace")
+
+
+FORMATTERS = [GenericFormatter(), JavaScriptFormatter(), CSSFormatter(), ProjectFormatter()]
 
 
 def all_formatters():
@@ -328,7 +382,14 @@ def configuration_for_language(lang, prefs):
 
 def formatter_for_context(context):
     """getFormatterForContext: the formatter, with the context's
-    formatter_prefs set to its configuration."""
+    formatter_prefs set to its configuration. The project's own tool
+    comes first (formatter_use_project_tool)."""
+    if _pref(context.prefs, PROJECT_PREF, True):
+        project = formatter_with_name(ProjectFormatter.name)
+        if project is not None and project.tool(context)[0] is not None:
+            context.formatter_prefs = {"formatter_name": project.name, "lang": context.lang,
+                                       "name": "Project Formatter"}
+            return project
     config = configuration_for_language(context.lang, context.prefs)
     if config is None:
         return None

@@ -74,6 +74,9 @@ DEFAULT_PREFS = {
     "lsp_settings": {},
     # The integrated terminal's shell command line (empty: $SHELL).
     "terminal_shell": "",
+    # The project's virtual environment, Node version and mise/asdf tools
+    # in front of PATH for the processes qtedit starts (project_env.py).
+    "projectEnvironmentEnabled": True,
 }
 
 # Defaults add-ons declare (prefs.xml / install.rdf's default prefs),

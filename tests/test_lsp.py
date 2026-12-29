@@ -40,14 +40,12 @@ class LspWindowTestCase(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="qtedit-lsp-")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.log = os.path.join(self.tmp, "server.log")
-        os.environ["LSP_FAKE_LOG"] = self.log
-        self.addCleanup(os.environ.pop, "LSP_FAKE_LOG", None)
         self.prefs = get_global_prefs()
         self.set_pref("lsp_enabled", True)
         self.set_pref(servers.PREF_SERVERS, [{
             "id": "fake", "name": "Fake", "command": [sys.executable, FAKE_SERVER],
             "extensions": {".fk": "fake"}, "root_markers": ["root.marker"],
-            "settings": {"fake": {"level": 3}}}])
+            "settings": {"fake": {"level": 3}}, "env": {"LSP_FAKE_LOG": self.log}}])
         open(os.path.join(self.tmp, "root.marker"), "w").close()
         self.path = os.path.join(self.tmp, "main.fk")
         self.other = os.path.join(self.tmp, "other.fk")

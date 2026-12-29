@@ -183,7 +183,8 @@ def search_dirs(root=None):
 def find_executable(name, root=None):
     if os.path.isabs(name):
         return name if os.access(name, os.X_OK) else None
-    found = shutil.which(name)
+    from qtedit import environ
+    found = shutil.which(name, path=environ.user_environment().get("PATH")) or shutil.which(name)
     if found:
         return found
     for directory in search_dirs(root):

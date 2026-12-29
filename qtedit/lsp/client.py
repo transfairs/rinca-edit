@@ -12,7 +12,7 @@ import logging
 import os
 
 import shiboken6
-from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Signal
+from PySide6.QtCore import QObject, QProcess, QTimer, Signal
 
 from qtedit.lsp import protocol
 
@@ -100,7 +100,9 @@ class LspClient(QObject):
         self._proc.setArguments(self.argv[1:])
         if root and os.path.isdir(root):
             self._proc.setWorkingDirectory(root)
-        env = QProcessEnvironment.systemEnvironment()
+        # The user environment with the project's toolchain (environ.py).
+        from qtedit import environ
+        env = environ.process_environment()
         for name, value in (getattr(spec, "env", None) or {}).items():
             env.insert(name, value)
         self._proc.setProcessEnvironment(env)

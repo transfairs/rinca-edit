@@ -78,6 +78,7 @@ from qtedit.lsp import ui as lsp_ui
 from qtedit.ai import chat as ai_chat
 from qtedit.ai import ui as ai_ui
 from qtedit.terminal import pane as terminal_pane
+from qtedit import project_env
 import qtedit.tutorials as tutorials
 from qtedit.tutorials import data_files as tutorial_files
 from qtedit import state as state_tool_module
@@ -2571,6 +2572,7 @@ class MainWindow(QMainWindow):
         if (get_global_prefs().get(TRACK_CURRENT_TAB_PREF, False) and editor is not None
                 and editor.filepath and getattr(self, "_places", None) is not None):
             self._places.show_file(editor.filepath)
+        self.refresh_project_environment()
         if self._ui_started():
             addons.manager().emit("current_view_changed", self, editor)
 
@@ -2896,6 +2898,33 @@ class MainWindow(QMainWindow):
         self._show_project_tree()
         self._refresh_toolbox()
 
+    def project_environment_folder(self):
+        """The folder whose toolchain (project_env.py) the processes qtedit
+        starts get: the current project's, else the current file's
+        repository (or folder)."""
+        folder = self.current_project_dir()
+        if folder and os.path.isdir(folder):
+            return folder
+        editor = self._editor()
+        path = getattr(editor, "filepath", None)
+        if path and "://" not in path and os.path.isdir(os.path.dirname(path)):
+            return project_env.project_root(os.path.dirname(path))
+        return None
+
+    def refresh_project_environment(self):
+        if getattr(self, "_project_env", None) is None:
+            self._project_env = project_env.Watcher(
+                self, lambda: get_global_prefs().get("projectEnvironmentEnabled", True) is not False)
+            self._project_env.changed.connect(self._project_environment_changed)
+        self._project_env.update(self.project_environment_folder())
+
+    def _project_environment_changed(self, environment):
+        if environment is not None and environment.summary():
+            self.status_bar.showMessage(f"Project environment: {environment.summary()}", 8000)
+        # Language servers started with the old PATH start again.
+        if getattr(self, "_lsp", None) is not None and self._lsp.manager.clients:
+            self._lsp.restart()
+
     def current_project_dir(self):
         """koProject.liveDirectory: the current project's base directory
         (its import directory), or None."""
@@ -3017,7 +3046,8 @@ class MainWindow(QMainWindow):
         self._places.files_context_menu.connect(self._fill_places_context_menu)
         self._places.place_changed.connect(lambda _place: (self._watch_repository(),
                                                            self.scc_ui().schedule_update(),
-                                                           self.state_tool().refresh()))
+                                                           self.state_tool().refresh(),
+                                                           self.refresh_project_environment()))
         self._places.filter_model.status_provider = lambda path: self.publishing().status_mark(path)
         self._places.filter_model.scc_color_provider = self.scc_color
         self._places.tree.files_dropped.connect(self.places_drop)
@@ -4193,6 +4223,7 @@ class MainWindow(QMainWindow):
         self._watch_repository()
         self.scc_ui().schedule_update()
         self.state_tool().refresh()
+        self.refresh_project_environment()
 
     def close_all_projects(self):
         """cmd_closeAllProjects; False if one was not closed."""
@@ -4433,6 +4464,7 @@ class MainWindow(QMainWindow):
         self.scc_ui().schedule_update()
         if not closing_window:
             self.state_tool().refresh()
+            self.refresh_project_environment()
         return True
 
     def _show_project_context_menu(self, pos):

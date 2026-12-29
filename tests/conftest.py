@@ -29,6 +29,9 @@ if not sys.platform.startswith("linux"):
 # would start for the files tests open: off unless a test turns them on.
 from qtedit import prefs as _lsp_prefs  # noqa: E402
 _lsp_prefs.DEFAULT_PREFS["lsp_enabled"] = False
+# A project environment found next to a test's files would change PATH for
+# the tests after it: off unless a test turns it on.
+_lsp_prefs.DEFAULT_PREFS["projectEnvironmentEnabled"] = False
 # The integrated terminal runs /bin/sh, not the user's shell and its rc files.
 from qtedit.terminal import pane as _terminal_pane  # noqa: E402
 _terminal_pane.DEFAULT_ARGV = ["/bin/sh"] if os.path.exists("/bin/sh") else None

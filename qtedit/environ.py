@@ -10,7 +10,8 @@ overrides, /usr/local/bin is appended to PATH on Linux and macOS
 
 On top come the variables of an activated State Tool runtime (Komodo
 IDE's modules/state: `state activate` for a project or place with an
-activestate.yaml), set by qtedit/state/ with set_activated_environment.
+activestate.yaml), set by qtedit/state/ with set_activated_environment,
+and the current project's toolchain (set_project_environment).
 """
 import os
 import re
@@ -58,6 +59,21 @@ def set_activated_environment(env):
 
 def activated_environment():
     return dict(_ACTIVATED)
+
+
+# The current project's toolchain (qtedit/project_env.py): its virtual
+# environment, Node version and mise/asdf tools in front of PATH.
+_PROJECT = [None]
+
+
+def set_project_environment(project_environment):
+    """A project_env.ProjectEnvironment for every process qtedit starts,
+    or None."""
+    _PROJECT[0] = project_environment or None
+
+
+def project_environment():
+    return _PROJECT[0]
 
 
 def normalize_name(name):
@@ -132,6 +148,8 @@ def user_environment(prefs=None, startup=None):
             if directory not in path:
                 path.append(directory)
         env["PATH"] = os.pathsep.join(p for p in path if p)
+    if _PROJECT[0] is not None and prefs.get("projectEnvironmentEnabled", True) is not False:
+        env = _PROJECT[0].environment(env)
     return env
 
 

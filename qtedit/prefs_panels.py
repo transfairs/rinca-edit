@@ -1775,7 +1775,7 @@ class AppearancePanelScript(QObject):
     and size are off while the color scheme decides. Saving applies the
     interface prefs (skin/interface.py)."""
 
-    SCHEME_IDS = ("interface-scheme", "widget-scheme", "editor-scheme")
+    SCHEME_IDS = ("interface-scheme", "widget-scheme", "editor-scheme", "scheme-light", "scheme-dark")
     LINKED_IDS = ("widget-scheme", "editor-scheme")
     # (defer checkbox, font list, the widgets it turns off) per group
     FONT_GROUPS = (
@@ -1807,6 +1807,9 @@ class AppearancePanelScript(QObject):
             # The user's commands only, not loading the prefs.
             self.link.clicked.connect(lambda _checked: self.update_links())
             self.interface.activated.connect(lambda _i: self.update_links())
+        self.follow = e.get("scheme-follow-system")
+        if self.follow is not None:
+            self.follow.toggled.connect(lambda _checked: self.update_follow())
         self.native_borders = e.get("ui.hide.chrome")
         self.window_button_prefs = e.get("windowButtonPrefs")
         if self.native_borders is not None and self.window_button_prefs is not None:
@@ -1826,6 +1829,24 @@ class AppearancePanelScript(QObject):
             self.update_links(copy_scheme=False)
         if self.native_borders is not None and self.window_button_prefs is not None:
             self.update_window_buttons()
+        self.update_follow()
+
+    def update_follow(self):
+        """Following the desktop's mode, the light and dark lists decide;
+        else the three lists (with "the same for everything", only the
+        interface's)."""
+        following = self.follow is not None and self.follow.isChecked()
+        linked = self.link is not None and self.link.isChecked()
+        for scheme_id in self.SCHEME_IDS:
+            combo = self.panel.elements.get(scheme_id)
+            if combo is None:
+                continue
+            if scheme_id in ("scheme-light", "scheme-dark"):
+                combo.setEnabled(following)
+            else:
+                combo.setEnabled(not following and not (linked and scheme_id in self.LINKED_IDS))
+        if self.link is not None:
+            self.link.setEnabled(not following)
 
     def update_font_state(self):
         for _font_id, defer, font, others in self.groups:
@@ -1845,7 +1866,7 @@ class AppearancePanelScript(QObject):
                 index = combo.findData(name)
                 if index >= 0:
                     combo.setCurrentIndex(index)
-            combo.setEnabled(not linked)
+            combo.setEnabled(not linked and not (self.follow is not None and self.follow.isChecked()))
 
     def changes(self, prefs):
         """OnPreferencePageOK: editor-font and interface-font become the
@@ -2477,3 +2498,7 @@ PANEL_SCRIPTS = {
     "pref-notify.xul": NotifyPanelScript,
     **{name: InterpreterPanelScript for name in InterpreterPanelScript.PAGES},
 }
+
+
+# The follow-the-desktop scheme prefs on the Appearance page.
+from qtedit.skin import follow_system  # noqa: E402,F401

@@ -152,3 +152,53 @@ class AppearancePanelTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowSystemTestCase(unittest.TestCase):
+    def setUp(self):
+        from qtedit.skin import follow_system
+        self.follow = follow_system
+        self.prefs = PrefSet()
+
+    def test_off_changes_nothing(self):
+        self.assertIsNone(self.follow.apply(self.prefs, dark=False))
+        self.assertEqual(self.prefs.get("editor-scheme"), "Default")
+
+    def test_light_and_dark(self):
+        self.prefs.set(self.follow.FOLLOW_PREF, True)
+        self.assertEqual(self.follow.apply(self.prefs, dark=False), "Tomorrow_Light")
+        for pref in self.follow.SCHEME_PREFS:
+            self.assertEqual(self.prefs.get(pref), "Tomorrow_Light")
+        self.prefs.set(self.follow.DARK_PREF, "Monokai")
+        self.assertEqual(self.follow.apply(self.prefs, dark=True), "Monokai")
+        self.assertEqual(self.prefs.get("interface-scheme"), "Monokai")
+        self.prefs.set(self.follow.LIGHT_PREF, "No Such Scheme")
+        self.assertEqual(self.follow.apply(self.prefs, dark=False), "Default")
+
+    def test_watch_applies_pref_changes(self):
+        from unittest import mock
+        self.follow.watch(_app, self.prefs)
+        with mock.patch.object(self.follow, "system_is_dark", return_value=True):
+            self.prefs.set(self.follow.DARK_PREF, "Monokai")
+            self.assertEqual(self.prefs.get("editor-scheme"), "Default")  # not following yet
+            self.prefs.set(self.follow.FOLLOW_PREF, True)
+            self.assertEqual(self.prefs.get("editor-scheme"), "Monokai")
+
+    def test_page(self):
+        dialog = PreferencesDialog(prefs=self.prefs)
+        self.addCleanup(dialog.deleteLater)
+        e = dialog.panel(URL).elements
+        follow, light = e[self.follow.FOLLOW_PREF], e[self.follow.LIGHT_PREF]
+        self.assertFalse(follow.isChecked())
+        self.assertFalse(light.isEnabled())
+        self.assertTrue(e["interface-scheme"].isEnabled())
+        self.assertGreater(light.count(), 5)
+        self.assertEqual(light.currentData(), "Tomorrow_Light")
+        follow.click()
+        self.assertTrue(light.isEnabled())
+        self.assertFalse(e["interface-scheme"].isEnabled())
+        self.assertFalse(e["link-schemes"].isEnabled())
+        light.setCurrentIndex(light.findData("Classic"))
+        dialog.accept()
+        self.assertTrue(self.prefs.get(self.follow.FOLLOW_PREF))
+        self.assertEqual(self.prefs.get(self.follow.LIGHT_PREF), "Classic")

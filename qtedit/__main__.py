@@ -169,11 +169,14 @@ def main():
     if os.path.isfile(APP_ICON_PATH):
         app.setWindowIcon(QIcon(APP_ICON_PATH))
     from qtedit.prefs import get_global_prefs
-    from qtedit.skin import interface
+    from qtedit.skin import follow_system, interface
+    # The desktop's light or dark mode, when the schemes follow it.
+    follow_system.apply(get_global_prefs())
     # The interface and widget color schemes and the interface font.
     interface.activate(get_global_prefs())
     skin.apply(app, get_global_prefs())
     interface.watch(app, get_global_prefs())
+    follow_system.watch(app, get_global_prefs())
     from qtedit import startup_wizard
     new_profile = startup_wizard.is_new_profile()
     # A directory given is the place to show, as before commandments.

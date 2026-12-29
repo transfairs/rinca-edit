@@ -10,8 +10,6 @@ from codeintel3.common import *
 from codeintel3.langintel import LangIntel
 from codeintel3.udl import UDLLexer, UDLBuffer, UDLCILEDriver, XMLParsingBufferMixin
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 #---- globals
 

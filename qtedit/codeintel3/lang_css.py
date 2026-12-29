@@ -74,8 +74,6 @@ from codeintel3.gencix_utils import *
 from codeintel3.udl import UDLBuffer, is_udl_css_style
 from codeintel3.accessor import AccessorCache
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 

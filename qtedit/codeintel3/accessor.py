@@ -50,10 +50,6 @@ from SilverCity import ScintillaConstants
 from codeintel3.common import *
 from codeintel3 import util
 
-if _xpcom_:
-    from xpcom import components
-    from xpcom.client import WeakReference
-    from xpcom import COMException
 
 
 

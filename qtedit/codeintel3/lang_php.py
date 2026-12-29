@@ -76,8 +76,6 @@ from codeintel3.langintel import (ParenStyleCalltipIntelMixin,
                                   ProgLangTriggerIntelMixin)
 from codeintel3.accessor import AccessorCache
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 # Get scandir
 scandir = None
@@ -630,9 +628,6 @@ class PHPLangIntel(CitadelLangIntel, ParenStyleCalltipIntelMixin,
 
     #@util.hotshotit
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         pos = trg.pos
         ctlr.start(buf, trg)
         #print "trg.type: %r" % (trg.type)

@@ -70,8 +70,6 @@ from codeintel3.langintel import (ParenStyleCalltipIntelMixin,
 
 from codeintel3.tree import tree_from_cix
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 
@@ -338,9 +336,6 @@ class PythonLangIntel(CitadelLangIntel, ParenStyleCalltipIntelMixin,
         return python_keywords.split(" ")
 
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         ctlr.start(buf, trg)
         if trg.type in ("object-members", "call-signature",
                         "literal-members") or \

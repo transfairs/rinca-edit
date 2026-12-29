@@ -812,16 +812,8 @@ def getProfiler():
             def __init__(self):
                 import atexit
                 import cProfile
-                from codeintel3.common import _xpcom_
                 self.prof = cProfile.Profile()
-                if _xpcom_:
-                    from xpcom import components
-                    _KoCProfileManager._com_interfaces_ = [components.interfaces.nsIObserver]
-                    obsSvc = components.classes["@mozilla.org/observer-service;1"].\
-                                   getService(components.interfaces.nsIObserverService)
-                    obsSvc.addObserver(self, 'xpcom-shutdown', False)
-                else:
-                    atexit.register(self.atexit_handler)
+                atexit.register(self.atexit_handler)
             def atexit_handler(self):
                 self.prof.print_stats(sort="time")
             def observe(self, subject, topic, data):

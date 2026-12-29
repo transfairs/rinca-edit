@@ -69,8 +69,6 @@ from codeintel3.tree_perl import (PerlTreeEvaluator,
 from codeintel3.langintel import (ParenStyleCalltipIntelMixin,
                                   ProgLangTriggerIntelMixin)
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 
@@ -976,9 +974,6 @@ class PerlLangIntel(CitadelLangIntel,
         return retval
 
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         assert trg.lang == "Perl"
         ctlr.start(buf, trg)
 

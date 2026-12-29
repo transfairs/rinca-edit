@@ -81,8 +81,6 @@ from SilverCity.ScintillaConstants import (SCE_UDL_M_STAGO, SCE_UDL_M_DEFAULT,
                                            )
 
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 
@@ -302,9 +300,6 @@ class XMLLangIntel(LangIntel):
         return None
     
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
 
         cplns = None
         ctlr.start(buf, trg)

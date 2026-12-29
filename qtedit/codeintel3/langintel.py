@@ -64,8 +64,6 @@ from codeintel3.common import *
 from codeintel3.util import banner, indent, markup_text, isident, isdigit
 import langinfo
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 log = logging.getLogger("codeintel.langintel")
 
@@ -246,9 +244,6 @@ class ImplicitLangIntel(LangIntel):
     def preceding_trg_from_pos(self, buf, pos, curr_pos):
         return None
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         ctlr.start(buf, trg)
         ctlr.done("success")
 

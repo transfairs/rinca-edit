@@ -87,15 +87,8 @@ import SilverCity
 from SilverCity.Lexer import Lexer
 from SilverCity import ScintillaConstants
 
-if "CODEINTEL_NO_PYXPCOM" in os.environ:
-    _xpcom_ = False
-else:
-    try:
-        from xpcom import components
-        from xpcom.server import UnwrapObject
-        _xpcom_ = True
-    except ImportError:
-        _xpcom_ = False
+# qtedit: there is no XPCOM; the name stays for code that imports it.
+_xpcom_ = False
 
 #XXX We need to have a better mechanism for rationalizing and sharing
 #    common lexer style classes. For now we'll just HACKily grab from
@@ -257,8 +250,6 @@ _symbolType2Name = {
 #---- common codeintel base classes
 
 class Trigger(object):
-    if _xpcom_:
-        _com_interfaces_ = [components.interfaces.koICodeIntelTrigger]
 
     lang = None  # e.g. "Python", "CSS"
     form = None  # TRG_FORM_CPLN or TRG_FORM_CALLTIP
@@ -319,8 +310,6 @@ class Trigger(object):
         Dev Note: "Effective" is currently left a little fuzzy. Just
         comparing enough to fix Komodo Bug 55378.
         """
-        if _xpcom_:
-            trg = UnwrapObject(trg)
         if (self.pos == trg.pos
             and self.type == trg.type
             and self.form == trg.form
@@ -341,8 +330,6 @@ class Trigger(object):
 
 
 class Definition(object):
-    if _xpcom_:
-        _com_interfaces_ = [components.interfaces.koICodeIntelDefinition]
 
     lang = None        # e.g. "Python", "CSS"
     path = None        # e.g. "/usr/local/..."
@@ -388,11 +375,6 @@ class Definition(object):
 
     def equals(self, other):
         """ Equality comparision for XPCOM """
-        if _xpcom_:
-            try:
-                other = UnwrapObject(other)
-            except:
-                pass
         for attr in ("lang", "path", "blobname", "lpath", "name", "line", "ilk",
                      "citdl", "doc", "signature", "attributes", "returns"):
             if getattr(self, attr) != getattr(other, attr):

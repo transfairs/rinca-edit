@@ -57,9 +57,6 @@ from codeintel3.common import *
 from codeintel3.citadel import CitadelBuffer
 #from codeintel3.javascript_common import trg_from_pos as javascript_trg_from_pos
 
-if _xpcom_:
-    from xpcom import components
-    from xpcom.server import UnwrapObject
 
 log = logging.getLogger("codeintel.udl")
 #log.setLevel(logging.DEBUG)
@@ -137,69 +134,33 @@ class UDLLexer(Lexer):
         UDLLexer._extra_lexer_dirs.update(dirs)
         UDLLexer._lexresfile_from_lang = None
 
-    if _xpcom_:
-        # Presume we are running under Komodo. Look in the available
-        # lexres dirs from extensions.
+    @staticmethod
+    def _generate_lexer_mapping():
+        """Return dict {name > filename} of all lexer resource files (i.e.
+        those ones that can include compiled UDL .lexres files).
 
-        @staticmethod
-        def _generate_lexer_mapping():
-            """Return dict {name > filename} of all lexer resource files (i.e.
-            those ones that can include compiled UDL .lexres files).
-    
-            It yields directories that should "win" first.
-            """
-            from glob import glob
-            from directoryServiceUtils import getExtensionLexerDirs
-            lexresfile_from_lang = {}
-            koDirs = components.classes["@activestate.com/koDirs;1"] \
-                .getService(components.interfaces.koIDirs)
+        It yields directories that should "win" first.
+        """
+        from glob import glob
+        lexresfile_from_lang = {}
 
-            # Find all possible lexer dirs.
-            lexer_dirs = []
-            lexer_dirs.append(join(koDirs.userDataDir, "lexers"))    # user
-            lexer_dirs += getExtensionLexerDirs()                    # extensions
-            lexer_dirs.append(join(koDirs.commonDataDir, "lexers"))  # site/common
-            lexer_dirs.append(join(koDirs.supportDir, "lexers"))     # factory
-            for extra_dir in UDLLexer._extra_lexer_dirs:
-                lexer_dirs.append(extra_dir)
+        # Find all possible lexer dirs.
+        lexer_dirs = []
+        lexer_dirs.append(join(dirname(__file__), "lexers"))
+        # qtedit: the UDL languages' lexers it ships (qtedit/udl/lexers).
+        from qtedit.udl import lexers
+        lexer_dirs.append(lexers.DIR)
+        for extra_dir in UDLLexer._extra_lexer_dirs:
+            lexer_dirs.append(extra_dir)
 
-            # Find all .lexeres files in these lexer dirs.
-            for d in reversed(lexer_dirs):  # first come, first served
-                lexer_files = glob(join(d, "*.lexres"))
-                for f in lexer_files:
-                    # Get lowered name without the ".lexres" extension.
-                    name = basename(f).lower().rsplit(".", 1)[0]
-                    lexresfile_from_lang[name] = f
-            return lexresfile_from_lang
-
-    else:
-        @staticmethod
-        def _generate_lexer_mapping():
-            """Return dict {name > filename} of all lexer resource files (i.e.
-            those ones that can include compiled UDL .lexres files).
-
-            It yields directories that should "win" first.
-            """
-            from glob import glob
-            lexresfile_from_lang = {}
-
-            # Find all possible lexer dirs.
-            lexer_dirs = []
-            lexer_dirs.append(join(dirname(__file__), "lexers"))
-            # qtedit: the UDL languages' lexers it ships (qtedit/udl/lexers).
-            from qtedit.udl import lexers
-            lexer_dirs.append(lexers.DIR)
-            for extra_dir in UDLLexer._extra_lexer_dirs:
-                lexer_dirs.append(extra_dir)
-
-            # Find all .lexeres files in these lexer dirs.
-            for d in reversed(lexer_dirs):  # first come, first served
-                lexer_files = glob(join(d, "*.lexres"))
-                for f in lexer_files:
-                    # Get lowered name without the ".lexres" extension.
-                    name = basename(f).lower().rsplit(".", 1)[0]
-                    lexresfile_from_lang[name] = f
-            return lexresfile_from_lang
+        # Find all .lexeres files in these lexer dirs.
+        for d in reversed(lexer_dirs):  # first come, first served
+            lexer_files = glob(join(d, "*.lexres"))
+            for f in lexer_files:
+                # Get lowered name without the ".lexres" extension.
+                name = basename(f).lower().rsplit(".", 1)[0]
+                lexresfile_from_lang[name] = f
+        return lexresfile_from_lang
 
     def _get_lexres_path(self):
         lexresfile_from_lang = UDLLexer._lexresfile_from_lang

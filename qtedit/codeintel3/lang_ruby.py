@@ -80,8 +80,6 @@ from codeintel3.util import (isident, isdigit, banner, indent, markup_text,
 from codeintel3.tree import tree_2_0_from_tree_0_1
 from codeintel3.tree_ruby import RubyTreeEvaluator
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 
@@ -1322,9 +1320,6 @@ class RubyLangIntel(CitadelLangIntel,
 
     _require_pat = re.compile(r'(?:require|load)\s+[\'"](.*?)$')
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         ctlr.start(buf, trg)
 
         if trg.id == ("Ruby", TRG_FORM_CALLTIP, "call-signature"): # FOO(<|>

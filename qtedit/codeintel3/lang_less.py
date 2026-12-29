@@ -15,8 +15,6 @@ from codeintel3.common import Trigger, TRG_FORM_CPLN, TRG_FORM_CALLTIP
 from codeintel3.util import OrdPunctLast
 # ... and a whole lot more?
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 #---- globals
@@ -333,9 +331,6 @@ class _NestedCSSLangIntel(CSSLangIntel):
                        pos, implicit)
 
     def _async_eval_at_trg(self, buf, trg, ctlr, styleClassifier):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         # Handle ambiguous property-names here
         DEBUG = DebugStatus
         #DEBUG = True

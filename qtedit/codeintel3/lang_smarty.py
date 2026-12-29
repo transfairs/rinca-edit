@@ -201,9 +201,6 @@ class SmartyLangIntel(LangIntel):
     _smartyvarkeys_cplns = [ ("variable", t) for t in sorted(smarty_var_keys) ]
 
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
 
         ctlr.start(buf, trg)
 

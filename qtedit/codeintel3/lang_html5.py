@@ -9,8 +9,6 @@ import logging
 from codeintel3.common import _xpcom_
 from codeintel3.lang_html import HTMLLexer, HTMLLangIntel, HTMLBuffer, HTMLCILEDriver
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 #---- globals

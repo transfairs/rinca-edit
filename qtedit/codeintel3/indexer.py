@@ -65,8 +65,6 @@ from codeintel3.buffer import Buffer
 from codeintel3.database.langlib import LangDirsLib
 from codeintel3.database.multilanglib import MultiLangDirsLib
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 
@@ -325,8 +323,6 @@ class XMLParseRequest(_Request):
     (For XML completion and Komodo's DOMViewer.)
     """
     def __init__(self, buf, priority, force=False):
-        if _xpcom_:
-            buf = UnwrapObject(buf)
         self.buf = buf
         self.id = buf.path + "#xml-parse"
         self.priority = priority
@@ -354,8 +350,6 @@ class ScanRequest(_Request):
     """
     status = None
     def __init__(self, buf, priority, force=False, mtime=None, on_complete=None):
-        if _xpcom_:
-            buf = UnwrapObject(buf)
         self.buf = buf
         self.id = buf.path
         self.priority = priority
@@ -400,8 +394,6 @@ class ScanRequest(_Request):
 class PreloadBufLibsRequest(_Request):
     priority = PRIORITY_BACKGROUND    
     def __init__(self, buf):
-        if _xpcom_:
-            buf = UnwrapObject(buf)
         self.buf = buf
         self.id = buf.path + "#preload-libs"
     def __repr__(self):

@@ -94,8 +94,6 @@ from codeintel3.langintel import (ParenStyleCalltipIntelMixin,
                                   ProgLangTriggerIntelMixin,
                                   PythonCITDLExtractorMixin)
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 
@@ -637,9 +635,6 @@ class JavaScriptLangIntel(CitadelLangIntel,
     _jsdoc_cplns = [ ("variable", t) for t in sorted(jsdoc_tags) ]
 
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         ctlr.start(buf, trg)
 
         # JSDoc completions

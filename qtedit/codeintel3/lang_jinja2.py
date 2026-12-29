@@ -16,11 +16,6 @@ from codeintel3.udl import UDLBuffer, UDLCILEDriver, UDLLexer, XMLParsingBufferM
 from SilverCity.ScintillaConstants import SCE_UDL_TPL_DEFAULT, \
     SCE_UDL_TPL_IDENTIFIER, SCE_UDL_TPL_WORD, SCE_UDL_TPL_OPERATOR
 
-try:
-    from xpcom.server import UnwrapObject
-    _xpcom_ = True
-except ImportError:
-    _xpcom_ = False
 
 
 
@@ -250,9 +245,6 @@ class Jinja2LangIntel(LangIntel):
     #
     # Note: This example is *not* asynchronous.
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
         ctlr.start(buf, trg)
 
         if trg.id == (self.lang, TRG_FORM_CPLN, "complete-tags"):

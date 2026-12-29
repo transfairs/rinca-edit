@@ -56,9 +56,6 @@ from SilverCity.ScintillaConstants import *
 from codeintel3.common import *
 from codeintel3.util import isident, indent, banner, markup_text
 
-if _xpcom_:
-    from xpcom import components
-    from xpcom.server import UnwrapObject
 
 #XXX We need to have a better mechanism for rationalizing and sharing
 #    common lexer style classes. For now we'll just HACKily grab from
@@ -80,8 +77,6 @@ log = logging.getLogger("codeintel.buffer")
 #---- module interface
 
 class Buffer(object):
-    if _xpcom_:
-        _com_interfaces_ = [components.interfaces.koICodeIntelBuffer]
 
     # Language-specific attributes that subclasses must fill-in.
     lang = None             # language name

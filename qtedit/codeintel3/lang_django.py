@@ -43,8 +43,6 @@ from codeintel3.common import *
 from codeintel3.langintel import LangIntel
 from codeintel3.udl import UDLLexer, UDLBuffer, UDLCILEDriver, XMLParsingBufferMixin
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 #---- globals
 
@@ -250,9 +248,6 @@ class DjangoLangIntel(LangIntel):
     _djangofilter_cplns = [ ("function", t) for t in sorted(django_default_filter_names) ]
 
     def async_eval_at_trg(self, buf, trg, ctlr):
-        if _xpcom_:
-            trg = UnwrapObject(trg)
-            ctlr = UnwrapObject(ctlr)
 
         ctlr.start(buf, trg)
 

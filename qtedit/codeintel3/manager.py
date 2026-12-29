@@ -68,8 +68,6 @@ from codeintel3.udl import XMLParsingBufferMixin, UDLBuffer
 
 import langinfo
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 

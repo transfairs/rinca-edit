@@ -50,8 +50,6 @@ from codeintel3.udl import UDLLexer, UDLBuffer, UDLCILEDriver, XMLParsingBufferM
 from codeintel3.lang_xml import XMLLangIntel
 from HTMLTreeParser import html_optional_close_tags
 
-if _xpcom_:
-    from xpcom.server import UnwrapObject
 
 
 

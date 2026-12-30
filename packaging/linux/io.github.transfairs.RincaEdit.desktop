@@ -2,7 +2,7 @@
 Type=Application
 Name=Rinca Edit
 GenericName=Text Editor
-Comment=Write code like in Komodo Edit, on a modern foundation
+Comment=Write, run and debug code in one window
 Exec=rinca %F
 Icon=io.github.transfairs.RincaEdit
 Terminal=false

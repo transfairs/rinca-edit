@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rinca Edit: Komodo Edit, one island over</title>
-<meta name="description" content="Rinca Edit picks up where Komodo Edit left off. Open it and your fingers find Go to Anything before you do.">
+<title>Rinca Edit: catch bugs where they live</title>
+<meta name="description" content="A code editor that stays out of your way until a bug shows up. Then the debugger, the terminal and an AI that reads your code are right there in the same window.">
 <meta property="og:title" content="Rinca Edit">
-<meta property="og:description" content="Komodo Edit is back. It just moved one island over.">
+<meta property="og:description" content="Catch bugs where they live.">
 <meta property="og:image" content="images/editor.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -58,7 +58,7 @@
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 106, 28, 0.08);
   }
   .shot img { display: block; width: 100%; height: auto; }
-  section.story { padding: 72px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  section.story { padding: 72px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 56px; }
   section.story h2 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
   section.story p { color: var(--muted); margin: 0; }
   section.download { padding: 80px 0 40px; }
@@ -96,8 +96,8 @@
 
   <div class="hero">
     <img class="logo" src="icon.svg" alt="Rinca Edit logo: an orange dragon's head">
-    <h1>Komodo Edit is back.<br>It just moved <em>one island over.</em></h1>
-    <p class="lead">Rinca Edit picks up where Komodo Edit left off. Open it and your fingers find Go to Anything before you do.</p>
+    <h1>Catch bugs<br>where they <em>live.</em></h1>
+    <p class="lead">Rinca Edit stays out of your way until a bug shows up. Then the debugger, the terminal and an AI that reads your code are right there in the same window.</p>
     <div class="buttons">
       <a class="btn primary" id="hero-download" href="#download">Download Rinca Edit</a>
       <a class="btn ghost" href="https://github.com/transfairs/rinca-edit">See the source</a>
@@ -110,12 +110,20 @@
 
   <section class="story">
     <div>
-      <h2>Every menu is where you left it</h2>
-      <p>The key bindings are Komodo's, your old color schemes came along, and the first start lets you pick one, dark ones included. Underneath, everything is new: no more aging browser engine, just an editor that opens fast and feels at home on a current desktop.</p>
+      <h2>Stop guessing, start stepping</h2>
+      <p>Set a breakpoint in Python, PHP, Perl or Node, run, and watch your variables change line by line. When the fix works, git shows you exactly what changed before you commit it.</p>
     </div>
     <div>
-      <h2>Learned a few tricks on the island</h2>
-      <p>Set a breakpoint in Python, PHP, Perl or Node and step through it without leaving the editor. When a function makes no sense, ask an AI to explain or rewrite it, through Anthropic, OpenAI, Gemini, Mistral or a model that never leaves your machine.</p>
+      <h2>Ask the dragon</h2>
+      <p>A function nobody remembers writing? Have an AI explain it or rewrite it, through Anthropic, OpenAI, Gemini, Mistral or a model that never leaves your machine.</p>
+    </div>
+    <div>
+      <h2>Faster than your train of thought</h2>
+      <p>Go to Anything jumps to files, commands and bookmarks while you are still typing. Language servers keep completions sharp in whatever you write, and the terminal waits right under your code.</p>
+    </div>
+    <div>
+      <h2>Old Komodo hand?</h2>
+      <p>Then you already know your way around. Rinca Edit grew out of Komodo Edit: your key bindings, color schemes and menus are where you left them.</p>
     </div>
   </section>
 
@@ -143,7 +151,7 @@
 
   <footer>
     <p class="why">Why Rinca? It is the island next door to Komodo. Same dragons, new home.</p>
-    <p>Rinca Edit grew out of the open source Komodo Edit and is not affiliated with ActiveState. Code, issues and releases live on <a href="https://github.com/transfairs/rinca-edit">GitHub</a>.</p>
+    <p>Rinca Edit is based on the open source Komodo Edit and is not affiliated with ActiveState. Code, issues and releases live on <a href="https://github.com/transfairs/rinca-edit">GitHub</a>.</p>
   </footer>
 </div>
 

@@ -1,10 +1,11 @@
 name: rinca-edit
 version: '0.1.0'
-summary: Picks up where Komodo Edit left off
+summary: Catch bugs where they live
 description: |
-  Missed Komodo Edit? Rinca Edit is its successor, rebuilt on Qt 6 and
-  Python 3. Your color schemes, key bindings, toolbox and macros come
-  along, and your fingers will find everything where they left it.
+  Rinca Edit stays out of your way until a bug shows up. Then the
+  debugger, the terminal and an AI that reads your code are right there
+  in the same window. Old Komodo hand? Your key bindings, color schemes
+  and menus are where you left them.
 
 # Build with tools/build_snap.sh: it packs from a clean copy of the
 # tracked files plus build-data/komodo, the parts of the Komodo tree

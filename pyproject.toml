@@ -1,7 +1,7 @@
 [project]
 name = "rinca-edit"
 version = "0.1.0"
-description = "A programmer's editor in the spirit of Komodo Edit, on Qt 6 (PySide6) and Scintilla"
+description = "A code editor with a debugger, terminal, git and AI in one window, grown out of Komodo Edit"
 requires-python = ">=3.11"
 dependencies = [
     # pyside6-scintilla's str API (text as str, colours as QColor, byte

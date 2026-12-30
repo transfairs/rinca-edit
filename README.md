@@ -2,20 +2,19 @@
 
 # Rinca Edit
 
-**Picks up where Komodo Edit left off.** [transfairs.github.io/rinca-edit](https://transfairs.github.io/rinca-edit/)
+**Catch bugs where they live.** [transfairs.github.io/rinca-edit](https://transfairs.github.io/rinca-edit/)
 
-Komodo Edit stopped getting updates years ago, and plenty of us never
-found anything that felt quite as right. Rinca Edit brings it back, rebuilt on Qt 6 and
-Python 3. Same menus, same key bindings, same color schemes, same toolbox.
-Open it and your hands know where everything is.
+Rinca Edit stays out of your way until a bug shows up. Then the debugger,
+the terminal and an AI that reads your code are right there in the same
+window. Set a breakpoint in Python, PHP, Perl or Node and watch your
+variables change line by line, let git show you what the fix changed, and
+ask Anthropic, OpenAI, Gemini, Mistral or a model on your own machine
+about the function nobody remembers writing.
 
 ![Rinca Edit with a Python file open](site/images/editor.png)
 
-Then it goes further than Komodo Edit ever went. You get the debugger and
-source control that used to be reserved for Komodo IDE, language servers
-for whatever language you work in, a real terminal right below your code,
-and an assistant that brings Claude, OpenAI or a model running on your own
-machine into the editor.
+Old Komodo hand? Rinca Edit grew out of Komodo Edit, so your key bindings,
+color schemes and menus are where you left them.
 
 Why Rinca? It is the island next door to Komodo. Same dragons, new home.
 

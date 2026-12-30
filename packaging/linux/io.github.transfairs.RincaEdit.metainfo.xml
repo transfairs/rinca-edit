@@ -4,17 +4,21 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later</project_license>
   <name>Rinca Edit</name>
-  <summary>Picks up where Komodo Edit left off</summary>
+  <summary>Catch bugs where they live</summary>
   <description>
     <p>
-      Missed Komodo Edit? Rinca Edit is its successor, rebuilt on Qt 6 and
-      Python 3. Your color schemes, key bindings, toolbox and macros come
-      along, and your fingers will find everything where they left it.
+      Rinca Edit stays out of your way until a bug shows up. Then the
+      debugger, the terminal and an AI that reads your code are right there
+      in the same window.
     </p>
     <p>
-      It has also learned new tricks. Language servers bring smart completion
-      to whatever language you throw at it, and the built-in assistant puts
-      Claude, OpenAI or a model on your own machine right next to your code.
+      Set a breakpoint in Python, PHP, Perl or Node and watch your variables
+      change line by line. Stuck on a function nobody remembers writing? Ask
+      Anthropic, OpenAI, Gemini, Mistral or a model on your own machine.
+    </p>
+    <p>
+      Old Komodo hand? Rinca Edit grew out of Komodo Edit, so your key
+      bindings, color schemes and menus are where you left them.
     </p>
     <p>
       Why Rinca? It is the island next door to Komodo. Same dragons, new home.

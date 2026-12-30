@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from PySide6.QtCore import QDeadlineTimer, QObject, Signal
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-VERSION = "0.0.1"
+VERSION = "0.1.0"
 APP_NAME = "Rinca Edit"  # the name people see: window titles, About, update messages
 APP_ID = "io.github.transfairs.RincaEdit"  # the desktop entry and Flatpak id of the packages
 PROFILE_NAME = "rinca-edit"  # the profile directories: ~/.config/rinca-edit, ...

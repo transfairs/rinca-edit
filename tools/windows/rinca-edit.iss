@@ -12,7 +12,7 @@
   #error Pass /DSourceDir=<the folder tools/build_windows.py built>
 #endif
 #ifndef AppVersion
-  #define AppVersion "0.0.1"
+  #define AppVersion "0.1.0"
 #endif
 #ifndef Compression
   ; /DCompression=zip for a quick test build

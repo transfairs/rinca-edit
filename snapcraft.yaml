@@ -1,5 +1,5 @@
 name: rinca-edit
-version: '0.0.1'
+version: '0.1.0'
 summary: Picks up where Komodo Edit left off
 description: |
   Missed Komodo Edit? Rinca Edit is its successor, rebuilt on Qt 6 and

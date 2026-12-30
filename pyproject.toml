@@ -1,6 +1,6 @@
 [project]
 name = "rinca-edit"
-version = "0.0.1"
+version = "0.1.0"
 description = "A programmer's editor in the spirit of Komodo Edit, on Qt 6 (PySide6) and Scintilla"
 requires-python = ">=3.11"
 dependencies = [

@@ -91,6 +91,19 @@ class ScreenshotTestCase(unittest.TestCase):
         return window
 
     def test_editor(self):
+        self.shoot("editor.png")
+
+    def test_editor_light(self):
+        # For the website's light theme: the same window with a light
+        # editor scheme.
+        from rinca import schemes
+        from rinca.prefs import get_global_prefs
+        prefs = get_global_prefs()
+        prefs.set(schemes.PREF, "Cupertino")
+        self.addCleanup(prefs.delete, schemes.PREF)
+        self.shoot("editor-light.png")
+
+    def shoot(self, name):
         window = self.window()
         window.open_file(os.path.join(self.project, "README.md"))
         window.open_file(os.path.join(self.project, "tracker.py"))
@@ -99,5 +112,5 @@ class ScreenshotTestCase(unittest.TestCase):
         line = editor.lineFromPosition(editor.textLength())
         editor.gotoLine(16)
         settle(1.0)
-        window.grab().save(os.path.join(OUT, "editor.png"))
+        window.grab().save(os.path.join(OUT, name))
         self.assertGreater(line, 10)

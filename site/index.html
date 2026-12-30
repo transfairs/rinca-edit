@@ -9,6 +9,18 @@
 <meta property="og:description" content="A code editor with teeth.">
 <meta property="og:image" content="images/editor.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  // Before the first paint: the saved choices, else the browser's.
+  (function () {
+    var root = document.documentElement;
+    var theme = null, lang = null;
+    try { theme = localStorage.getItem("rinca-theme"); lang = localStorage.getItem("rinca-lang"); } catch (e) {}
+    if (!theme) theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    if (!lang) lang = /^de\b/i.test(navigator.language || "") ? "de" : "en";
+    root.dataset.theme = theme;
+    root.lang = lang;
+  })();
+</script>
 <style>
   :root {
     --bg: #1e1f22;
@@ -18,6 +30,23 @@
     --muted: #a9a7a3;
     --orange: #f26a1c;
     --orange-dark: #c9530f;
+    --link: #f26a1c;
+    --get: #34353a;
+    --get-hover: #3f4046;
+    --shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 106, 28, 0.08);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f5f2;
+    --panel: #ffffff;
+    --line: #dedad4;
+    --text: #1f2023;
+    --muted: #5d5b57;
+    --link: #b84a0b;
+    --get: #f1efeb;
+    --get-hover: #e7e4df;
+    --shadow: 0 24px 60px rgba(40, 30, 20, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -26,8 +55,9 @@
     background: var(--bg);
     color: var(--text);
     font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif;
+    transition: background 0.2s, color 0.2s;
   }
-  a { color: var(--orange); }
+  a { color: var(--link); }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
   header.top {
     display: flex; align-items: center; justify-content: space-between;
@@ -35,13 +65,27 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 19px; }
   .brand img { width: 34px; height: 34px; }
-  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; }
+  nav { display: flex; align-items: center; gap: 22px; }
+  nav a { color: var(--muted); text-decoration: none; }
   nav a:hover { color: var(--text); }
+  .switches { display: flex; gap: 8px; margin-left: 6px; }
+  .switch {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 34px; min-width: 34px; padding: 0 10px;
+    border: 1px solid var(--line); border-radius: 17px;
+    background: transparent; color: var(--muted);
+    font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0.04em; cursor: pointer;
+  }
+  .switch:hover { color: var(--text); border-color: var(--muted); }
+  .switch svg { width: 17px; height: 17px; }
+  .lang-switch span.on { color: var(--orange); }
+  .lang-switch span.sep { opacity: 0.4; margin: 0 5px; }
+  :root[data-theme="dark"] .icon-moon, :root[data-theme="light"] .icon-sun { display: none; }
   .hero { text-align: center; padding: 56px 0 40px; }
   .hero img.logo { width: 120px; height: 120px; }
   h1 { font-size: clamp(34px, 5.5vw, 58px); line-height: 1.1; margin: 18px 0 18px; letter-spacing: -0.02em; }
   h1 em { font-style: normal; color: var(--orange); }
-  .lead { font-size: 21px; color: var(--muted); max-width: 640px; margin: 0 auto 32px; }
+  .lead { font-size: 21px; color: var(--muted); max-width: 660px; margin: 0 auto 32px; }
   .buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .btn {
     display: inline-block; padding: 13px 26px; border-radius: 8px;
@@ -55,9 +99,10 @@
     margin: 52px auto 0; max-width: 1080px;
     border-radius: 10px; overflow: hidden;
     border: 1px solid var(--line);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(242, 106, 28, 0.08);
+    box-shadow: var(--shadow);
   }
   .shot img { display: block; width: 100%; height: auto; }
+  :root[data-theme="dark"] .shot .light, :root[data-theme="light"] .shot .dark { display: none; }
   section.story { padding: 72px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 56px; }
   section.story h2 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
   section.story p { color: var(--muted); margin: 0; }
@@ -70,9 +115,9 @@
   .card h3 { margin: 0 0 14px; font-size: 21px; }
   .card a.get {
     display: block; padding: 10px 14px; margin-top: 10px; border-radius: 6px;
-    background: #34353a; color: var(--text); text-decoration: none; font-weight: 600;
+    background: var(--get); color: var(--text); text-decoration: none; font-weight: 600;
   }
-  .card a.get:hover { background: #3f4046; }
+  .card a.get:hover { background: var(--get-hover); }
   .card a.get small { display: block; font-weight: 400; color: var(--muted); }
   .card p.note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
   footer { border-top: 1px solid var(--line); margin-top: 72px; padding: 36px 0 48px; color: var(--muted); font-size: 15px; }
@@ -80,7 +125,7 @@
   @media (max-width: 820px) {
     section.story { grid-template-columns: 1fr; gap: 36px; }
     .cards { grid-template-columns: 1fr; }
-    nav { display: none; }
+    nav a { display: none; }
   }
 </style>
 </head>
@@ -89,82 +134,196 @@
   <header class="top">
     <a class="brand" href="#"><img src="icon.svg" alt="">Rinca Edit</a>
     <nav>
-      <a href="#download">Download</a>
+      <a href="#download" data-i18n="nav_download">Download</a>
       <a href="https://github.com/transfairs/rinca-edit">GitHub</a>
+      <div class="switches">
+        <button class="switch lang-switch" id="lang-switch" type="button" aria-label="Deutsch / English">
+          <span data-lang="de">DE</span><span class="sep">|</span><span data-lang="en">EN</span>
+        </button>
+        <button class="switch" id="theme-switch" type="button" data-i18n-label="theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+      </div>
     </nav>
   </header>
 
   <div class="hero">
-    <img class="logo" src="icon.svg" alt="Rinca Edit logo: an orange dragon's head">
-    <h1>A code editor<br>with <em>teeth.</em></h1>
-    <p class="lead">Rinca Edit is a code editor for whatever you write, from a quick script to a whole project. Go to Anything finds any file before you finish typing, and when the code bites back, the debugger, the terminal and an AI are right there.</p>
+    <img class="logo" src="icon.svg" alt="Rinca Edit logo: an orange dragon's head" data-i18n-alt="logo_alt">
+    <h1 data-i18n="h1">A code editor<br>with <em>teeth.</em></h1>
+    <p class="lead" data-i18n="lead">Rinca Edit is a code editor for whatever you write, from a quick script to a whole project. Go to Anything finds any file before you finish typing, and when the code bites back, the debugger, the terminal and an AI are right there.</p>
     <div class="buttons">
-      <a class="btn primary" id="hero-download" href="#download">Download Rinca Edit</a>
-      <a class="btn ghost" href="https://github.com/transfairs/rinca-edit">See the source</a>
+      <a class="btn primary" id="hero-download" href="#download" data-i18n="download">Download Rinca Edit</a>
+      <a class="btn ghost" href="https://github.com/transfairs/rinca-edit" data-i18n="source">See the source</a>
     </div>
   </div>
 
   <div class="shot">
-    <img src="images/editor.png" width="1280" height="800" alt="Rinca Edit with a Python file open, the project on the left and the breadcrumbs below">
+    <img class="dark" src="images/editor.png" width="1280" height="800" alt="Rinca Edit with a Python file open, the project on the left and the breadcrumbs below" data-i18n-alt="shot_alt">
+    <img class="light" src="images/editor-light.png" width="1280" height="800" loading="lazy" alt="Rinca Edit with a Python file open, the project on the left and the breadcrumbs below" data-i18n-alt="shot_alt">
   </div>
 
   <section class="story">
     <div>
-      <h2>Faster than your train of thought</h2>
-      <p>Language servers complete your code and flag mistakes as you type, in whatever language you write. Split the view to keep two files side by side, and the terminal waits right under your code.</p>
+      <h2 data-i18n="s1_h">Faster than your train of thought</h2>
+      <p data-i18n="s1_p">Language servers complete your code and flag mistakes as you type, in whatever language you write. Split the view to keep two files side by side, and the terminal waits right under your code.</p>
     </div>
     <div>
-      <h2>Stop guessing, start stepping</h2>
-      <p>Set a breakpoint in Python, PHP, Perl or Node, run, and watch your variables change line by line. When the fix works, git shows you exactly what changed before you commit it.</p>
+      <h2 data-i18n="s2_h">Stop guessing, start stepping</h2>
+      <p data-i18n="s2_p">Set a breakpoint in Python, PHP, Perl or Node, run, and watch your variables change line by line. When the fix works, git shows you exactly what changed before you commit it.</p>
     </div>
     <div>
-      <h2>Ask the dragon</h2>
-      <p>A function nobody remembers writing? Have an AI explain it or rewrite it, through Anthropic, OpenAI, Gemini, Mistral or a model that never leaves your machine.</p>
+      <h2 data-i18n="s3_h">Ask the dragon</h2>
+      <p data-i18n="s3_p">A function nobody remembers writing? Have an AI explain it or rewrite it, through Anthropic, OpenAI, Gemini, Mistral or a model that never leaves your machine.</p>
     </div>
     <div>
-      <h2>Old Komodo hand?</h2>
-      <p>Then you already know your way around. Rinca Edit grew out of Komodo Edit: your key bindings, color schemes and menus are where you left them.</p>
+      <h2 data-i18n="s4_h">Old Komodo hand?</h2>
+      <p data-i18n="s4_p">Then you already know your way around. Rinca Edit grew out of Komodo Edit: your key bindings, color schemes and menus are where you left them.</p>
     </div>
   </section>
 
   <section class="download" id="download">
-    <h2>Take a dragon home</h2>
-    <p id="release-line">Free and open source.</p>
+    <h2 data-i18n="dl_h">Take a dragon home</h2>
+    <p id="release-line" data-i18n="free">Free and open source.</p>
     <div class="cards">
       <div class="card" data-os="linux">
         <h3>Linux</h3>
-        <a class="get" data-asset="AppImage$" href="https://github.com/transfairs/rinca-edit/releases/latest">AppImage<small>Download, make executable, run</small></a>
-        <a class="get" data-asset="\.flatpak$" href="https://github.com/transfairs/rinca-edit/releases/latest">Flatpak<small>Installs with your software center</small></a>
+        <a class="get" data-asset="AppImage$" href="https://github.com/transfairs/rinca-edit/releases/latest">AppImage<small data-i18n="appimage">Download, make executable, run</small></a>
+        <a class="get" data-asset="\.flatpak$" href="https://github.com/transfairs/rinca-edit/releases/latest">Flatpak<small data-i18n="flatpak">Installs with your software center</small></a>
       </div>
       <div class="card" data-os="windows">
         <h3>Windows</h3>
-        <a class="get" data-asset="setup\.exe$" href="https://github.com/transfairs/rinca-edit/releases/latest">Installer<small>Windows 10 and 11</small></a>
+        <a class="get" data-asset="setup\.exe$" href="https://github.com/transfairs/rinca-edit/releases/latest">Installer<small data-i18n="windows">Windows 10 and 11</small></a>
       </div>
       <div class="card" data-os="mac">
         <h3>macOS</h3>
-        <a class="get" data-asset="arm64\.dmg$" href="https://github.com/transfairs/rinca-edit/releases/latest">Apple silicon<small>M1 and newer, macOS 14+</small></a>
+        <a class="get" data-asset="arm64\.dmg$" href="https://github.com/transfairs/rinca-edit/releases/latest">Apple silicon<small data-i18n="arm">M1 and newer, macOS 14+</small></a>
         <a class="get" data-asset="x86_64\.dmg$" href="https://github.com/transfairs/rinca-edit/releases/latest">Intel<small>macOS 14+</small></a>
-        <p class="note">macOS asks once on the first start: allow it under System Settings, Privacy &amp; Security, Open Anyway.</p>
+        <p class="note" data-i18n="mac_note">macOS asks once on the first start: allow it under System Settings, Privacy &amp; Security, Open Anyway.</p>
       </div>
     </div>
   </section>
 
   <footer>
-    <p class="why">Why Rinca? It is the island next door to Komodo. Same dragons, new home.</p>
-    <p>Rinca Edit is based on the open source Komodo Edit and is not affiliated with ActiveState. Code, issues and releases live on <a href="https://github.com/transfairs/rinca-edit">GitHub</a>.</p>
+    <p class="why" data-i18n="why">Why Rinca? It is the island next door to Komodo. Same dragons, new home.</p>
+    <p data-i18n="origin">Rinca Edit is based on the open source Komodo Edit and is not affiliated with ActiveState. Code, issues and releases live on <a href="https://github.com/transfairs/rinca-edit">GitHub</a>.</p>
   </footer>
 </div>
 
 <script>
 (function () {
+  var root = document.documentElement;
+  var GH = '<a href="https://github.com/transfairs/rinca-edit">GitHub</a>';
+  var T = {
+    en: {
+      title: "Rinca Edit: a code editor with teeth",
+      nav_download: "Download",
+      theme: "Light or dark",
+      logo_alt: "Rinca Edit logo: an orange dragon's head",
+      h1: "A code editor<br>with <em>teeth.</em>",
+      lead: "Rinca Edit is a code editor for whatever you write, from a quick script to a whole project. Go to Anything finds any file before you finish typing, and when the code bites back, the debugger, the terminal and an AI are right there.",
+      download: "Download Rinca Edit",
+      download_for: "Download for {os}",
+      source: "See the source",
+      shot_alt: "Rinca Edit with a Python file open, the project on the left and the breadcrumbs below",
+      s1_h: "Faster than your train of thought",
+      s1_p: "Language servers complete your code and flag mistakes as you type, in whatever language you write. Split the view to keep two files side by side, and the terminal waits right under your code.",
+      s2_h: "Stop guessing, start stepping",
+      s2_p: "Set a breakpoint in Python, PHP, Perl or Node, run, and watch your variables change line by line. When the fix works, git shows you exactly what changed before you commit it.",
+      s3_h: "Ask the dragon",
+      s3_p: "A function nobody remembers writing? Have an AI explain it or rewrite it, through Anthropic, OpenAI, Gemini, Mistral or a model that never leaves your machine.",
+      s4_h: "Old Komodo hand?",
+      s4_p: "Then you already know your way around. Rinca Edit grew out of Komodo Edit: your key bindings, color schemes and menus are where you left them.",
+      dl_h: "Take a dragon home",
+      free: "Free and open source.",
+      free_version: "Version {v}, free and open source.",
+      appimage: "Download, make executable, run",
+      flatpak: "Installs with your software center",
+      windows: "Windows 10 and 11",
+      arm: "M1 and newer, macOS 14+",
+      mac_note: "macOS asks once on the first start: allow it under System Settings, Privacy &amp; Security, Open Anyway.",
+      why: "Why Rinca? It is the island next door to Komodo. Same dragons, new home.",
+      origin: "Rinca Edit is based on the open source Komodo Edit and is not affiliated with ActiveState. Code, issues and releases live on " + GH + "."
+    },
+    de: {
+      title: "Rinca Edit: ein Code-Editor mit Biss",
+      nav_download: "Download",
+      theme: "Hell oder dunkel",
+      logo_alt: "Rinca-Edit-Logo: ein oranger Drachenkopf",
+      h1: "Ein Code-Editor<br>mit <em>Biss.</em>",
+      lead: "Rinca Edit ist ein Code-Editor für alles, was du schreibst, vom schnellen Skript bis zum ganzen Projekt. Go to Anything findet jede Datei, bevor du fertig getippt hast, und wenn der Code zurückbeißt, sind Debugger, Terminal und eine KI gleich zur Hand.",
+      download: "Rinca Edit herunterladen",
+      download_for: "Für {os} herunterladen",
+      source: "Zum Quellcode",
+      shot_alt: "Rinca Edit mit einer geöffneten Python-Datei, links das Projekt, unten die Pfadleiste",
+      s1_h: "Schneller als dein Gedankengang",
+      s1_p: "Sprachserver vervollständigen deinen Code und markieren Fehler schon beim Tippen, in jeder Sprache, die du schreibst. Teil die Ansicht, um zwei Dateien nebeneinander zu sehen, und das Terminal wartet direkt unter deinem Code.",
+      s2_h: "Nicht raten, durchsteppen",
+      s2_p: "Setz einen Haltepunkt in Python, PHP, Perl oder Node, starte und sieh zu, wie sich deine Variablen Zeile für Zeile ändern. Sitzt der Fix, zeigt dir Git vor dem Commit genau, was sich geändert hat.",
+      s3_h: "Frag den Drachen",
+      s3_p: "Eine Funktion, an deren Entstehung sich keiner erinnert? Lass sie dir von einer KI erklären oder umschreiben, über Anthropic, OpenAI, Gemini, Mistral oder ein Modell, das deinen Rechner nie verlässt.",
+      s4_h: "Alter Komodo-Hase?",
+      s4_p: "Dann kennst du dich schon aus. Rinca Edit ist aus Komodo Edit hervorgegangen: Tastenkürzel, Farbschemata und Menüs sind da, wo du sie gelassen hast.",
+      dl_h: "Hol dir einen Drachen",
+      free: "Kostenlos und Open Source.",
+      free_version: "Version {v}, kostenlos und Open Source.",
+      appimage: "Herunterladen, ausführbar machen, starten",
+      flatpak: "Installiert sich über deine Softwareverwaltung",
+      windows: "Windows 10 und 11",
+      arm: "M1 und neuer, macOS 14+",
+      mac_note: "macOS fragt beim ersten Start einmal nach: unter Systemeinstellungen, Datenschutz &amp; Sicherheit, „Trotzdem öffnen“ erlauben.",
+      why: "Warum Rinca? Das ist die Insel gleich neben Komodo. Dieselben Drachen, ein neues Zuhause.",
+      origin: "Rinca Edit basiert auf dem quelloffenen Komodo Edit und hat nichts mit ActiveState zu tun. Code, Issues und Releases liegen auf " + GH + "."
+    }
+  };
+
   var ua = navigator.userAgent;
   var os = /Windows/.test(ua) ? "windows" : /Mac OS X|Macintosh/.test(ua) ? "mac" : /Linux|X11/.test(ua) ? "linux" : null;
-  var names = { linux: "Linux", windows: "Windows", mac: "macOS" };
+  var osNames = { linux: "Linux", windows: "Windows", mac: "macOS" };
+  var version = null;
+
+  function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+  function applyLang(lang) {
+    var t = T[lang] || T.en;
+    root.lang = lang;
+    document.title = t.title;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var text = t[el.getAttribute("data-i18n")];
+      if (text != null) el.innerHTML = text;
+    });
+    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
+      el.alt = t[el.getAttribute("data-i18n-alt")];
+    });
+    document.querySelectorAll("[data-i18n-label]").forEach(function (el) {
+      var text = t[el.getAttribute("data-i18n-label")];
+      el.title = text;
+      el.setAttribute("aria-label", text);
+    });
+    if (os) document.getElementById("hero-download").textContent = t.download_for.replace("{os}", osNames[os]);
+    if (version) document.getElementById("release-line").textContent = t.free_version.replace("{v}", version);
+    document.querySelectorAll("#lang-switch span[data-lang]").forEach(function (el) {
+      el.classList.toggle("on", el.getAttribute("data-lang") === lang);
+    });
+  }
+
+  document.getElementById("lang-switch").addEventListener("click", function () {
+    var lang = root.lang === "de" ? "en" : "de";
+    save("rinca-lang", lang);
+    applyLang(lang);
+  });
+  document.getElementById("theme-switch").addEventListener("click", function () {
+    var theme = root.dataset.theme === "light" ? "dark" : "light";
+    root.dataset.theme = theme;
+    save("rinca-theme", theme);
+  });
+
   if (os) {
-    document.getElementById("hero-download").textContent = "Download for " + names[os];
     var mine = document.querySelector('.card[data-os="' + os + '"]');
     if (mine) mine.classList.add("mine");
   }
+  applyLang(root.lang);
+
   // Point the buttons straight at the files of the latest release; without
   // it (offline, rate limit) they stay on the releases page.
   fetch("https://api.github.com/repos/transfairs/rinca-edit/releases/latest")
@@ -176,10 +335,8 @@
         var asset = assets.find(function (a) { return pattern.test(a.name); });
         if (asset) link.href = asset.browser_download_url;
       });
-      var version = (release.tag_name || "").replace(/^v/, "");
-      if (version) {
-        document.getElementById("release-line").textContent = "Version " + version + ", free and open source.";
-      }
+      version = (release.tag_name || "").replace(/^v/, "") || null;
+      applyLang(root.lang);
     })
     .catch(function () {});
 })();

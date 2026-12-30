@@ -11,7 +11,11 @@ tools/stage_komodo_data.py made (KOMODO_DATA lists what it copies).
 import os
 
 ENV = "RINCA_KOMODO_ROOT"
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Rinca Edit's own repository keeps those files in komodo/; inside a
+# Komodo Edit checkout they are the tree around the project directory.
+_BUNDLED = os.path.join(PROJECT_ROOT, "komodo")
+REPO_ROOT = _BUNDLED if os.path.isdir(_BUNDLED) else os.path.dirname(PROJECT_ROOT)
 KOMODO_ROOT = os.environ.get(ENV) or REPO_ROOT
 
 # The parts of the Komodo tree Rinca Edit reads at run time, relative to

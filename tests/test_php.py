@@ -60,8 +60,9 @@ from citestsupport import CodeIntelTestCase as _CodeIntelTestCase, LooseVersion,
 
 # Komodo's API catalogs (phpunit-5.cix, ...), the directory Rinca Edit's
 # catalogs.KOMODO_CATALOG_DIR gives the codeintel3 driver too.
-KOMODO_CATALOG_DIR = abspath(join(dirname(__file__), "..", "..", "src", "codeintel", "lib",
-                                  "codeintel2", "catalogs"))
+from rinca.paths import KOMODO_ROOT  # noqa: E402
+
+KOMODO_CATALOG_DIR = join(KOMODO_ROOT, "src", "codeintel", "lib", "codeintel2", "catalogs")
 
 
 class CodeIntelTestCase(_CodeIntelTestCase):

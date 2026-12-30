@@ -288,7 +288,9 @@ def _jsonable(info):
 
 
 def main(argv):
-    src = argv[1] if len(argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "src")
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from rinca.paths import KOMODO_ROOT
+    src = argv[1] if len(argv) > 1 else os.path.join(KOMODO_ROOT, "src")
     classes = collect(os.path.abspath(src))
     languages = {}
     for class_name, info in classes.items():

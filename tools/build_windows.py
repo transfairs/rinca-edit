@@ -4,7 +4,7 @@ nuget package's, 3.11 or later; under Wine works too):
 
     python tools\\build_windows.py [DEST] [--no-zip] [--installer [--iscc ISCC.exe]]
 
-DEST (default: build-windows\\rinca) gets
+DEST (default: build-windows\\RincaEdit) gets
 
     python\\     a copy of this interpreter, with Rinca Edit and its
                 dependencies installed into its own site-packages
@@ -153,7 +153,7 @@ def build_installer(dest, iscc):
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("dest", nargs="?", default=os.path.join(RINCA_DIR, "build-windows", "rinca"))
+    parser.add_argument("dest", nargs="?", default=os.path.join(RINCA_DIR, "build-windows", "RincaEdit"))
     parser.add_argument("--no-zip", action="store_true", help="only the folder")
     parser.add_argument("--installer", action="store_true", help="also the Inno Setup installer")
     parser.add_argument("--iscc", help="Inno Setup's ISCC.exe")

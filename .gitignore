@@ -26,3 +26,7 @@ logs/
 komodo/**/.consign
 /build-macos/
 *.dmg
+/build-deb/
+*.deb
+/build-msix/
+*.msix

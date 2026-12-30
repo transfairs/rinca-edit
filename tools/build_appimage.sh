@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build RincaEdit-<version>-x86_64.AppImage here: a relocatable CPython
-# (python-build-standalone) with rinca and its dependencies installed,
+# with rinca and its dependencies installed (tools/bundle_python.sh),
 # the Komodo data rinca reads (tools/stage_komodo_data.py), a launcher,
 # the desktop entry and the icon, packed by appimagetool.
 #
@@ -19,11 +19,6 @@ APPDIR="$OUT/RincaEdit.AppDir"
 APP_ID=io.github.transfairs.RincaEdit
 ARCH=x86_64
 
-PY_RELEASE=20261215
-PY_VERSION=3.13.18
-PY_FILE="cpython-$PY_VERSION+$PY_RELEASE-$ARCH-install_only.tar.gz"
-PY_URL="https://github.com/astral-sh/python-build-standalone/releases/download/$PY_RELEASE/cpython-$PY_VERSION%2B$PY_RELEASE-$ARCH-unknown-linux-gnu-install_only.tar.gz"
-PY_SHA=f047c0214cc4e037b2189b0d48be9e499bb51d8342fe981d4584b2e1414f9740
 TOOL_FILE="appimagetool-1.9.1-$ARCH.AppImage"
 TOOL_URL="https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-$ARCH.AppImage"
 TOOL_SHA=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
@@ -40,7 +35,6 @@ fetch() {  # fetch DIR FILE URL SHA256
     echo "$4  $CACHE/$1/$2" | sha256sum -c --quiet - || { echo "checksum mismatch: $2" >&2; exit 1; }
 }
 
-fetch python "$PY_FILE" "$PY_URL" "$PY_SHA"
 fetch appimagetool "$TOOL_FILE" "$TOOL_URL" "$TOOL_SHA"
 fetch runtime "$RUNTIME_FILE" "$RUNTIME_URL" "$RUNTIME_SHA"
 chmod +x "$CACHE/appimagetool/$TOOL_FILE"
@@ -53,17 +47,7 @@ mkdir -p "$APPDIR/usr" "$OUT/src"
 cd "$HERE"
 git ls-files -z . | xargs -0 -I{} cp --parents {} "$OUT/src"
 
-tar -xzf "$CACHE/python/$PY_FILE" -C "$APPDIR/usr"
-PY="$APPDIR/usr/python/bin/python3"
-"$PY" -m pip install --no-warn-script-location --disable-pip-version-check --no-compile \
-    "$OUT/src"
-# Not needed at run time: pip itself, the C headers, the test suite and
-# IDLE/tkinter of the interpreter.
-"$PY" -m pip uninstall -y -q pip
-rm -rf "$APPDIR/usr/python/include" "$APPDIR/usr/python/share" \
-       "$APPDIR/usr/python/lib/python3.13/test" "$APPDIR/usr/python/lib/python3.13/idlelib" \
-       "$APPDIR/usr/python/lib/python3.13/tkinter" "$APPDIR/usr/python/lib/python3.13/turtledemo"
-find "$APPDIR/usr/python" -name __pycache__ -type d -prune -exec rm -rf {} +
+"$HERE/tools/bundle_python.sh" "$APPDIR/usr" "$OUT/src"
 
 python3 "$HERE/tools/stage_komodo_data.py" "$APPDIR/usr/komodo" >/dev/null
 

@@ -1,4 +1,4 @@
-"""HTML, XML, CSS and PHP code intelligence end to end: qtedit's
+"""HTML, XML, CSS and PHP code intelligence end to end: Rinca Edit's
 CodeIntelClient against the real codeintel3 driver process (UDL
 multi-language buffers, the XML catalogs), and the main window's routing
 and prefs for them."""
@@ -9,10 +9,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QCoreApplication  # noqa: E402
 
-from qtedit import catalogs  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.paths import KOMODO_ROOT  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca import catalogs  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.paths import KOMODO_ROOT  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 from test_codeintel_js import DriverBase as _DriverTestCase, wait_for  # noqa: E402
 

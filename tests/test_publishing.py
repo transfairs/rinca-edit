@@ -11,9 +11,9 @@ from PySide6.QtCore import QCoreApplication, Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit import publishing, remotefiles  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.publishing import ops  # noqa: E402
+from rinca import publishing, remotefiles  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.publishing import ops  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -434,7 +434,7 @@ class DialogTestCase(Base):
     def setUp(self):
         super().setUp()
         from unittest import mock
-        from qtedit.publishing import dialog as dialog_module
+        from rinca.publishing import dialog as dialog_module
         self.dialog_module = dialog_module
         self.prefs = PrefSet()
         self.patches = []
@@ -616,8 +616,8 @@ class MainWindowTestCase(Base):
     def setUp(self):
         super().setUp()
         from unittest import mock
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.prefs = get_global_prefs()
         saved = self.prefs.get(P.CONFIGS_PREF)
         self.addCleanup(lambda: self.prefs.set(P.CONFIGS_PREF, saved))
@@ -640,7 +640,7 @@ class MainWindowTestCase(Base):
         self.assertTrue(wait_for(lambda: not self.controller.operations))
 
     def test_menu_and_button(self):
-        from qtedit import toolbar
+        from rinca import toolbar
         menu = self.window.menuBar().findChild(QMenu, P.MENU_ID)
         self.assertIsNotNone(menu)
         self.controller.fill_tools_menu(menu)

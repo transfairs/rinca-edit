@@ -3,8 +3,8 @@ src/python-sitelib/reflow.py."""
 import doctest
 import unittest
 
-from qtedit import reflow as reflow_module
-from qtedit.reflow import Paragraphize, reflow
+from rinca import reflow as reflow_module
+from rinca.reflow import Paragraphize, reflow
 
 
 class DoctestTestCase(unittest.TestCase):

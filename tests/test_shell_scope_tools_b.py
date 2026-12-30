@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import shell_scope, toolbar  # noqa: E402
-from qtedit.shell_scope import bower, common, drush, grunt, gulp, yarn  # noqa: E402
+from rinca import shell_scope, toolbar  # noqa: E402
+from rinca.shell_scope import bower, common, drush, grunt, gulp, yarn  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

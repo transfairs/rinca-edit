@@ -13,8 +13,8 @@ from PySide6.QtCore import QObject, Qt, Signal  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import clipboard_manager as cm  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import clipboard_manager as cm  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -63,7 +63,7 @@ class HistoryTestCase(unittest.TestCase):
 
 class PopupTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         self.clipboard = FakeClipboard()
         cm.reset(cm.ClipboardHistory(PrefSet(), self.clipboard))
         self.addCleanup(cm.reset)

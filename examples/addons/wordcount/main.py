@@ -1,4 +1,4 @@
-"""Word Count: an example qtedit add-on (see docs/addons.md).
+"""Word Count: an example rinca add-on (see docs/addons.md).
 
 It uses most of the interface: a command with a default key, a menu
 item, a pane widget that follows the current tab, an event handler, a

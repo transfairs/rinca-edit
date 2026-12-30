@@ -1,5 +1,5 @@
 """Preprocess Komodo's keybinding schemes (src/schemes/*.p.kkf) for each
-platform, as src/schemes/Conscript did, into qtedit's
+platform, as src/schemes/Conscript did, into Rinca Edit's
 skin/komodo12/schemes (Linux), schemes-win and schemes-mac:
 
     python tools/build_keybinding_schemes.py
@@ -20,8 +20,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from qtedit.keybindings import SYSTEM_SCHEME_DIRS  # noqa: E402
-from qtedit.paths import KOMODO_ROOT  # noqa: E402
+from rinca.keybindings import SYSTEM_SCHEME_DIRS  # noqa: E402
+from rinca.paths import KOMODO_ROOT  # noqa: E402
 
 SOURCE_DIR = os.path.join(KOMODO_ROOT, "src", "schemes")
 
@@ -38,7 +38,7 @@ FILES = {
               ("Atom.p.kkf", "Atom.kkf"), ("Eclipse.p.kkf", "Eclipse.kkf"), ("VSCode.p.kkf", "VSCode.kkf"),
               ("Legacy.p.kkf", "Legacy.kkf")],
 }
-# Komodo IDE's bindings for the IDE features qtedit has, by source; its
+# Komodo IDE's bindings for the IDE features Rinca Edit has, by source; its
 # source code control ones (scc_ui) with cmd_SCCadd_File_File and
 # cmd_SCCremove_File_File, which Default.p.kkf and VSCode.p.kkf named, as
 # the commands that exist.

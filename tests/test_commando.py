@@ -10,10 +10,10 @@ from PySide6.QtGui import QKeyEvent  # noqa: E402
 from PySide6.QtCore import QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QTabWidget, QWidget  # noqa: E402
 
-from qtedit import commando, commando_scopes  # noqa: E402
-from qtedit.commando import Result  # noqa: E402
-from qtedit.menus import Command  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import commando, commando_scopes  # noqa: E402
+from rinca.commando import Result  # noqa: E402
+from rinca.menus import Command  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -227,7 +227,7 @@ class CommandoTestCase(unittest.TestCase):
         self.root = root
         self.prefs = PrefSet()
         self.window = FakeWindow(root)
-        from qtedit.toolbox import model as toolbox_model
+        from rinca.toolbox import model as toolbox_model
         self.tools_tmp = tempfile.TemporaryDirectory()
         self.window._toolbox_root = self.tools_tmp.name
         os.makedirs(os.path.join(self.window._toolbox_root, "Python"))
@@ -352,7 +352,7 @@ class CommandoTestCase(unittest.TestCase):
         self.assertTrue(wait_for(lambda: self.window.ran == ["main guard"]))
 
     def test_find_tools_order(self):
-        from qtedit.toolbox import model as toolbox_model
+        from rinca.toolbox import model as toolbox_model
         root = toolbox_model.scan_toolbox(self.window._toolbox_root)
         self.assertEqual([i.name for i, _d in commando_scopes.find_tools(root, "ma", [])],
                          ["make", "main guard"])
@@ -361,8 +361,8 @@ class CommandoTestCase(unittest.TestCase):
         self.assertEqual([i.name for i, _d in commando_scopes.find_tools(root, "", [], "command")], ["make"])
 
     def test_bookmarks_scope(self):
-        from qtedit.editor import CodeEditor
-        from qtedit.editor_commands import MARKNUM_BOOKMARK
+        from rinca.editor import CodeEditor
+        from rinca.editor_commands import MARKNUM_BOOKMARK
         editor = CodeEditor()
         editor.setText("one\ntwo\nthree\n")
         editor.markerAdd(1, MARKNUM_BOOKMARK)
@@ -402,7 +402,7 @@ if __name__ == "__main__":
 
 class PrefsTestCase(unittest.TestCase):
     def test_matching_prefs_on_the_page(self):
-        from qtedit import prefs, prefs_panels
+        from rinca import prefs, prefs_panels
         self.assertTrue({commando.FUZZY_PREF, commando_scopes.GITIGNORE_PREF} <= prefs_panels.overlay_prefs())
         self.assertIs(prefs.DEFAULT_PREFS[commando.FUZZY_PREF], True)
         self.assertIs(prefs.DEFAULT_PREFS[commando_scopes.GITIGNORE_PREF], True)

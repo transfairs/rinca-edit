@@ -7,7 +7,7 @@ import tempfile
 import textwrap
 import unittest
 
-from qtedit import conflicts, vcs
+from rinca import conflicts, vcs
 
 GIT = shutil.which("git")
 

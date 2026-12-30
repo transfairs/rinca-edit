@@ -13,10 +13,10 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit import interpolate  # noqa: E402
-from qtedit.formatters import cssbeautify, defaults, service  # noqa: E402
-from qtedit.formatters.service import FormatterContext, FormatterError  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import interpolate  # noqa: E402
+from rinca.formatters import cssbeautify, defaults, service  # noqa: E402
+from rinca.formatters.service import FormatterContext, FormatterError  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 REINDENT = os.path.join(interpolate.SUPPORT_DIR, "reindent.py")
 
@@ -88,7 +88,7 @@ class ServiceTestCase(unittest.TestCase):
         self.assertEqual(service.formatter_with_pretty_name("JS Beautifier").name, "js_beautifier")
         self.assertIsNone(service.formatter_with_name("astyle"))
         # The generic formatter supports any language (Komodo looked for
-        # "all"), and the Project Formatter (qtedit's) too.
+        # "all"), and the Project Formatter (Rinca Edit's) too.
         self.assertEqual([f.name for f in service.formatters_for_language("HTML")], ["generic", "project"])
         self.assertEqual([f.name for f in service.formatters_for_language("JSON")],
                          ["generic", "js_beautifier", "project"])

@@ -12,10 +12,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from rails_support import APPLICATION_RB, WINDOWS, FakeRails  # noqa: E402
 
-from qtedit import js_macros, macro_api, prefs_panels  # noqa: E402
-from qtedit.prefs import PrefSet, get_global_prefs  # noqa: E402
-from qtedit.rails import core, prefs_ui  # noqa: E402
-from qtedit.rails.macro_api import RailsExtension  # noqa: E402
+from rinca import js_macros, macro_api, prefs_panels  # noqa: E402
+from rinca.prefs import PrefSet, get_global_prefs  # noqa: E402
+from rinca.rails import core, prefs_ui  # noqa: E402
+from rinca.rails.macro_api import RailsExtension  # noqa: E402
 
 
 class TemplatesTestCase(unittest.TestCase):
@@ -369,7 +369,7 @@ class MacroApiTestCase(FakeRails, unittest.TestCase):
 
     def setUp(self):
         super().setUp()
-        from qtedit import rails
+        from rinca import rails
         rails.ensure_registered()
         self.alerts = []
         self.host = macro_api.MacroHost(run_command=lambda c: None, open_uri=lambda u: None,
@@ -415,7 +415,7 @@ class MacroApiTestCase(FakeRails, unittest.TestCase):
 
         class Window:
             def rails(inner):
-                from qtedit.rails.actions import RailsController
+                from rinca.rails.actions import RailsController
                 return RailsController(inner)
         self.host.parent = Window()
         self.assertTrue(self.run_js(

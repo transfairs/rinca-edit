@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.incremental_search import (  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.incremental_search import (  # noqa: E402
     FOC_SMART,
     FOT_SIMPLE,
     FOT_WILDCARD,
@@ -82,7 +82,7 @@ class KeysToEditorTestCase(unittest.TestCase):
 
     def setUp(self):
         from PySide6.QtWidgets import QVBoxLayout, QWidget
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         self.prefs = get_global_prefs()
         self.window = QWidget()
         layout = QVBoxLayout(self.window)

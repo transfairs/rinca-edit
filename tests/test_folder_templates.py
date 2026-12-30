@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QUrl  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import folder_templates as ft  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.toolbox import model  # noqa: E402
+from rinca import folder_templates as ft  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.toolbox import model  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -158,7 +158,7 @@ class FolderTemplateWindowTestCase(unittest.TestCase):
         self.assertEqual(model._parse_item(path).value, "https://example.com/u.zip")
 
     def test_errors_are_alerts(self):
-        with mock.patch("qtedit.main_window.alert") as alert:
+        with mock.patch("rinca.main_window.alert") as alert:
             self.assertFalse(self.window.use_folder_template(
                 "https://example.com/t.zip", ask_dir=lambda d: self.tmp.name,
                 fetch=lambda u: (_ for _ in ()).throw(OSError("offline"))))

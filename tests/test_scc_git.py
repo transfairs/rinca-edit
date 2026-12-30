@@ -1,4 +1,4 @@
-"""The git backend (qtedit/scc_backends/git.py) against real git
+"""The git backend (rinca/scc_backends/git.py) against real git
 repositories in temporary directories, ported from Komodo IDE's
 scc/test/test_git.py plus the parsing functions on captured output.
 
@@ -13,8 +13,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit.scc_backends import base
-from qtedit.scc_backends import git as gitmod
+from rinca.scc_backends import base
+from rinca.scc_backends import git as gitmod
 
 SCRATCH = tempfile.gettempdir()
 GIT = shutil.which("git")

@@ -12,9 +12,9 @@ from PySide6.QtCore import QCoreApplication  # noqa: E402
 from PySide6.QtGui import QFontDatabase  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.editor import effective_font  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.skin import css, interface  # noqa: E402
+from rinca.editor import effective_font  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.skin import css, interface  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -64,14 +64,14 @@ class SkinTestCase(unittest.TestCase):
         prefs = PrefSet()
         prefs.set("interface-scheme", "Monokai")
         with mock.patch.object(interface, "node_executable", return_value=None), \
-                self.assertLogs("qtedit.skin.interface", "WARNING"):
+                self.assertLogs("rinca.skin.interface", "WARNING"):
             self.assertEqual(interface.activate(prefs), css.SNAPSHOT_DIR)
 
     def test_a_failing_compile_keeps_the_snapshot(self):
         prefs = PrefSet()
         prefs.set("interface-scheme", "Monokai")
         with mock.patch.object(interface, "node_executable", return_value="/bin/false"), \
-                self.assertLogs("qtedit.skin.interface", "WARNING"):
+                self.assertLogs("rinca.skin.interface", "WARNING"):
             self.assertEqual(interface.activate(prefs), css.SNAPSHOT_DIR)
         self.assertEqual(os.listdir(self.cache), [])  # no half-built skin left
 

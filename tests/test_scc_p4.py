@@ -1,4 +1,4 @@
-"""The Perforce backend (qtedit/scc_backends/p4.py): the -ztag parsers
+"""The Perforce backend (rinca/scc_backends/p4.py): the -ztag parsers
 with captured p4 output and the command lines with run() patched (p4
 and a server are not available here).
 """
@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit.scc_backends import base, p4
+from rinca.scc_backends import base, p4
 
 SCRATCH = tempfile.gettempdir()
 

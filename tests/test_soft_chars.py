@@ -6,7 +6,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
-from qtedit import prefs, soft_chars  # noqa: E402
+from rinca import prefs, soft_chars  # noqa: E402
 from tests.test_indentation import EditorKeysTestCase  # noqa: E402
 
 

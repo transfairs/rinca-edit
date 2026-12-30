@@ -6,9 +6,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-from qtedit import file_associations, prefs  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca import file_associations, prefs  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -84,9 +84,9 @@ class AssociationPanelTestCase(unittest.TestCase):
     def test_ok_asks_about_a_typed_pattern(self):
         self.e["addPatternTextfield"].setText("*.qtx")
         self.e["addLanguageList"].setValue("Lua")
-        with mock.patch("qtedit.prefs_panels.QMessageBox.exec", return_value=QMessageBox.StandardButton.Cancel):
+        with mock.patch("rinca.prefs_panels.QMessageBox.exec", return_value=QMessageBox.StandardButton.Cancel):
             self.assertFalse(self.dialog.apply())
-        with mock.patch("qtedit.prefs_panels.QMessageBox.exec", return_value=QMessageBox.StandardButton.Yes):
+        with mock.patch("rinca.prefs_panels.QMessageBox.exec", return_value=QMessageBox.StandardButton.Yes):
             self.assertTrue(self.dialog.apply())
         self.assertEqual(file_associations.suggest_language_for_file("x.qtx"), "Lua")
 

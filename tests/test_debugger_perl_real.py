@@ -12,8 +12,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.debugger import base, perl  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca.debugger import base, perl  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -63,7 +63,7 @@ def collect(call, *args, timeout=30):
 @unittest.skipUnless(_module_installed(), "Devel::Debug::DBGp is not installed")
 class RealPerlDebuggingTestCase(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="qtedit-perl-real-")
+        self.tmp = tempfile.mkdtemp(prefix="rinca-perl-real-")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.script = os.path.join(self.tmp, "hello.pl")
         with open(self.script, "w") as f:

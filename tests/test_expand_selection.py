@@ -7,8 +7,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import expand_selection  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
+from rinca import expand_selection  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -82,7 +82,7 @@ class MenuTestCase(unittest.TestCase):
 
     def test_window(self):
         import tempfile
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         with tempfile.TemporaryDirectory() as root:
             path = os.path.join(root, "a.py")
             with open(path, "w") as handle:
@@ -101,7 +101,7 @@ class MenuTestCase(unittest.TestCase):
             from PySide6.QtGui import QAction
             labels = [a.text().replace("&", "").split("\t")[0] for a in window.menuBar().findChildren(QAction)]
             self.assertIn("Expand Selection", labels)
-            from qtedit import keybindings
+            from rinca import keybindings
             self.assertIn("Ctrl+Shift+Up", keybindings.current().active_keys(expand_selection.EXPAND))
             editor.document_modified = False
             window.close()

@@ -1,4 +1,4 @@
-"""qtedit/scc_backends/base.py: running the tool, the shared helpers and
+"""rinca/scc_backends/base.py: running the tool, the shared helpers and
 the registry."""
 
 import os
@@ -9,7 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from qtedit.scc_backends import base  # noqa: E402
+from rinca.scc_backends import base  # noqa: E402
 
 SCRATCH = os.environ.get("TMPDIR")
 

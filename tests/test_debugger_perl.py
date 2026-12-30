@@ -19,9 +19,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 from perl_dbgp_support import FakePerl, make_library  # noqa: E402
-from qtedit.debugger import base, breakpoints, dbgp, dialogs, perl  # noqa: E402
-from qtedit.debugger import controller as debugger_controller  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.debugger import base, breakpoints, dbgp, dialogs, perl  # noqa: E402
+from rinca.debugger import controller as debugger_controller  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 WINDOWS = sys.platform.startswith("win")
@@ -48,7 +48,7 @@ def collect(call, *args, timeout=30):
 
 class _PerlTestCase(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="qtedit-perl-dbgp-")
+        self.tmp = tempfile.mkdtemp(prefix="rinca-perl-dbgp-")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.library = make_library(os.path.join(self.tmp, "lib dir", "Devel", "Debug", "DBGp", "perl5db"))
         self.fake = FakePerl(os.path.join(self.tmp, "perl"), library=self.library)
@@ -316,7 +316,7 @@ class SessionTestCase(_PerlTestCase):
 class WindowTestCase(_PerlTestCase):
     def setUp(self):
         super().setUp()
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.manager = breakpoints.BreakpointManager(os.path.join(self.tmp, "breakpoints.json"))
         debugger_controller.reset_breakpoint_manager(self.manager)
         self.addCleanup(debugger_controller.reset_breakpoint_manager)
@@ -380,7 +380,7 @@ class WindowTestCase(_PerlTestCase):
         self.assertEqual(self.fake.debug_calls(), [])
 
     def test_perl_preferences(self):
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.prefs_dialog import PreferencesDialog
         dialog = PreferencesDialog(self.window)
         self.addCleanup(dialog.deleteLater)
         dialog.show_panel("perlItem")
@@ -405,8 +405,8 @@ class WindowTestCase(_PerlTestCase):
 @unittest.skipIf(WINDOWS, "the fake perl is a Python script with a #! line")
 class PerlAppDebugTestCase(_PerlTestCase):
     def test_pai_debug_option_uses_the_library(self):
-        from qtedit.debugger import listener
-        from qtedit.perldevkit import launcher
+        from rinca.debugger import listener
+        from rinca.perldevkit import launcher
         self.assertIsNone(launcher.PERL_DBGP_DIR)
         self.assertEqual(launcher.perl_dbgp_dir(self.prefs), self.library)
         current = listener.listener()
@@ -424,7 +424,7 @@ class PerlAppDebugTestCase(_PerlTestCase):
 
     def test_perlapp_command_hacks(self):
         """generateHacksCommand's --lib: only for Komodo debugging."""
-        from qtedit.perldevkit import perlapp_dialog
+        from rinca.perldevkit import perlapp_dialog
         calls = []
 
         class Dialog:
@@ -443,7 +443,7 @@ class PerlAppDebugTestCase(_PerlTestCase):
             def debugger_address(self):
                 return "localhost", 9000
 
-        with mock.patch("qtedit.perldevkit.perlapp.Command",
+        with mock.patch("rinca.perldevkit.perlapp.Command",
                         lambda settings, tool, version, address, perllib: calls.append(perllib)):
             perlapp_dialog.PerlAppDialog.command(Dialog("localKomodo"))
             perlapp_dialog.PerlAppDialog.command(Dialog("none"))

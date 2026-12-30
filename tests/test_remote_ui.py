@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-from qtedit import prefs_panels, remote_ui, remotefiles  # noqa: E402
-from qtedit.remotefiles import ServerInfo  # noqa: E402
+from rinca import prefs_panels, remote_ui, remotefiles  # noqa: E402
+from rinca.remotefiles import ServerInfo  # noqa: E402
 from tests.test_remotefiles import FakeUI, _Isolated  # noqa: E402
 
 try:
@@ -253,8 +253,8 @@ class RemoteDiskCheckTestCase(_Isolated):
 
     def setUp(self):
         super().setUp()
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.server = remote_servers.SSHServer(self.home)
         self.service = remotefiles.RemoteService(ui=FakeUI(),
                                                  servers_file=os.path.join(self.config, "servers.json"))
@@ -297,7 +297,7 @@ class RemoteDiskCheckTestCase(_Isolated):
         self.assertFalse(stats.is_running())
 
     def test_changed_on_the_server(self):
-        from qtedit import disk_check
+        from rinca import disk_check
         self.window.open_file(self.uri)
         editor = self.window._editor()
         self.assertEqual(editor.filepath, self.uri)

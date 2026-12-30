@@ -8,8 +8,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QDialog  # noqa: E402
 
-from qtedit import diff_view, main_window, server_passwords, share, share_slack, side_buttons, tail  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
+from rinca import diff_view, main_window, server_passwords, share, share_slack, side_buttons, tail  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -86,7 +86,7 @@ class SlackApiTestCase(unittest.TestCase):
         self.assertEqual(share_slack.credential(), ("token", "xoxb-1"))
         share_slack.set_credential(share_slack.WEBHOOK, "https://hooks.slack.com/x")
         self.assertEqual(share_slack.credential(), ("webhook", "https://hooks.slack.com/x"))
-        self.assertNotIn(("qtedit slack", "token"), self.keyring.store)
+        self.assertNotIn(("Rinca Edit slack", "token"), self.keyring.store)
         share_slack.clear_credential()
         self.assertEqual(share_slack.credential(), (None, None))
 

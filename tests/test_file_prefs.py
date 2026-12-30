@@ -5,9 +5,9 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import eol, file_prefs
-from qtedit.editor import CodeEditor
-from qtedit.prefs import PrefSet
+from rinca import eol, file_prefs
+from rinca.editor import CodeEditor
+from rinca.prefs import PrefSet
 
 app = QApplication.instance() or QApplication([])
 
@@ -34,7 +34,7 @@ class FakeWindow:
 
 class CategoryTreeTestCase(unittest.TestCase):
     def test_file_and_project_categories(self):
-        from qtedit.scc_ui import properties
+        from rinca.scc_ui import properties
         properties.register()  # Komodo IDE's page, which the window registers
         view = file_prefs.category_tree("view")
         self.assertEqual(labels(view), ["File Preferences"])

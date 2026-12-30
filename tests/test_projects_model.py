@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from qtedit.projects import model
+from rinca.projects import model
 
 
 class SamplesTestCase(unittest.TestCase):

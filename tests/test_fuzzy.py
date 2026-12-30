@@ -3,12 +3,12 @@ import subprocess
 import tempfile
 import unittest
 
-from qtedit import fuzzy
+from rinca import fuzzy
 
 
 class MatchTestCase(unittest.TestCase):
     def test_subsequence(self):
-        self.assertTrue(fuzzy.score("mwin", "qtedit/main_window.py"))
+        self.assertTrue(fuzzy.score("mwin", "rinca/main_window.py"))
         self.assertEqual(fuzzy.match("acb", "abc"), (0, None))
         self.assertEqual(fuzzy.score("", "abc"), 0)
 
@@ -30,9 +30,9 @@ class MatchTestCase(unittest.TestCase):
         self.assertEqual(fuzzy.score("main win", "main_window"), fuzzy.score("mainwin", "main_window"))
 
     def test_path_score_prefers_the_name(self):
-        self.assertGreater(fuzzy.path_score("mwin", "qtedit/main_window.py"),
-                           fuzzy.path_score("mwin", "qtedit/menus/window_items.py"))
-        self.assertEqual(fuzzy.path_score("zzz", "qtedit/main_window.py"), 0)
+        self.assertGreater(fuzzy.path_score("mwin", "rinca/main_window.py"),
+                           fuzzy.path_score("mwin", "rinca/menus/window_items.py"))
+        self.assertEqual(fuzzy.path_score("zzz", "rinca/main_window.py"), 0)
         self.assertLessEqual(fuzzy.path_score("abc", "abc"), 1.0)
 
 

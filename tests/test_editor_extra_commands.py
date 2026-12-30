@@ -13,9 +13,9 @@ from PySide6.QtGui import QColor  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit import editor_keys, hyperlinks, preview, tag_match  # noqa: E402
-from qtedit.editor import CodeEditor, editor_font_settings  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
+from rinca import editor_keys, hyperlinks, preview, tag_match  # noqa: E402
+from rinca.editor import CodeEditor, editor_font_settings  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -136,12 +136,12 @@ class WindowCommandsTestCase(unittest.TestCase):
         self.assertFalse(self.ed.prefs.get("editUseAlternateFaceType"))
 
     def test_crumb_menu(self):
-        with mock.patch("qtedit.statusbar.Breadcrumbs._show_menu") as show:
+        with mock.patch("rinca.statusbar.Breadcrumbs._show_menu") as show:
             self.commands["cmd_openCrumbMenu"].run()
         show.assert_called_once()
 
     def test_page_setup_and_tabstop_clear(self):
-        from qtedit import printing, tabstops
+        from rinca import printing, tabstops
         with mock.patch.object(printing, "page_setup") as page_setup:
             self.commands["cmd_printSetup"].run()
         page_setup.assert_called_once_with(self.window)

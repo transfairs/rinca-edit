@@ -1,4 +1,4 @@
-"""qtedit's git tools in File > Source Code Control: blame in the
+"""Rinca Edit's git tools in File > Source Code Control: blame in the
 editor, branches, merge conflicts and the repository watch, in a
 window, against real repositories (Komodo IDE's commands are in
 test_scc_ui*.py)."""
@@ -13,8 +13,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-from qtedit import blame, conflicts, scc_dialogs, vcs  # noqa: E402
-from qtedit.scc_ui import controller as scc_controller  # noqa: E402
+from rinca import blame, conflicts, scc_dialogs, vcs  # noqa: E402
+from rinca.scc_ui import controller as scc_controller  # noqa: E402
 from test_vcs import GIT, GitEnv  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
@@ -141,7 +141,7 @@ class DialogsTestCase(GitEnv, unittest.TestCase):
 class BlameTestCase(GitEnv, unittest.TestCase):
     def setUp(self):
         super().setUp()
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         self.commit("f.py", "a = 1\nb = 2\nc = 3\n", "first")
         self.commit("f.py", "a = 1\nb = 20\nc = 3\n", "change b")
         self.path = os.path.join(self.root, "f.py")
@@ -210,18 +210,18 @@ class WindowTestCase(GitEnv, unittest.TestCase):
         super().setUp()
         # The scc_ui status checks and vcs.py run git with this
         # environment and a private HOME.
-        from qtedit.scc_backends import base
+        from rinca.scc_backends import base
         home = os.path.join(self.root, ".home")
         os.makedirs(home)
         env = dict(os.environ, HOME=home, GIT_CONFIG_SYSTEM=os.devnull)
         patcher = mock.patch.object(base, "user_env", lambda: dict(env))
         patcher.start()
         self.addCleanup(patcher.stop)
-        from qtedit import environ
+        from rinca import environ
         patcher = mock.patch.object(environ, "STARTUP_ENVIRONMENT", dict(env))
         patcher.start()
         self.addCleanup(patcher.stop)
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.commit("f.py", "a = 1\nb = 2\n", "first")
         self.path = os.path.join(self.root, "f.py")
         self.window = MainWindow(restore=False)
@@ -258,7 +258,7 @@ class WindowTestCase(GitEnv, unittest.TestCase):
         menu.deleteLater()
 
     def test_inline_blame(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         editor = self.window._editor()
         prefs = get_global_prefs()
         self.addCleanup(prefs.delete, "blame_inline")
@@ -349,7 +349,7 @@ class WindowTestCase(GitEnv, unittest.TestCase):
         dialog.close()
 
     def test_watcher_follows_outside_changes(self):
-        from qtedit.projects import model as project_model
+        from rinca.projects import model as project_model
         project = project_model.create_project(os.path.join(self.root, "p.komodoproject"), "p")
         project_model.save_project(project)
         self.git("add", "p.komodoproject")
@@ -359,10 +359,10 @@ class WindowTestCase(GitEnv, unittest.TestCase):
         self.assertEqual(watcher.root, self.root)
         self.assertTrue(watcher.watched())
         refreshed = []
-        with mock.patch("qtedit.scc_ui.service.StatusService.refresh_below",
+        with mock.patch("rinca.scc_ui.service.StatusService.refresh_below",
                         lambda _self, root, forced=False: refreshed.append(root)):
             self.write("new.txt", "x\n")
-            self.git("add", "new.txt")  # outside qtedit
+            self.git("add", "new.txt")  # outside Rinca Edit
             self.assertTrue(wait_for(lambda: self.root in refreshed, 10))
             blames = []
             self.scc.refresh_blames = lambda: blames.append(1)
@@ -390,7 +390,7 @@ class MergeConflictBlocksTestCase(unittest.TestCase):
             "middle\n<<<<<<< HEAD\nx\n=======\ny\n>>>>>>> other\nend\n")
 
     def test_blocks(self):
-        from qtedit import merge_conflicts
+        from rinca import merge_conflicts
         first, second = merge_conflicts.blocks(self.TEXT)
         self.assertEqual((first.start, first.ours, first.base, first.separator, first.theirs, first.end),
                          (1, (2, 4), (5, 6), 6, (7, 8), 8))
@@ -398,8 +398,8 @@ class MergeConflictBlocksTestCase(unittest.TestCase):
                          (10, (11, 12), None, 12, (13, 14), 14))
 
     def test_resolve_in_an_editor(self):
-        from qtedit import merge_conflicts
-        from qtedit.editor import CodeEditor
+        from rinca import merge_conflicts
+        from rinca.editor import CodeEditor
         editor = CodeEditor()
         self.addCleanup(editor.deleteLater)
         editor.setText(self.TEXT)
@@ -418,8 +418,8 @@ class MergeConflictBlocksTestCase(unittest.TestCase):
         self.assertFalse(editor.markerGet(1) & (1 << merge_conflicts.MARK_HEADER))
 
     def test_next_and_previous(self):
-        from qtedit import merge_conflicts
-        from qtedit.editor import CodeEditor
+        from rinca import merge_conflicts
+        from rinca.editor import CodeEditor
         editor = CodeEditor()
         self.addCleanup(editor.deleteLater)
         editor.setText(self.TEXT)
@@ -429,7 +429,7 @@ class MergeConflictBlocksTestCase(unittest.TestCase):
         self.assertEqual(merge_conflicts.next_block(editor, -1), 10)  # wraps
 
     def test_inline_blame_text(self):
-        from qtedit import inline_blame
+        from rinca import inline_blame
         line = vcs.BlameLine("a" * 40, "Ada", 1_000_000, "Fix the thing")
         self.assertEqual(inline_blame.describe(line, now=1_000_000 + 3 * 86400),
                          "Ada, 3 days ago \u2022 Fix the thing")

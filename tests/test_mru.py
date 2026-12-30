@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit import mru  # noqa: E402
-from qtedit.prefs import DEFAULT_PREFS, PrefSet  # noqa: E402
+from rinca import mru  # noqa: E402
+from rinca.prefs import DEFAULT_PREFS, PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -41,8 +41,8 @@ class MruTestCase(unittest.TestCase):
         self.assertEqual(mru.entries(self.prefs, mru.FILE_LIST), ["d", "a", "c"])
 
     def test_templates_listed_recent_first(self):
-        from qtedit.toolbox.model import ToolboxItem
-        from qtedit.toolbox.template_choice import TemplateChoiceDialog
+        from rinca.toolbox.model import ToolboxItem
+        from rinca.toolbox.template_choice import TemplateChoiceDialog
         self.assertEqual(mru.size(self.prefs, mru.TEMPLATE_LIST), 10)  # Komodo's default
         self.prefs.set("mruTemplateSize", 2)
         for path in ("/t/a", "/t/b", "/t/c"):
@@ -97,8 +97,8 @@ class MruTestCase(unittest.TestCase):
 class ManageTestCase(unittest.TestCase):
     def test_manage_projects_list(self):
         from unittest import mock
-        from qtedit import main_window
-        from qtedit.prefs import get_global_prefs
+        from rinca import main_window
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         saved = (prefs.get(mru.PROJECT_LIST), prefs.get("mru_project_path_display"))
         window = main_window.MainWindow()

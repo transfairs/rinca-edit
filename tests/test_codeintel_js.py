@@ -1,4 +1,4 @@
-"""JavaScript and Node.js code intelligence end to end: qtedit's
+"""JavaScript and Node.js code intelligence end to end: Rinca Edit's
 CodeIntelClient against the real codeintel3 driver process, and the main
 window's routing of a file's language to it."""
 import os
@@ -12,9 +12,9 @@ from PySide6.QtCore import QCoreApplication  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.codeintel_client import CodeIntelClient  # noqa: E402
-from qtedit.main_window import CODEINTEL_JS_PREFS, MainWindow  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.codeintel_client import CodeIntelClient  # noqa: E402
+from rinca.main_window import CODEINTEL_JS_PREFS, MainWindow  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -34,8 +34,8 @@ class DriverBase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls._old_db = os.environ.get("QTEDIT_CODEINTEL_DB_BASE_DIR")
-        os.environ["QTEDIT_CODEINTEL_DB_BASE_DIR"] = os.path.join(cls.tmp.name, "db")
+        cls._old_db = os.environ.get("RINCA_CODEINTEL_DB_BASE_DIR")
+        os.environ["RINCA_CODEINTEL_DB_BASE_DIR"] = os.path.join(cls.tmp.name, "db")
         cls.client = CodeIntelClient()
 
     @classmethod
@@ -43,9 +43,9 @@ class DriverBase(unittest.TestCase):
         cls.client._proc.kill()
         cls.client._proc.waitForFinished(5000)
         if cls._old_db is None:
-            os.environ.pop("QTEDIT_CODEINTEL_DB_BASE_DIR", None)
+            os.environ.pop("RINCA_CODEINTEL_DB_BASE_DIR", None)
         else:
-            os.environ["QTEDIT_CODEINTEL_DB_BASE_DIR"] = cls._old_db
+            os.environ["RINCA_CODEINTEL_DB_BASE_DIR"] = cls._old_db
         cls.tmp.cleanup()
 
     def complete(self, name, text, language, pos=None):

@@ -57,7 +57,7 @@ from testlib import TestError, TestSkipped, TestFailed, tag
 from citestsupport import CodeIntelTestCase as _CodeIntelTestCase, writefile
 
 # Komodo's API catalogs (prototype, dojo, yui, mochikit, ...), the
-# directory qtedit's catalogs.KOMODO_CATALOG_DIR gives the codeintel3
+# directory Rinca Edit's catalogs.KOMODO_CATALOG_DIR gives the codeintel3
 # driver too.
 KOMODO_CATALOG_DIR = abspath(join(dirname(__file__), "..", "..", "src", "codeintel", "lib",
                                   "codeintel2", "catalogs"))

@@ -17,8 +17,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QBuffer, QIODevice  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.debugger import adapters, base, breakpoints, dap, dbgp  # noqa: E402
-from qtedit.debugger import controller as debugger_controller  # noqa: E402
+from rinca.debugger import adapters, base, breakpoints, dap, dbgp  # noqa: E402
+from rinca.debugger import controller as debugger_controller  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -196,7 +196,7 @@ class JsDebugInstallTestCase(unittest.TestCase):
 
     def setUp(self):
         from unittest import mock
-        from qtedit.debugger import jsdebug
+        from rinca.debugger import jsdebug
         self.jsdebug = jsdebug
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
@@ -255,8 +255,8 @@ class JsDebugInstallTestCase(unittest.TestCase):
 
 class EditorMarkersTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.debugger.markers import EditorBreakpoints
-        from qtedit.editor import CodeEditor
+        from rinca.debugger.markers import EditorBreakpoints
+        from rinca.editor import CodeEditor
         self.dir = tempfile.mkdtemp()
         self.path = os.path.join(self.dir, "f.py")
         self.manager = breakpoints.BreakpointManager()
@@ -277,7 +277,7 @@ class EditorMarkersTestCase(unittest.TestCase):
         return lines
 
     def test_markers_follow_the_manager(self):
-        from qtedit.editor import MARKER_BREAKPOINT, MARKER_BREAKPOINT_COND, MARKER_BREAKPOINT_DISABLED
+        from rinca.editor import MARKER_BREAKPOINT, MARKER_BREAKPOINT_COND, MARKER_BREAKPOINT_DISABLED
         self.manager.add(self.path, 2)
         self.manager.add(self.path, 4, condition="x")
         self.manager.add(self.path, 6, enabled=False)
@@ -287,7 +287,7 @@ class EditorMarkersTestCase(unittest.TestCase):
         self.assertEqual(self.marked_lines(MARKER_BREAKPOINT_DISABLED), [6])
 
     def test_margin_click_cycles(self):
-        from qtedit.editor import MARKER_BREAKPOINT, MARKER_BREAKPOINT_DISABLED
+        from rinca.editor import MARKER_BREAKPOINT, MARKER_BREAKPOINT_DISABLED
         self.editor.breakpointClicked.emit(2)  # 0-based
         self.assertEqual(self.marked_lines(MARKER_BREAKPOINT), [3])
         self.editor.breakpointClicked.emit(2)
@@ -307,7 +307,7 @@ class EditorMarkersTestCase(unittest.TestCase):
         self.assertEqual([bp.line for bp in self.manager.for_path(self.path)], [4, 7])
 
     def test_reloading_the_text_keeps_them(self):
-        from qtedit.editor import MARKER_BREAKPOINT
+        from rinca.editor import MARKER_BREAKPOINT
         self.manager.add(self.path, 5)
         self.manager.add(self.path, 8)
         self.editor.setText("".join(f"other{i}\n" for i in range(1, 11)))
@@ -434,7 +434,7 @@ class _SessionTests:
     def make_session(self):
         if self.language == "PHP":
             return dbgp.DbgpSession()
-        from qtedit.debugger.dap_session import DapSession
+        from rinca.debugger.dap_session import DapSession
         return DapSession(adapters.adapter_for(self.language))
 
     def start(self, bps=(), **config):
@@ -677,8 +677,8 @@ class PhpSessionTestCase(_SessionTests, unittest.TestCase):
 
 
 class NodeSessionTestCase(_SessionTests, unittest.TestCase):
-    """(js-debug: QTEDIT_JS_DEBUG names an unpacked release, else the
-    one qtedit downloaded.)"""
+    """(js-debug: RINCA_JS_DEBUG names an unpacked release, else the
+    one Rinca Edit downloaded.)"""
     language = "Node.js"
 
 
@@ -686,7 +686,7 @@ class NodeSessionTestCase(_SessionTests, unittest.TestCase):
 
 class DebuggerWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.dir = tempfile.mkdtemp()
         self.manager = breakpoints.BreakpointManager(os.path.join(self.dir, "breakpoints.json"))
         debugger_controller.reset_breakpoint_manager(self.manager)
@@ -717,7 +717,7 @@ class DebuggerWindowTestCase(unittest.TestCase):
     def test_debug_menu_and_keys(self):
         menus = [a.text().replace("&", "") for a in self.window.menuBar().actions()]
         self.assertEqual(menus[menus.index("View") + 1], "Debug")
-        # qtedit's default scheme, Komodo's Legacy.kkf
+        # Rinca Edit's default scheme, Komodo's Legacy.kkf
         for command_id, key in (("cmd_dbgGo", "F5"), ("cmd_dbgStepIn", "F11"), ("cmd_dbgStepOver", "F10"),
                                 ("cmd_dbgStepOut", "Shift+F11"), ("cmd_dbgStepCursor", "Shift+F10"),
                                 ("cmd_dbgBreakpointToggle", "F9"), ("cmd_dbgStop", "Shift+F5"),
@@ -726,8 +726,8 @@ class DebuggerWindowTestCase(unittest.TestCase):
         self.assertEqual(self.window._window_shortcuts["cmd_dbgGoSkipDialog"].shortcut().toString(), "Ctrl+F5")
 
     def test_default_scheme_keys(self):
-        from qtedit import keybindings
-        from qtedit.prefs import get_global_prefs
+        from rinca import keybindings
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         prefs.set(keybindings.PREF, "Default")
         self.addCleanup(prefs.delete, keybindings.PREF)
@@ -762,7 +762,7 @@ class DebuggerWindowTestCase(unittest.TestCase):
             self.assertFalse(bar.buttons[button_id].isEnabled(), button_id)
 
     def test_exception_breakpoint_dialog_and_pane(self):
-        from qtedit.debugger.dialogs import BreakpointDialog
+        from rinca.debugger.dialogs import BreakpointDialog
         dialog = BreakpointDialog(languages=debugger_controller.LANGUAGES, kind="exception")
         self.assertEqual(dialog.kind(), "exception")
         self.assertFalse(dialog.ok_button.isEnabled())
@@ -801,7 +801,7 @@ class DebuggerWindowTestCase(unittest.TestCase):
                 for i in range(pane.scope_views[0].topLevelItemCount())}
         self.assertEqual(rows.get("x"), "1")
         self.assertEqual(pane.stack.topLevelItem(0).text(0), "f")
-        from qtedit.editor import MARKER_CURRENT_LINE
+        from rinca.editor import MARKER_CURRENT_LINE
         self.assertEqual(self.editor.markerNext(0, 1 << MARKER_CURRENT_LINE), 1)
         self.assertTrue(pane.buttons["stepover"].isEnabled())
         self.commands["cmd_dbgStepOver"].run()
@@ -876,9 +876,9 @@ class DebuggerWindowTestCase(unittest.TestCase):
     def test_listening_for_remote_connections(self):
         if not _php_has_xdebug():
             self.skipTest("no Xdebug")
-        from qtedit import mapped_uris
-        from qtedit.debugger import listener
-        from qtedit.prefs import get_global_prefs
+        from rinca import mapped_uris
+        from rinca.debugger import listener
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         for name, value in ((listener.PORT_TYPE_PREF, "system"), (listener.BREAK_ON_FIRST_LINE_PREF, False)):
             prefs.set(name, value)
@@ -927,8 +927,8 @@ class DebuggerWindowTestCase(unittest.TestCase):
         self.assertFalse(prefs.get(listener.LISTEN_PREF))
 
     def test_debugger_preferences(self):
-        from qtedit.debugger import listener
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.debugger import listener
+        from rinca.prefs_dialog import PreferencesDialog
         dialog = PreferencesDialog(self.window)
         self.addCleanup(dialog.deleteLater)
         self.assertIsNotNone(dialog.item_for("debuggerItem"))
@@ -939,7 +939,7 @@ class DebuggerWindowTestCase(unittest.TestCase):
 
     def test_node_needs_js_debug(self):
         from unittest import mock
-        from qtedit.debugger import jsdebug
+        from rinca.debugger import jsdebug
         if adapters._interpreter(None, "NodeJS") is None:
             self.skipTest("no node")
         path = os.path.join(self.dir, "n.js")

@@ -10,9 +10,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import eol, html_lint, lint, linters  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import eol, html_lint, lint, linters  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
 
@@ -226,7 +226,7 @@ class PerlHTMLLintersTestCase(unittest.TestCase):
             perl.assert_not_called()
 
     def test_prefs_page(self):
-        from qtedit.prefs_panels import Panel, load_ui
+        from rinca.prefs_panels import Panel, load_ui
         url = next(u for u in load_ui()["panels"] if u.endswith("/pref-syntax-checking.xul"))
         panel = Panel(url)
         self.addCleanup(panel.deleteLater)

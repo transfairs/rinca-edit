@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.prefs import get_document_store  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.prefs import get_document_store  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

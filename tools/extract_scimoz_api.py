@@ -1,4 +1,4 @@
-"""Write qtedit/scimoz_api.py: the attributes, methods and constants of
+"""Write rinca/scimoz_api.py: the attributes, methods and constants of
 Komodo's ISciMoz interface, which macros see as komodo.editor.
 
 The source is the ISciMoz.idl a Komodo build generates from
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CANDIDATES = [os.path.join(ROOT, "export", "release", "idl", "ISciMoz.idl"),
               os.path.join(ROOT, "build", "release", "SciMoz", "ISciMoz.idl")]
-OUTPUT = os.path.join(os.path.dirname(HERE), "qtedit", "scimoz_api.py")
+OUTPUT = os.path.join(os.path.dirname(HERE), "rinca", "scimoz_api.py")
 
 _CONST_RE = re.compile(r"^const\s+\w+(?:\s+\w+)?\s+(\w+)\s*=\s*(-?(?:0x[0-9A-Fa-f]+|\d+))$")
 _ATTR_RE = re.compile(r"^(readonly\s+)?attribute\s+[\w ]+?\s+(\w+)$")

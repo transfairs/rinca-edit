@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-from qtedit import catalogs  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca import catalogs  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -110,14 +110,14 @@ class CodeIntelPanelTestCase(CatalogsTestCase):
         notified = []
         catalogs.listeners.append(lambda: notified.append(True))
         self.addCleanup(catalogs.listeners.clear)
-        with mock.patch("qtedit.prefs_panels.QFileDialog.getOpenFileNames", return_value=([source], "")):
+        with mock.patch("rinca.prefs_panels.QFileDialog.getOpenFileNames", return_value=([source], "")):
             script.add_catalog()
         mine = self.rows()["Mine"]
         self.assertTrue(self.tree.is_checked(mine, 0))
         self.assertTrue(mine.isSelected())
         self.assertTrue(self.panel.elements["remove-catalog"].isEnabled())
         self.assertEqual(self.dialog.changes(), {catalogs.PREF: "['Mine', 'PyWin32']"})
-        with mock.patch("qtedit.prefs_panels.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+        with mock.patch("rinca.prefs_panels.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             script.remove_catalog()
         self.assertNotIn("Mine", self.rows())
         self.assertFalse(os.path.exists(os.path.join(self.user_dir, "mine.cix")))

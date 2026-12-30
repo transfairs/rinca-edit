@@ -8,11 +8,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QEvent, Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit import refactoring  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.refactoring import controller as rc  # noqa: E402
-from qtedit.refactoring import langs, rename_member  # noqa: E402
-from qtedit.scimoz import SciMoz  # noqa: E402
+from rinca import refactoring  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.refactoring import controller as rc  # noqa: E402
+from rinca.refactoring import langs, rename_member  # noqa: E402
+from rinca.scimoz import SciMoz  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -624,7 +624,7 @@ class MenuTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def test_wired(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         from PySide6.QtWidgets import QMenu
         window = MainWindow()
         self.addCleanup(lambda: (window.close_without_asking() if hasattr(window, "close_without_asking")

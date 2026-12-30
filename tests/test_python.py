@@ -38,7 +38,7 @@
 """Test some Python-specific codeintel handling.
 
 Ported from src/codeintel/test2/test_python.py to run against codeintel3
-(qtedit's Python 3 port of codeintel2) instead of the legacy codeintel2 --
+(Rinca Edit's Python 3 port of codeintel2) instead of the legacy codeintel2 --
 see tests/citestsupport.py's module docstring for what changed in the
 support harness itself. This file's own changes are limited to the import
 block below (codeintel2 -> codeintel3) plus three call sites using
@@ -3081,7 +3081,7 @@ class OldCodeIntelTestCase(CodeIntelTestCase):
 _PYWIN32_XFAIL_REASON = (
     "the 'pywin32' stdlib catalog data (Windows-only) was not carried over "
     "in the codeintel2->codeintel3 port -- a missing-data gap for a "
-    "platform this Linux-first qtedit port doesn't target, not a "
+    "platform this Linux-first Rinca Edit port doesn't target, not a "
     "codeintel3 logic bug"
 )
 

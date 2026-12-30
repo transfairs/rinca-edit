@@ -10,8 +10,8 @@ from PySide6.QtGui import QColor  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import hyperlinks, main_window  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
+from rinca import hyperlinks, main_window  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

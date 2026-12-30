@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Snapshot Komodo's file associations into
-qtedit/qtedit/skin/komodo12/file_associations.json.
+rinca/skin/komodo12/file_associations.json.
 
 Dev-time tool, run against an installed Komodo (default ~/.komodo). It
 collects what koLanguageRegistryService (src/languages/koLanguage.py)
@@ -11,7 +11,7 @@ reads at startup:
   .manifest files on disk and inside .xpi archives): defaultExtension,
   extraFileAssociations and shebangPatterns per language
 
-    python3 qtedit/tools/extract_komodo_file_associations.py [--komodo ~/.komodo]
+    python3 rinca/tools/extract_komodo_file_associations.py [--komodo ~/.komodo]
 """
 import argparse
 import ast
@@ -24,7 +24,7 @@ from urllib.parse import unquote
 
 OUT_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "qtedit", "skin", "komodo12", "file_associations.json",
+    "rinca", "skin", "komodo12", "file_associations.json",
 )
 CATEGORY = "category komodo-language-info "
 

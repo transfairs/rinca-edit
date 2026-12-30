@@ -1,4 +1,4 @@
-"""The Subversion backend (qtedit/scc_backends/svn.py) against the real
+"""The Subversion backend (rinca/scc_backends/svn.py) against the real
 svn client and a temporary file:// repository. svn runs with HOME in a
 temporary directory (never the user's ~/.subversion), without network.
 """
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit.scc_backends import base, svn
+from rinca.scc_backends import base, svn
 
 SCRATCH = tempfile.gettempdir()
 HAVE_SVN = bool(shutil.which("svn")) and bool(shutil.which("svnadmin"))

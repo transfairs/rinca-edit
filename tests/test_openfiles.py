@@ -6,10 +6,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtGui import QIcon  # noqa: E402
 from PySide6.QtWidgets import QApplication, QTabWidget, QWidget  # noqa: E402
 
-from qtedit import openfiles  # noqa: E402
-from qtedit.openfiles import OpenFilesOrder, OpenFilesView, OpenView, group_name  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.tabbar import KomodoTabBar  # noqa: E402
+from rinca import openfiles  # noqa: E402
+from rinca.openfiles import OpenFilesOrder, OpenFilesView, OpenView, group_name  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.tabbar import KomodoTabBar  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -133,7 +133,7 @@ class ViewTestCase(unittest.TestCase):
         self.assertEqual(self.rows(), ["Text", "a.py"])
 
     def test_split_editor(self):
-        from qtedit.split_tabs import SplitTabs
+        from rinca.split_tabs import SplitTabs
         tabs = SplitTabs(KomodoTabBar)
         self.addCleanup(tabs.deleteLater)
         view = OpenFilesView(tabs, self.prefs, self.describe, lambda v: QIcon())
@@ -200,7 +200,7 @@ class ViewTestCase(unittest.TestCase):
         self.assertEqual(dropped, [["/d/x.txt"]])
 
     def test_drag_into_the_other_pane(self):
-        from qtedit.split_tabs import SplitTabs
+        from rinca.split_tabs import SplitTabs
         tabs = SplitTabs(KomodoTabBar)
         self.addCleanup(tabs.deleteLater)
         view = OpenFilesView(tabs, self.prefs, self.describe, lambda v: QIcon())

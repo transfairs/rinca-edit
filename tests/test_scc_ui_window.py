@@ -11,11 +11,11 @@ from test_scc_ui_support import GIT, GitScratch, app, wait_for
 
 from PySide6.QtWidgets import QMenu
 
-from qtedit import dialogs, notify
-from qtedit.prefs import get_global_prefs
-from qtedit.scc_backends import base
-from qtedit.scc_ui import common, controller as controller_module
-from qtedit.scc_ui.service import color_for_var, service
+from rinca import dialogs, notify
+from rinca.prefs import get_global_prefs
+from rinca.scc_backends import base
+from rinca.scc_ui import common, controller as controller_module
+from rinca.scc_ui.service import color_for_var, service
 
 
 class WindowBase(GitScratch):
@@ -43,7 +43,7 @@ class WindowBase(GitScratch):
         patcher = mock.patch.object(common, "show", lambda window, message=None: None)
         patcher.start()
         self.addCleanup(patcher.stop)
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.window = MainWindow(restore=False)
         self.addCleanup(self._close)
         self.window.resize(1000, 700)
@@ -365,7 +365,7 @@ class DialogDetailTest(WindowBase, unittest.TestCase):
         view.tree.clearSelection()
         view.tree.setCurrentItem(view.tree.topLevelItem(1))
         view.diff_selected_revision()
-        from qtedit.scc_ui import history
+        from rinca.scc_ui import history
         self.assertEqual(view.diff_pane.text(), history.NO_PREVIOUS)
         view.filter("third")
         self.assertFalse(view.tree.topLevelItem(0).isHidden())
@@ -381,7 +381,7 @@ class DialogDetailTest(WindowBase, unittest.TestCase):
         view = self.history_dialog()
         self.assertEqual(view.link_template, "https://github.com/ko/demo/commit/%uuid%")
         opened = []
-        with mock.patch("qtedit.help_menu.open_url", lambda url, prefs=None: opened.append(url)):
+        with mock.patch("rinca.help_menu.open_url", lambda url, prefs=None: opened.append(url)):
             view.on_click_uuid("abc")
         self.assertEqual(opened, ["https://github.com/ko/demo/commit/abc"])
 
@@ -414,7 +414,7 @@ class DialogDetailTest(WindowBase, unittest.TestCase):
         view.load_recent_menu()
         view.recent_menu.actions()[0].trigger()
         self.assertEqual(view.summary.toPlainText(), "two\nlines")
-        from qtedit.scc_ui import commit
+        from rinca.scc_ui import commit
         self.assertEqual(commit.history_label("x" * 60), "x" * 50 + "...")
         get_global_prefs().set("scc_commit_max_files", 1)
         self.addCleanup(get_global_prefs().delete, "scc_commit_max_files")
@@ -437,7 +437,7 @@ class DialogDetailTest(WindowBase, unittest.TestCase):
         self.assertTrue(dialog.isVisible())  # stays open to try again
 
     def test_checkout_options(self):
-        from qtedit.scc_ui import checkout
+        from rinca.scc_ui import checkout
         svn = checkout.SvnOptions()
         svn.top_folder.setChecked(True)
         svn.omit_externals.setChecked(True)
@@ -511,7 +511,7 @@ class DialogDetailTest(WindowBase, unittest.TestCase):
 
 
 def checkout_mru(name):
-    from qtedit.scc_ui import checkout
+    from rinca.scc_ui import checkout
     return getattr(checkout, name)
 
 
@@ -538,7 +538,7 @@ class ContextTest(WindowBase, unittest.TestCase):
         self.assertFalse(button.isVisible())  # Komodo kept the last branch
 
     def test_dynamic_button(self):
-        from qtedit import scc_ui, toolbar
+        from rinca import scc_ui, toolbar
         scc_ui.ensure_registered()
         spec = [b for b in toolbar.DYNAMIC if b.id == scc_ui.DYNAMIC_BUTTON_ID][0]
         self.write("a.txt", "changed\n")
@@ -558,7 +558,7 @@ class ContextTest(WindowBase, unittest.TestCase):
         self.assertFalse(spec.is_enabled(self.window))
 
     def test_version_control_pane(self):
-        from qtedit.scc_ui.widget import WIDGET_ID
+        from rinca.scc_ui.widget import WIDGET_ID
         self.write("a.txt", "changed\n")
         self.settle()
         self.window.pane_with(WIDGET_ID).show_widget(WIDGET_ID)
@@ -578,9 +578,9 @@ class ContextTest(WindowBase, unittest.TestCase):
         self.assertEqual(widget.deck.currentIndex(), 1)
 
     def test_places_and_project_colors(self):
-        from qtedit.places import SCC_COLOR_ROLE
-        from qtedit.projects import model as project_model
-        from qtedit.projects.tree_model import ProjectsTreeModel, build_project_model
+        from rinca.places import SCC_COLOR_ROLE
+        from rinca.projects import model as project_model
+        from rinca.projects.tree_model import ProjectsTreeModel, build_project_model
         self.write("a.txt", "changed\n")
         self.settle()
         modified = color_for_var("scc-modified")
@@ -613,7 +613,7 @@ class ContextTest(WindowBase, unittest.TestCase):
         self.assertTrue(repaint.called)
 
     def test_project_menu(self):
-        from qtedit.projects import model as project_model
+        from rinca.projects import model as project_model
         project = project_model.create_project(self.path("p.komodoproject"), "p")
         project_model.add_file(project, self.path("a.txt"))
         project_model.save_project(project)
@@ -635,7 +635,7 @@ class ContextTest(WindowBase, unittest.TestCase):
         path = self.path("new.txt")
         self.assertIsNone(self.window.scc_color(path))
         self.assertEqual(self.window._repo_watcher.root, self.repo)
-        self.git("add", "new.txt")  # outside qtedit
+        self.git("add", "new.txt")  # outside Rinca Edit
         self.window._repo_watcher.check()
         self.assertTrue(wait_for(lambda: self.window.scc_color(path) == color_for_var("scc-new")))
 
@@ -707,14 +707,14 @@ class SaveAndStartupTest(WindowBase, unittest.TestCase):
         self.assertTrue(wait_for(lambda: self.controller.web_service_current_file() is not None))
         self.assertTrue(self.commands["cmd_SCC_openWebService_File"].enabled())
         opened = []
-        with mock.patch("qtedit.help_menu.open_url", lambda url, prefs=None: opened.append(url)):
+        with mock.patch("rinca.help_menu.open_url", lambda url, prefs=None: opened.append(url)):
             editor.gotoLine(0)
             self.commands["cmd_SCC_openWebService_File"].run()
         self.assertEqual(opened, ["https://github.com/ko/demo/blob/main/sub/b.txt#L1"])
 
 
 def controller_module_commit_no_checked():
-    from qtedit.scc_ui import commit
+    from rinca.scc_ui import commit
     return commit.NO_CHECKED
 
 

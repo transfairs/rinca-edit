@@ -9,9 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from devkit_support import WINDOWS, FakeDevKit, make_tool  # noqa: E402
 
-from qtedit import prefs_panels  # noqa: E402
-from qtedit.perldevkit import info as pdk_info, perlapp, prefs_ui  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import prefs_panels  # noqa: E402
+from rinca.perldevkit import info as pdk_info, perlapp, prefs_ui  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 
 class InfoTestCase(FakeDevKit, unittest.TestCase):

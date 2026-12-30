@@ -1,12 +1,12 @@
 """Komodo IDE's lexregex test suite (src/python-sitelib/lexregex.py,
-MPL 1.1), on the Python 3 port in qtedit/lexregex.py."""
+MPL 1.1), on the Python 3 port in rinca/lexregex.py."""
 
 import pprint
 import unittest
 
 import pytest
 
-from qtedit.lexregex import LexRegexError, lexregex, lexreplacement
+from rinca.lexregex import LexRegexError, lexregex, lexreplacement
 
 
 class LexRegexTestCase(unittest.TestCase):

@@ -1,4 +1,4 @@
-"""The Mercurial backend (qtedit/scc_backends/hg.py) against real hg
+"""The Mercurial backend (rinca/scc_backends/hg.py) against real hg
 repositories in temporary directories, ported from Komodo IDE's
 scc/test/test_hg.py plus the parsing functions on captured output.
 
@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit.scc_backends import base
-from qtedit.scc_backends import hg as hgmod
+from rinca.scc_backends import base
+from rinca.scc_backends import hg as hgmod
 
 SCRATCH = tempfile.gettempdir()
 HG = shutil.which("hg")

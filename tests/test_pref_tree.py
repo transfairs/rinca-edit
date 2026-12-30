@@ -7,9 +7,9 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
-from qtedit.pref_tree import PrefTree  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca.pref_tree import PrefTree  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -149,7 +149,7 @@ class SyntaxCheckingPanelTestCase(unittest.TestCase):
     def test_browse_buttons_fill_their_box(self):
         from unittest import mock
         from PySide6.QtWidgets import QFileDialog, QLineEdit, QPushButton
-        from qtedit.prefs_panels import NOT_SUPPORTED_TIP
+        from rinca.prefs_panels import NOT_SUPPORTED_TIP
         panel, page = self.page("HTML")
         self.assertEqual(page, "langSyntaxCheck-HTML")
         box = panel.elements["tidy_configpath"]
@@ -166,7 +166,7 @@ class SyntaxCheckingPanelTestCase(unittest.TestCase):
 
     def test_tools_missing(self):
         from unittest import mock
-        from qtedit import linters
+        from rinca import linters
         linters._perl_critic_status.clear()
         self.addCleanup(linters._perl_critic_status.clear)
         with mock.patch.object(linters, "_which", return_value=None):

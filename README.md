@@ -1,31 +1,31 @@
-# qtedit
+# rinca
 
-qtedit is Komodo Edit 12.10 rebuilt on Qt 6 (PySide6) and Scintilla. It
+rinca is Komodo Edit 12.10 rebuilt on Qt 6 (PySide6) and Scintilla. It
 keeps Komodo's look, menus, keybindings, preferences and code
 intelligence, and adds the IDE parts Komodo Edit left out: a debugger and
 Git. Komodo's XULRunner frontend stays in this repository as the
-reference; qtedit reads its skin, menus and language data from the tree
+reference; rinca reads its skin, menus and language data from the tree
 around it.
 
 ![Places next to Komodo 12.10](docs/reference/komodo-12.10-places.png)
 
 ## Running it
 
-qtedit needs Python 3.11 or newer and runs from this checkout:
+rinca needs Python 3.11 or newer and runs from this checkout:
 
 ```sh
-cd qtedit
+cd rinca
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
-.venv/bin/python -m qtedit [files...]
+.venv/bin/python -m rinca [files...]
 ```
 
 On Windows the venv's interpreter is `.venv\Scripts\python.exe`; the
 rest is the same.
 
-`qtedit --help` lists Komodo's command line options: `-l 42` or
+`rinca --help` lists Komodo's command line options: `-l 42` or
 `file.py#42` opens at a line, `-s 1,5-2,15` selects a range, `-n` opens a
-new window. A second `qtedit` for the same profile hands its files to the
+new window. A second `rinca` for the same profile hands its files to the
 one already running and exits.
 
 Some features use programs from the system when they are installed:
@@ -35,12 +35,12 @@ Some features use programs from the system when they are installed:
 | Check Spelling | Enchant 2 and Hunspell dictionaries |
 | Go debugging | delve (`dlv`) |
 | Ruby debugging | Ruby 3.1 or newer (the bundled debug gem) |
-| PHP debugging | Xdebug, connecting to qtedit's DBGP listener |
-| Node.js debugging | Node.js; qtedit downloads Microsoft's js-debug 1.151.0 (MIT) once, after asking |
+| PHP debugging | Xdebug, connecting to rinca's DBGP listener |
+| Node.js debugging | Node.js; rinca downloads Microsoft's js-debug 1.151.0 (MIT) once, after asking |
 | Remote server passwords | a keyring (Secret Service, KWallet, macOS Keychain, Windows Credential Locker) |
 | Source Control | `git` |
 
-Python debugging comes with qtedit (debugpy is a dependency) and runs the
+Python debugging comes with rinca (debugpy is a dependency) and runs the
 program under the interpreter chosen in the preferences.
 
 ## What is there
@@ -56,7 +56,7 @@ Edit 12.10. Beyond that:
   has it, and in the editor's context menu): diff, blame in the editor
   margin, a branch manager (check out, create, rename, delete, merge) and
   a window that resolves merge conflicts block by block. The Git pane
-  and the blame follow commits and checkouts made outside qtedit.
+  and the blame follow commits and checkouts made outside rinca.
 - **Remote files** over SFTP, SCP and FTP. Server passwords live in the
   system keyring; passwords from an older `servers.json` move there on the
   first start. With "Detect when networked files are changed outside
@@ -69,8 +69,8 @@ Left out on purpose:
 
 - Macros other than recorded ones (and the calls add-ons register):
   hand-written Komodo macros use its JavaScript API (`ko.*`) or XPCOM,
-  which qtedit doesn't have.
-- Debugger spawnpoints: Komodo IDE had them for Tcl only, and qtedit has
+  which rinca doesn't have.
+- Debugger spawnpoints: Komodo IDE had them for Tcl only, and rinca has
   no Tcl debugger.
 - Preferences tied to Mozilla or Python 2 (`ui.classic.mode`, the
   SpiderMonkey and Mozilla CSS lint options, pychecker).
@@ -89,9 +89,9 @@ Left out on purpose:
 ## Tests
 
 ```sh
-cd qtedit
+cd rinca
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q -p no:warnings tests
-.venv/bin/python -m flake8 qtedit tests tools
+.venv/bin/python -m flake8 rinca tests tools
 ```
 
 `tox` runs the same plus coverage and `pip-audit`. The whole suite takes
@@ -101,29 +101,29 @@ keyring, SSH agent or `known_hosts`.
 ## Snap
 
 ```sh
-cd qtedit
+cd rinca
 ./tools/build_snap.sh
-sudo snap install --devmode komodoedit-qt_0.0.1_amd64.snap
+sudo snap install --devmode rinca-edit_0.0.1_amd64.snap
 ```
 
 `build_snap.sh` packs only files that git tracks, so commit new files
-first. It copies the parts of the Komodo tree qtedit reads into the snap
+first. It copies the parts of the Komodo tree rinca reads into the snap
 (`tools/stage_komodo_data.py`).
 
 ## Windows
 
 ```bat
-cd qtedit
+cd rinca
 python tools\build_windows.py --installer
 ```
 
 Run it with the Windows Python to ship (3.11 or newer, from python.org or
-the nuget package). It builds `build-windows\qtedit`, a folder that runs
-wherever it is copied: a copy of that interpreter with qtedit and its
-dependencies, the Komodo data, and `qtedit.exe` to start it. Beside it go
-`qtedit.zip` and, with `--installer` and Inno Setup 6 or 7 installed,
-`qtedit-0.0.1-setup.exe`. The installer works without administrator
-rights and adds Start Menu and Desktop shortcuts, `qtedit` on PATH, and
+the nuget package). It builds `build-windows\rinca`, a folder that runs
+wherever it is copied: a copy of that interpreter with rinca and its
+dependencies, the Komodo data, and `rinca.exe` to start it. Beside it go
+`rinca.zip` and, with `--installer` and Inno Setup 6 or 7 installed,
+`rinca-0.0.1-setup.exe`. The installer works without administrator
+rights and adds Start Menu and Desktop shortcuts, `rinca` on PATH, and
 the Komodo project, package and tool file types.
 
 It runs where Qt 6.12 does: Windows 10 (1809 or newer) and Windows 11,
@@ -137,7 +137,7 @@ Qt loads and Wine lacks.
 
 ## macOS
 
-`pip install -e .` and `python -m qtedit`, as on Linux. Komodo's Mac
+`pip install -e .` and `python -m rinca`, as on Linux. Komodo's Mac
 keybinding schemes apply (Command is "Meta" in a `.kkf`), commands with
 "Run in a new console" open in Terminal, and the Memory Usage panel reads
 the processes through `ps` and libproc. No macOS package is built yet.
@@ -147,20 +147,20 @@ the processes through `ps` and libproc. No macOS package is built yet.
 Both come from the Komodo sources, no Komodo build needed:
 `tools/build_keybinding_schemes.py` preprocesses `src/schemes` for each
 platform (`skin/komodo12/schemes`, `-win`, `-mac`), and
-`tools/build_udl_lexers.py` compiles `src/udl/udl` with qtedit's port of
-Komodo's luddite into `qtedit/udl/lexers`. The tests check that the
+`tools/build_udl_lexers.py` compiles `src/udl/udl` with rinca's port of
+Komodo's luddite into `rinca/udl/lexers`. The tests check that the
 shipped files are what the tools make.
 
 ## CI
 
-`.github/workflows/qtedit.yml` runs flake8 and the suite on Linux
+`.github/workflows/rinca.yml` runs flake8 and the suite on Linux
 (Python 3.11 and 3.14), Windows and macOS, and builds the Windows
 installer.
 
 ## Comparing with Komodo 12.10
 
-`docs/reference/` holds screenshots of Komodo 12.10 that qtedit was
+`docs/reference/` holds screenshots of Komodo 12.10 that rinca was
 matched against pixel by pixel. Colors, sizes and spacing come from
-Komodo's own compiled skin (`qtedit/skin/komodo12/`) wherever Qt allows.
+Komodo's own compiled skin (`rinca/skin/komodo12/`) wherever Qt allows.
 What still differs is text rendering: Qt hints and positions glyphs to
 whole pixels, so a label can come out a pixel or two wider than in Gecko.

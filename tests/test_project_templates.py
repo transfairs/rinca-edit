@@ -11,13 +11,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QDialog, QWidget  # noqa: E402
 
-from qtedit import macros, project_templates  # noqa: E402
-from qtedit.projects import model as project_model  # noqa: E402
+from rinca import macros, project_templates  # noqa: E402
+from rinca.projects import model as project_model  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
 ADDON_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                         "qtedit", "addons", "zendframework")
+                         "rinca", "addons", "zendframework")
 ZEND_KPZ = os.path.join(ADDON_DIR, "project-templates", "Zend Framework", "Zend_MVC_Project.kpz")
 
 
@@ -267,7 +267,7 @@ class ZendTestCase(TempCase):
         self.assertEqual(prefs["phpExtraPaths"], fw)
 
     def test_new_controller_and_view(self):
-        with mock.patch("qtedit.dialogs.prompt", return_value="blogPost"):
+        with mock.patch("rinca.dialogs.prompt", return_value="blogPost"):
             self.run_tool("New Controller")
         path = os.path.join(self.site, "application", "controllers", "BlogpostController.php")
         with open(path) as f:

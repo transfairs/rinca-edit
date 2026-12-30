@@ -6,9 +6,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtGui import QFontMetrics, QFontMetricsF  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu, QStyleFactory, QStyleOptionMenuItem  # noqa: E402
 
-from qtedit.skin import qss  # noqa: E402
-from qtedit.skin.menu_style import KomodoMenuStyle, split_accel, strip_mnemonic  # noqa: E402
-from qtedit.skin.menulist import Menulist  # noqa: E402
+from rinca.skin import qss  # noqa: E402
+from rinca.skin.menu_style import KomodoMenuStyle, split_accel, strip_mnemonic  # noqa: E402
+from rinca.skin.menulist import Menulist  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

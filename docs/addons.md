@@ -1,10 +1,10 @@
-# qtedit add-ons
+# rinca add-ons
 
-qtedit add-ons are the Python counterpart of Komodo's bootstrapped
+rinca add-ons are the Python counterpart of Komodo's bootstrapped
 extensions. The interface follows Komodo's add-on SDK (`ko/commands`,
 `ko/keybindings`, `ko/menu`, `ko/prefs`, `notify`, `ko.widgets`), so a
 Komodo add-on can be converted piece by piece. The implementation is in
-`qtedit/addons.py`, and the managers are in `qtedit/addons_ui.py`.
+`rinca/addons.py`, and the managers are in `rinca/addons_ui.py`.
 `examples/addons/wordcount/` is a complete example.
 
 ## Package layout
@@ -54,7 +54,7 @@ and whatever the add-on had registered is removed again.
 
 ## The `addon` object
 
-| qtedit | Komodo SDK |
+| rinca | Komodo SDK |
 |---|---|
 | `addon.register_command(name, run, label=, enabled=, checked=, default_bind=, force_bind=)` returns the command id (`cmd_` prefix added). | `require("ko/commands").register(name, cb, {label, defaultBind, forceBind})`, plus `isEnabled` |
 | `addon.unregister_command(name)` | `ko/commands unregister` |
@@ -89,7 +89,7 @@ Notes:
 - **Default keys** are applied only when the current keybinding scheme
   binds neither the command nor the keys. With `force_bind`, the default
   applies even if the keys are already in use. Komodo wrote add-on keys
-  into the scheme file. qtedit keeps them separate, so they go away with
+  into the scheme file. rinca keeps them separate, so they go away with
   the add-on.
 - **Menus.** These are the menubar menus by Komodo id: `menu_file`,
   `menu_edit`, `menu_code`, `navigation_menu`, `menu_view`,
@@ -103,7 +103,7 @@ Notes:
   `after` names (`toggleLeftPane`, `saveButton`, `macroRecord`, ...),
   else before the pane toggles. `icon` is a skin CSS class such as
   `eye-icon`. View > Toolbars > Customize lists them.
-- **Pref defaults** sit below qtedit's own defaults and above Komodo's.
+- **Pref defaults** sit below rinca's own defaults and above Komodo's.
   They go away with the add-on; values the user set stay.
 - **Pref overlays** put a piece of a Preferences page in, written as a
   `prefs_ui.json` tree: `{"tag": "groupbox", "attrs": {...},
@@ -111,7 +111,7 @@ Notes:
   or the chrome URL. The node goes before or after the element with that
   id, else last in `parent` or the page. Prefs in it (`pref="true"` with
   `prefstring` or `id`) are loaded and saved like the page's own.
-- **Signals.** `addon.connect` is for Qt signals of objects qtedit gives
+- **Signals.** `addon.connect` is for Qt signals of objects rinca gives
   an add-on, such as an editor's `modified` or `marginClicked`, or
   `addon.prefs.changed`. Whatever is still connected is disconnected when
   the add-on stops.
@@ -137,7 +137,7 @@ Komodo. Like everything else, they are removed when the add-on stops.
 
 **Language servers.** `register_language_server` takes the same
 dictionary as an entry of the `lsp_servers` pref, or a
-`qtedit.lsp.servers.ServerSpec`:
+`rinca.lsp.servers.ServerSpec`:
 
 ```python
 addon.register_language_server({
@@ -158,7 +158,7 @@ environment, `node_modules/.bin` and the tools `project_env.py` finds)
 first. Files opened after the registration use the server; Code >
 Language Server > Restart Language Servers applies it to open files.
 
-**Formatters.** A formatter is a `qtedit.formatters.service.Formatter`
+**Formatters.** A formatter is a `rinca.formatters.service.Formatter`
 subclass. `format(context)` returns the formatted text of
 `context.text`; `context.lang`, `context.path` and `context.prefs`
 say what it is formatting. Raise `FormatterError` with a message when it
@@ -166,7 +166,7 @@ fails. Once registered, the formatter can be picked in Preferences >
 Formatters like the built-in ones.
 
 ```python
-from qtedit.formatters.service import Formatter, FormatterError
+from rinca.formatters.service import Formatter, FormatterError
 
 class ZigFmt(Formatter):
     name = "zigfmt"
@@ -183,10 +183,10 @@ addon.register_formatter(ZigFmt())
 for the language instead of the built-in linter. It runs on the linting
 thread with `request.text`, `request.path`, `request.cwd`,
 `request.project_dir` and `request.prefs`, and returns
-`qtedit.lint.LintResult(description, severity, line_start,
+`rinca.lint.LintResult(description, severity, line_start,
 column_start, line_end, column_end)` objects (lines and columns count
 from 1, severities are `lint.SEV_ERROR`, `lint.SEV_WARNING` and
-`lint.SEV_INFO`). Raise `qtedit.linters.LintError` when the check cannot
+`lint.SEV_INFO`). Raise `rinca.linters.LintError` when the check cannot
 run, for example because the tool is missing. A language server's
 diagnostics are shown in addition to the linter's.
 
@@ -197,7 +197,7 @@ Command's (`%F`, `%p`, ...); it runs in the configuration's folder.
 `"teamcity"`, `"go"`, `"pytest"`, `"jest"`, `"cargo"`) or a class whose
 `feed(text)` and `finish()` return the entries they made or changed, by
 uuid (the format is described at the top of
-`qtedit/unittests/parsers.py`). With `detect(folder)`, the framework is
+`rinca/unittests/parsers.py`). With `detect(folder)`, the framework is
 listed for projects that have no saved configuration, the way pytest,
 Jest, Vitest, `node --test`, Deno, Go and cargo are.
 
@@ -214,18 +214,18 @@ only, since it has to know how each one selects a single test.
 ## Where add-ons live
 
 - `<profile>/addons/<id>/`: installed by the user. These can be uninstalled.
-  `<profile>` is qtedit's config directory, the one that holds `prefs.json`.
-- `qtedit/addons/<id>/`: system add-ons that ship with qtedit. These can be
+  `<profile>` is rinca's config directory, the one that holds `prefs.json`.
+- `rinca/addons/<id>/`: system add-ons that ship with rinca. These can be
   disabled but not uninstalled.
 - Disabled ids are stored in the `addons_disabled` pref.
 - `<profile>/addon-data/<id>/` is `addon.data_dir()`. It is kept when an
   add-on is uninstalled.
-- Help > Troubleshooting > Restart Without Addons starts qtedit once
+- Help > Troubleshooting > Restart Without Addons starts rinca once
   without the profile's add-ons.
 
 ## System add-ons
 
-These Komodo modules ship converted, in `qtedit/addons/`:
+These Komodo modules ship converted, in `rinca/addons/`:
 
 - **Focus Mode** (`focusmode@activestate.com`): View > Toggle Focus Mode,
   the eye button on the toolbar, `cmd_focusmode` (Shift+F11 in the
@@ -252,7 +252,7 @@ These Komodo modules ship converted, in `qtedit/addons/`:
   the caret, then around from the top) or over the selection. It checks
   comments, strings and, in prose and markup, plain text; it skips
   all-caps, camelCase and words with digits, dots or underscores. Ignore
-  All lasts until qtedit quits, Add Word goes to the personal dictionary
+  All lasts until rinca quits, Add Word goes to the personal dictionary
   (`persdict.dat` in the add-on's data folder, edited with Edit...). The
   language is kept in the `spellcheckLangID` pref of the file and the
   global prefs; the default is en_US, as Komodo shipped only that
@@ -278,7 +278,7 @@ disappear with the add-on, as they did in Komodo.
 Packages are installed from a folder or from a `.zip` / `.qtaddon` archive
 that has `addon.json` at its root or in a single top folder. Archives
 with paths outside the package or with symbolic links are refused.
-Before installing, qtedit warns that an add-on runs with the user's
+Before installing, rinca warns that an add-on runs with the user's
 permissions. Komodo's online package catalogue no longer exists, so
 there is nothing to browse or update from.
 

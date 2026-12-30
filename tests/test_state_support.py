@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 SCRATCH = tempfile.gettempdir()
 app = QApplication.instance() or QApplication([])
@@ -90,14 +90,14 @@ class FakeState:
         self.respond({})
         prefs = get_global_prefs()
         self._saved_prefs = {}
-        from qtedit.state import tool
+        from rinca.state import tool
         for name, value in ((tool.PREF, self.state_bin), (tool.SEEN_PREF, True),
                             (tool.ADD_PLATFORM_DONOTASK, None), ("projects-dir", None)):
             self._saved_prefs[name] = (prefs.has_local(name), prefs.get(name))
             if value is not None:
                 prefs.set(name, value)
         self.addCleanup(self._restore_prefs)
-        from qtedit import environ
+        from rinca import environ
         self.addCleanup(environ.set_activated_environment, None)
 
     def _restore_prefs(self):
@@ -134,7 +134,7 @@ class StubNotifier:
 
     def send(self, message, category=None, **opts):
         """Like notify.Notifier: also in the notifications list."""
-        from qtedit import notify
+        from rinca import notify
         self.sent.append(dict(opts, message=message, category=category))
         notify.notifications().add(message, [category] if category else [], opts.get("id"))
 
@@ -177,7 +177,7 @@ class StubWindow(QWidget):
 
     def state_tool(self):
         if self._state is None:
-            from qtedit.state.controller import StateTool
+            from rinca.state.controller import StateTool
             self._state = StateTool(self)
         return self._state
 

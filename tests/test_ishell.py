@@ -11,9 +11,9 @@ from PySide6.QtCore import QCoreApplication, QEvent, Qt  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QKeyEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import ishell  # noqa: E402
-from qtedit.ishell import pane as ishell_pane  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import ishell  # noqa: E402
+from rinca.ishell import pane as ishell_pane  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -361,8 +361,8 @@ class PaneTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.prefs = get_global_prefs()
         self._saved = {name: self.prefs.get(name) for name in (
             "python3DefaultInterpreter", ishell.DEFAULT_LANGUAGE_PREF, ishell.CLOSE_ON_END_PREF,
@@ -386,7 +386,7 @@ class MainWindowTestCase(unittest.TestCase):
 
     def test_menu_and_toolbar(self):
         from PySide6.QtWidgets import QMenu
-        from qtedit import toolbar
+        from rinca import toolbar
         tools = self.window.menuBar().findChild(QMenu, "menu_tools")
         titles = [a.menu().objectName() if a.menu() else a.objectName() for a in tools.actions()]
         self.assertIn("menu_interactiveShell", titles)
@@ -449,7 +449,7 @@ class MainWindowTestCase(unittest.TestCase):
         self.assertIsNone(shells.find("Python3"))
 
     def test_preferences_page(self):
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.prefs_dialog import PreferencesDialog
         dialog = PreferencesDialog(self.window)
         self.addCleanup(dialog.deleteLater)
         self.assertIsNotNone(dialog.item_for("ishellItem"))
@@ -475,7 +475,7 @@ class MainWindowTestCase(unittest.TestCase):
         from unittest import mock
         pane = self.window.shells().start("Python3")
         self.assertTrue(wait_for(lambda: pane.state == ishell_pane.STATE_READY))
-        with mock.patch("qtedit.dialogs.custom_buttons", return_value="Cancel") as ask:
+        with mock.patch("rinca.dialogs.custom_buttons", return_value="Cancel") as ask:
             self.assertFalse(self.window.shells().can_close_window())
         ask.assert_called_once()
         self.assertTrue(pane.is_running())

@@ -5,9 +5,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox  # noqa: E402
 
-from qtedit import prefs_dialog, prefs_panels  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca import prefs_dialog, prefs_panels  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -87,14 +87,14 @@ class DialogTestCase(unittest.TestCase):
     def test_web_panel_browsers(self):
         from unittest import mock
         self.prefs.set("browser", "/opt/my browser/run")
-        with mock.patch("qtedit.preview.possible_browsers", return_value=[("/usr/bin/firefox", "firefox")]):
+        with mock.patch("rinca.preview.possible_browsers", return_value=[("/usr/bin/firefox", "firefox")]):
             panel = self.dialog.panel("chrome://komodo/content/pref/pref-web.xul")
         combo = panel.elements["selectedbrowser"]
         self.assertTrue(combo.isEnabled())
         self.assertEqual([combo.itemData(i) for i in range(combo.count())],
                          ["", "/usr/bin/firefox", "/opt/my browser/run"])
         self.assertEqual(combo.currentData(), "/opt/my browser/run")
-        with mock.patch("qtedit.prefs_panels.QFileDialog.getOpenFileName", return_value=("/x y/b", "")):
+        with mock.patch("rinca.prefs_panels.QFileDialog.getOpenFileName", return_value=("/x y/b", "")):
             panel._script.browse()
         self.assertEqual(self.dialog.changes(), {"browser": '"/x y/b"'})
 
@@ -129,7 +129,7 @@ class StyleTestCase(unittest.TestCase):
     """Values the dialog takes from Komodo's skin."""
 
     def test_skin_values(self):
-        from qtedit.skin import qss
+        from rinca.skin import qss
         spec = qss.control_spec(14.67)
         self.assertEqual((spec.checkbox, spec.radio), (("\uf0c8", "\uf14a"), ("\uf111", "\uf058")))
         self.assertEqual((spec.glyph_px, spec.checkbox_spacing, spec.radio_spacing), (14, 4, 4))
@@ -153,8 +153,8 @@ if __name__ == "__main__":
 
 class IndentationPanelTestCase(unittest.TestCase):
     def test_per_language_settings(self):
-        from qtedit.prefs import PrefSet
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.prefs import PrefSet
+        from rinca.prefs_dialog import PreferencesDialog
         prefs = PrefSet()
         dialog = PreferencesDialog(prefs=prefs, current_language="Ruby")
         panel = dialog.panel("chrome://komodo/content/pref/pref-indentation.xul")

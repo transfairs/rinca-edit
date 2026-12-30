@@ -13,8 +13,8 @@ from PySide6.QtCore import QEvent, Qt  # noqa: E402
 from PySide6.QtGui import QKeyEvent, QKeySequence  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import keybindings, menus  # noqa: E402
-from qtedit.key_prefs import event_to_label  # noqa: E402
+from rinca import keybindings, menus  # noqa: E402
+from rinca.key_prefs import event_to_label  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import build_keybinding_schemes as build  # noqa: E402

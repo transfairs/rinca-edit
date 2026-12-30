@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import folding, prefs  # noqa: E402
-from qtedit.editor import FOLD_MARGIN, CodeEditor  # noqa: E402
+from rinca import folding, prefs  # noqa: E402
+from rinca.editor import FOLD_MARGIN, CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

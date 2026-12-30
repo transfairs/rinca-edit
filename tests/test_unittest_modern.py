@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from qtedit.unittests import parsers
+from rinca.unittests import parsers
 
 NODE_TAP = """\
 TAP version 13

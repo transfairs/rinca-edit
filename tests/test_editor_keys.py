@@ -11,10 +11,10 @@ from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit import editor_keys, keybindings, macros  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca import editor_keys, keybindings, macros  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 CTRL = Qt.KeyboardModifier.ControlModifier

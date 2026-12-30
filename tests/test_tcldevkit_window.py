@@ -12,16 +12,16 @@ from devkit_support import WINDOWS, FakeDevKit, wait_for  # noqa: E402
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QMenu  # noqa: E402
 
-from qtedit import help_menu, keybindings, tcldevkit, toolbar  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
-from qtedit.tcldevkit import info as tdk_info, launcher  # noqa: E402
+from rinca import help_menu, keybindings, tcldevkit, toolbar  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
+from rinca.tcldevkit import info as tdk_info, launcher  # noqa: E402
 
 
 @unittest.skipIf(WINDOWS, "the fake tools are Python scripts with a #! line")
 class WindowTestCase(FakeDevKit, unittest.TestCase):
     def setUp(self):
         super().setUp()
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.alerts = []
         saved = launcher.alert
         launcher.alert = lambda window, prompt, text=None: self.alerts.append(prompt)

@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication  # noqa: E402
 from pyside6_scintilla import ScintillaEdit  # noqa: E402
 
-from qtedit import scimoz_api  # noqa: E402
-from qtedit.scimoz import SciMoz, SciMozError  # noqa: E402
+from rinca import scimoz_api  # noqa: E402
+from rinca.scimoz import SciMoz, SciMozError  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -83,7 +83,7 @@ class SciMozTestCase(unittest.TestCase):
         binding or a written-out one, except the deliberate gaps."""
         for name in scimoz_api.ATTRIBUTES:
             self.sm.get_attribute(name)
-        from qtedit import scimoz
+        from rinca import scimoz
         for name, (_, params) in scimoz_api.METHODS.items():
             if name in scimoz._UNAVAILABLE or name in scimoz._NO_OPS or hasattr(self.sm, "_m_" + name):
                 continue

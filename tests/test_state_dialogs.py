@@ -1,16 +1,16 @@
 """The State Tool's secrets dialog, platform wizard and preferences page
-(qtedit/state/secrets_dialog.py, platform_wizard.py, prefs_ui.py)."""
+(rinca/state/secrets_dialog.py, platform_wizard.py, prefs_ui.py)."""
 import os
 import unittest
 from unittest import mock
 
 from test_state_support import FakeState, StubWindow, settle
 
-from qtedit import prefs_panels
-from qtedit.prefs import PrefSet
-from qtedit.projects import model as project_model
-from qtedit.projectwizard import dialog as wizard_dialog
-from qtedit.state import platform_wizard, prefs_ui, secrets_dialog, tool
+from rinca import prefs_panels
+from rinca.prefs import PrefSet
+from rinca.projects import model as project_model
+from rinca.projectwizard import dialog as wizard_dialog
+from rinca.state import platform_wizard, prefs_ui, secrets_dialog, tool
 
 SECRETS = '[{"name": "token", "scope": "project", "description": "API"}, {"name": "pw", "scope": "user"}]'
 ORGS = '[{"URLName": "acme", "name": "Acme", "privateProjects": true}]'

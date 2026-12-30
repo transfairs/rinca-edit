@@ -22,7 +22,7 @@ class LauncherTestCase(unittest.TestCase):
 
     def test_launcher_main_sets_komodo_root(self):
         compile(build_windows.LAUNCHER_MAIN, "__main__.py", "exec")
-        self.assertIn("QTEDIT_KOMODO_ROOT", build_windows.LAUNCHER_MAIN)
+        self.assertIn("RINCA_KOMODO_ROOT", build_windows.LAUNCHER_MAIN)
 
 
 class CopyInterpreterTestCase(unittest.TestCase):

@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.editor import STYLE_DEFAULT, CodeEditor, language_for_filename  # noqa: E402
-from qtedit.file_associations import suggest_language_for_file  # noqa: E402
+from rinca.editor import STYLE_DEFAULT, CodeEditor, language_for_filename  # noqa: E402
+from rinca.file_associations import suggest_language_for_file  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -57,10 +57,10 @@ class EditorLanguageTestCase(unittest.TestCase):
 
 
 class ModernFileTypesTestCase(unittest.TestCase):
-    """qtedit's associations for file types newer than Komodo 12."""
+    """Rinca Edit's associations for file types newer than Komodo 12."""
 
     def test_komodo_languages(self):
-        from qtedit import file_associations as fa
+        from rinca import file_associations as fa
         for name, language in [("CMakeLists.txt", "CMake"), ("notes.txt", "Text"), ("a.mts", "TypeScript"),
                                ("a.mdx", "Markdown"), ("tsconfig.json", "JSON"), ("a.jsonc", "JSON"),
                                ("Containerfile", "Docker"), ("analysis.R", "R"), ("x.reb", "REBOL"),
@@ -68,8 +68,8 @@ class ModernFileTypesTestCase(unittest.TestCase):
             self.assertEqual(fa.suggest_language_for_file(name), language, name)
 
     def test_pygments_languages(self):
-        from qtedit import file_associations as fa
-        from qtedit.editor import language_for_filename
+        from rinca import file_associations as fa
+        from rinca.editor import language_for_filename
         self.assertEqual(fa.suggest_language_for_file("Token.sol"), "")  # Komodo's Scriptol gone
         for name, language in [("Token.sol", "Solidity"), ("build.groovy", "Groovy"), ("uv.lock", "TOML"),
                                ("Cargo.lock", "TOML"), (".env.local", "Bash"), ("BUILD.bazel", "Python"),

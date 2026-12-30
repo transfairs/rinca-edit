@@ -13,7 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog, QMenu  # noqa: E402
 
-from qtedit import rxx  # noqa: E402
+from rinca import rxx  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -236,7 +236,7 @@ class ProtocolTestCase(unittest.TestCase):
         self.assertEqual(rxx.parse_response("python", b"[1]", b"", "")["status"], "error")
 
     def test_command(self):
-        with mock.patch("qtedit.interpolate._which", return_value=None):
+        with mock.patch("rinca.interpolate._which", return_value=None):
             with self.assertRaises(rxx.NotInstalled):
                 rxx.command("ruby", Prefs())
             self.assertFalse(rxx.available("tcl", Prefs()))
@@ -289,8 +289,8 @@ class ProtocolTestCase(unittest.TestCase):
         self.assertEqual(rxx.results_label("split", 3), "Split Results (3 matches found)")
 
     def test_menu(self):
-        from qtedit import keybindings
-        from qtedit.menus import load_menus
+        from rinca import keybindings
+        from rinca.menus import load_menus
         tools = next(m for m in rxx.insert_menu(load_menus()) if m.get("id") == "menu_tools")
         ids = [c.get("id") for c in tools["children"]]
         self.assertEqual(ids.index("menu_toolsRx"), ids.index("menu_watchThread") + 1)
@@ -330,7 +330,7 @@ class EvaluationTestCase(unittest.TestCase):
 @unittest.skipUnless(shutil.which("python3"), "no python3")
 class WindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.rxx import window as rx_window
+        from rinca.rxx import window as rx_window
         self.rx = rx_window
         self.prefs = Prefs()
 
@@ -606,7 +606,7 @@ class WindowTestCase(unittest.TestCase):
         self.assertTrue(result["matchCase"])
 
     def test_search_text_for(self):
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         editor = CodeEditor()
         self.addCleanup(editor.deleteLater)
         editor.setText("".join(f"line {i}\n" for i in range(30)))
@@ -621,13 +621,13 @@ class WindowTestCase(unittest.TestCase):
 
 class FindBarTestCase(unittest.TestCase):
     def test_escape_for_textbox(self):
-        from qtedit.find_bar import escape_for_textbox
+        from rinca.find_bar import escape_for_textbox
         self.assertEqual(escape_for_textbox("a\nb\nc"), "a\\nb\\nc")
         self.assertEqual(escape_for_textbox("a\nb", crlf=True), "a\\r\\nb")
 
     def test_open_in_rx(self):
-        from qtedit.editor import CodeEditor
-        from qtedit.find_bar import FindFrame
+        from rinca.editor import CodeEditor
+        from rinca.find_bar import FindFrame
         bar = FindFrame()
         self.addCleanup(bar.deleteLater)
         editor = CodeEditor()
@@ -636,7 +636,7 @@ class FindBarTestCase(unittest.TestCase):
         bar.set_editor(editor)
         self.assertEqual(bar._open_in_rx_btn.objectName(), "open-in-rx-btn")
         bar._pattern.setText("o")
-        with mock.patch("qtedit.rxx.window.open_rx_toolkit",
+        with mock.patch("rinca.rxx.window.open_rx_toolkit",
                         return_value={"regex": "\\d\n", "replacement": "x"}) as opened:
             bar.open_in_rx()
         kwargs = opened.call_args.kwargs
@@ -648,7 +648,7 @@ class FindBarTestCase(unittest.TestCase):
         self.assertTrue(bar._opt_regex.isChecked())
         bar._opt_repl.setChecked(True)
         bar._repl.setText("y")
-        with mock.patch("qtedit.rxx.window.open_rx_toolkit",
+        with mock.patch("rinca.rxx.window.open_rx_toolkit",
                         return_value={"regex": "\\d\n", "replacement": "z"}) as opened:
             bar.open_in_rx()
         self.assertEqual(opened.call_args.kwargs["mode"], "replace-all")
@@ -658,7 +658,7 @@ class FindBarTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def test_menu_toolbar_and_command(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         window = MainWindow(restore=False)
         self.addCleanup(window.deleteLater)
         self.addCleanup(window.close_without_asking)
@@ -667,9 +667,9 @@ class MainWindowTestCase(unittest.TestCase):
         self.assertEqual(data.index("cmd_toolsRx"), data.index("cmd_toolsWatchFile") + 1)
         action = next(a for a in tools.actions() if a.data() == "cmd_toolsRx")
         self.assertEqual(action.text().replace("&", ""), "Rx Toolkit")
-        from qtedit import toolbar
+        from rinca import toolbar
         self.assertIsNotNone(toolbar.find_button("buttonRxToolkit"))
-        with mock.patch("qtedit.rxx.window.open_rx_toolkit") as opened:
+        with mock.patch("rinca.rxx.window.open_rx_toolkit") as opened:
             window._komodo_commands()["cmd_toolsRx"].run()
         opened.assert_called_once_with(window)
 

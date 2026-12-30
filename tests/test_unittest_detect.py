@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 
-from qtedit.unittests import detect
+from rinca.unittests import detect
 
 
 def write(root, name, text=""):
@@ -55,7 +55,7 @@ class FrameworksTestCase(unittest.TestCase):
         self.assertEqual(detect.find_project_folder(os.path.join(self.root, "pkg", "a", "a.go")), self.root)
 
     def test_detected_configs(self):
-        from qtedit import unittests
+        from rinca import unittests
         write(self.root, "Cargo.toml", "[package]\n")
         configs = detect.detected_configs(self.root, unittests.HANDLERS)
         self.assertEqual(len(configs), 1)

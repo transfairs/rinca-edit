@@ -4,7 +4,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit import html_relocator  # noqa: E402
+from rinca import html_relocator  # noqa: E402
 from tests.test_indentation import EditorKeysTestCase  # noqa: E402
 
 

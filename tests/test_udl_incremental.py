@@ -8,11 +8,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import incremental_highlight  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.udl.incremental import UdlColoring  # noqa: E402
-from qtedit.udl.interpreter import UDLInterpreter  # noqa: E402
-from qtedit.udl.lexres import find_lexres_for_language, parse_lexres  # noqa: E402
+from rinca import incremental_highlight  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.udl.incremental import UdlColoring  # noqa: E402
+from rinca.udl.interpreter import UDLInterpreter  # noqa: E402
+from rinca.udl.lexres import find_lexres_for_language, parse_lexres  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

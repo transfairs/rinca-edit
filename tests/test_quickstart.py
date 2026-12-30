@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit.quickstart import BUTTON_SIZE, QuickStartButton, QuickStartView  # noqa: E402
-from qtedit.statusbar import StatusbarMenuButton  # noqa: E402
+from rinca.quickstart import BUTTON_SIZE, QuickStartButton, QuickStartView  # noqa: E402
+from rinca.statusbar import StatusbarMenuButton  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

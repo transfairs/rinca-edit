@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.transfairs.RincaEdit</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later</project_license>
+  <name>Rinca Edit</name>
+  <summary>Picks up where Komodo Edit left off</summary>
+  <description>
+    <p>
+      Missed Komodo Edit? Rinca Edit is its successor, rebuilt on Qt 6 and
+      Python 3. Your color schemes, key bindings, toolbox and macros come
+      along, and your fingers will find everything where they left it.
+    </p>
+    <p>
+      It has also learned new tricks. Language servers bring smart completion
+      to whatever language you throw at it, and the built-in assistant puts
+      Claude, OpenAI or a model on your own machine right next to your code.
+    </p>
+    <p>
+      Why Rinca? It is the island next door to Komodo. Same dragons, new home.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.transfairs.RincaEdit.desktop</launchable>
+  <url type="homepage">https://github.com/transfairs/rinca-edit</url>
+  <url type="bugtracker">https://github.com/transfairs/rinca-edit/issues</url>
+  <developer id="io.github.transfairs">
+    <name>Robin Trauer</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>rinca</binary>
+  </provides>
+  <releases>
+    <release version="0.0.1" date="2026-12-29"/>
+  </releases>
+</component>

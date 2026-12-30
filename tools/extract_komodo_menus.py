@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Snapshot Komodo's main menubar and context menus into
-qtedit/qtedit/skin/komodo12/menus.json.
+rinca/skin/komodo12/menus.json.
 
 Dev-time tool, run against an installed Komodo (default ~/.komodo), not at
-qtedit runtime. It reproduces what Gecko does when it builds komodo.xul's
+Rinca Edit runtime. It reproduces what Gecko does when it builds komodo.xul's
 menubar:
 
 - the chrome registry: every chrome.manifest (also inside .xpi archives and
@@ -24,7 +24,7 @@ It also records every <command>'s and <broadcaster>'s desc (the Key
 Bindings panel's command list, KeybindingManager.parseGlobalData) and
 copies the installed keybinding schemes (*.kkf) to skin/komodo12/schemes.
 
-    python3 qtedit/tools/extract_komodo_menus.py [--komodo ~/.komodo] [--scheme Legacy]
+    python3 rinca/tools/extract_komodo_menus.py [--komodo ~/.komodo] [--scheme Legacy]
 """
 import argparse
 import html
@@ -39,10 +39,10 @@ import zipfile
 
 OUT_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "qtedit", "skin", "komodo12", "menus.json",
+    "rinca", "skin", "komodo12", "menus.json",
 )
 MASTER = "chrome://komodo/content/komodo.xul"
-# Context menus (menupopup ids in komodo.xul) qtedit builds from the snapshot.
+# Context menus (menupopup ids in komodo.xul) Rinca Edit builds from the snapshot.
 CONTEXT_MENUS = ["tabContextMenu", "editorContextMenu"]
 LOCALE = "en-US"
 # Overlays a release build leaves out: komodo.p.xul wraps the developer Test
@@ -344,7 +344,7 @@ def copy_schemes(scheme_dir, out_dir):
 
 
 # The chrome package of the overlay that added a menu or menu item.
-PACKAGE_ATTR = "qtedit-package"
+PACKAGE_ATTR = "rinca-package"
 
 
 def _command_of(elem):
@@ -368,7 +368,7 @@ def serialize(elem, bindings):
         node["hidden"] = True
     if elem.get(PACKAGE_ATTR):
         # An item an add-on's overlay put in (morekomodo, places, the
-        # spellchecker): qtedit shows it only while its command exists.
+        # spellchecker): Rinca Edit shows it only while its command exists.
         node["package"] = elem.get(PACKAGE_ATTR)
     if tag == "menuitem":
         command = _command_of(elem)

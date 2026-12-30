@@ -10,9 +10,9 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import unified_menu  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca import unified_menu  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

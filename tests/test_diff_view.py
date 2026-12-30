@@ -8,8 +8,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QDialogButtonBox  # noqa: E402
 
-from qtedit import diff_view  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import diff_view  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -143,7 +143,7 @@ class CompareDialogTestCase(unittest.TestCase):
         ok = dialog.buttons.button(QDialogButtonBox.StandardButton.Ok)
         self.assertFalse(ok.isEnabled())
         dialog.edits["second"].setText("none.txt")
-        with mock.patch("qtedit.diff_view.QMessageBox.warning") as warn:
+        with mock.patch("rinca.diff_view.QMessageBox.warning") as warn:
             dialog.accept()
         warn.assert_called_once()
         dialog.edits["second"].setText("b.txt")  # relative to the cwd
@@ -158,7 +158,7 @@ class CompareDialogTestCase(unittest.TestCase):
         window = diff_view.show_diffs(self.a, self.b)
         self.addCleanup(window.deleteLater)
         self.assertEqual(window.windowTitle(), "Comparing files: 'a.txt' and 'b.txt'")
-        with mock.patch("qtedit.diff_view.QMessageBox.information") as info:
+        with mock.patch("rinca.diff_view.QMessageBox.information") as info:
             self.assertIsNone(diff_view.show_diffs(self.a, self.a))
         self.assertIn("no differences", info.call_args[0][2])
 
@@ -169,7 +169,7 @@ if __name__ == "__main__":
 
 class DiffLexingTestCase(unittest.TestCase):
     def test_line_styles(self):
-        from qtedit import editor as e
+        from rinca import editor as e
         styles = [e.diff_line_style(line) for line in DIFF.split("\n")[:6]] + [
             e.diff_line_style("diff --git a/x b/x"), e.diff_line_style("\\ No newline at end of file")]
         self.assertEqual(styles, [e.DIFF_HEADER_STYLE, e.DIFF_HEADER_STYLE, e.DIFF_POSITION_STYLE,

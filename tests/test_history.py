@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.history import EditorHistory, HistorySession, Location  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.history import EditorHistory, HistorySession, Location  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -127,7 +127,7 @@ class PersistenceTestCase(unittest.TestCase):
         self.tmp.cleanup()
 
     def session(self):
-        from qtedit.history import Database
+        from rinca.history import Database
         db = Database(self.path)
         self.databases.append(db)
         session = HistorySession(db)
@@ -182,7 +182,7 @@ class PersistenceTestCase(unittest.TestCase):
         self.assertTrue(second.recent_back_visits[-1].key.startswith("kotemporary://"))
 
     def test_expiry_keeps_newest_visits(self):
-        from qtedit import history
+        from rinca import history
         first = self.session()
         for line in range(history.URIS_TO_KEEP + 20):
             first.note_loc(Location(f"/f{line % 3}.py", line, 0))

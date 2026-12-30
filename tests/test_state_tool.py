@@ -1,4 +1,4 @@
-"""qtedit/state/tool.py (Komodo IDE's state tool SDK) and the activated
+"""rinca/state/tool.py (Komodo IDE's state tool SDK) and the activated
 runtime's variables in environ.user_environment."""
 import os
 import stat
@@ -8,9 +8,9 @@ from unittest import mock
 
 from test_state_support import FakeState, scratch_root  # noqa: F401  (sets QT_QPA_PLATFORM)
 
-from qtedit import environ
-from qtedit.prefs import PrefSet
-from qtedit.state import tool
+from rinca import environ
+from rinca.prefs import PrefSet
+from rinca.state import tool
 
 
 class ParsingTest(unittest.TestCase):
@@ -271,7 +271,7 @@ class EnvironTest(unittest.TestCase):
 
 class ShellScopeTest(FakeState, unittest.TestCase):
     def test_shell_scope_uses_the_tool(self):
-        from qtedit.shell_scope import state as scope_state
+        from rinca.shell_scope import state as scope_state
         self.assertEqual(scope_state.PREF, tool.PREF)
         self.assertEqual(scope_state.env(), tool.env_overrides())
         self.assertEqual(scope_state.state(object()), self.state_bin)

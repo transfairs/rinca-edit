@@ -6,9 +6,9 @@ from unittest import mock
 from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
-from qtedit import about_dialog, updates
-from qtedit.commandline import APP_NAME, VERSION
-from qtedit.prefs import PrefSet
+from rinca import about_dialog, updates
+from rinca.commandline import APP_NAME, VERSION
+from rinca.prefs import PrefSet
 from tests.test_updates import ServerTestCase
 
 app = QApplication.instance() or QApplication([])
@@ -23,7 +23,7 @@ class BuildInfoTestCase(unittest.TestCase):
 
     def test_package_kind(self):
         self.assertEqual(about_dialog.package_kind({"APPIMAGE": "/x.AppImage"}), "AppImage")
-        self.assertEqual(about_dialog.package_kind({"FLATPAK_ID": "io.github.transfairs.qtedit"}), "Flatpak")
+        self.assertEqual(about_dialog.package_kind({"FLATPAK_ID": "io.github.transfairs.RincaEdit"}), "Flatpak")
 
 
 class AboutDialogTestCase(ServerTestCase):
@@ -32,7 +32,7 @@ class AboutDialogTestCase(ServerTestCase):
         self.window = QWidget()
         self.addCleanup(self._delete)
         self.prefs = PrefSet()
-        self.prefs.set(updates.PREF_REPOSITORY, "owner/qtedit")
+        self.prefs.set(updates.PREF_REPOSITORY, "owner/rinca")
         self.controller = updates.Updates(self.window, self.prefs, api=self.api)
         self.shown = []
         self.controller.show_dialog = self.shown.append
@@ -64,7 +64,7 @@ class AboutDialogTestCase(ServerTestCase):
         self.assertFalse(dialog.update_button.isHidden())
         dialog.update_button.click()
         self.assertEqual([r.version for r in self.shown], ["0.2.0"])
-        self.assertTrue(any(p.startswith("/repos/owner/qtedit/releases") for p in self.server.paths))
+        self.assertTrue(any(p.startswith("/repos/owner/rinca/releases") for p in self.server.paths))
         self.assertIs(about_dialog.show(self.window, self.controller), dialog)
         dialog.close()
 
@@ -89,7 +89,7 @@ class AboutDialogTestCase(ServerTestCase):
 
 class WindowTestCase(unittest.TestCase):
     def test_help_about_opens_the_dialog(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         window = MainWindow(restore=False)
         self.addCleanup(window.deleteLater)
         with mock.patch.object(updates.Checker, "start", lambda self: self), \

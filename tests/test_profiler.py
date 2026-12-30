@@ -15,8 +15,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import profiler as prof  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import profiler as prof  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -251,7 +251,7 @@ class WindowTestCase(unittest.TestCase):
         shutil.rmtree(cls.dir)
 
     def setUp(self):
-        from qtedit.profiler import window as w
+        from rinca.profiler import window as w
         self.w = w
         self.prefs = PrefSet()
         self.opened = []
@@ -357,7 +357,7 @@ class WindowTestCase(unittest.TestCase):
         self.assertEqual(win.toolbar.toolButtonStyle(), self.w.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
 
     def test_save_and_bad_file(self):
-        from qtedit import dialogs
+        from rinca import dialogs
         alerts = []
         original = dialogs.alert
         dialogs.alert = lambda prefs, prompt, text=None, title=None, **kw: alerts.append((prompt, text, title))
@@ -394,9 +394,9 @@ class WindowTestCase(unittest.TestCase):
 class RemoteTestCase(unittest.TestCase):
     def test_profile_data_fetch(self):
         from PySide6.QtNetwork import QHostAddress, QTcpServer, QTcpSocket
-        from qtedit.debugger.dbgp import DbgpBuffer
-        from qtedit.profiler import remote
-        from qtedit.profiler import window as w
+        from rinca.debugger.dbgp import DbgpBuffer
+        from rinca.profiler import remote
+        from rinca.profiler import window as w
         import xml.etree.ElementTree as ET
 
         server = QTcpServer()
@@ -434,8 +434,8 @@ class RemoteTestCase(unittest.TestCase):
 
     def test_refused(self):
         from PySide6.QtNetwork import QHostAddress, QTcpServer, QTcpSocket
-        from qtedit.debugger.dbgp import DbgpBuffer
-        from qtedit.profiler import remote
+        from rinca.debugger.dbgp import DbgpBuffer
+        from rinca.profiler import remote
         import xml.etree.ElementTree as ET
 
         server = QTcpServer()
@@ -457,8 +457,8 @@ class RemoteTestCase(unittest.TestCase):
 
     def test_error_response(self):
         from PySide6.QtNetwork import QHostAddress, QTcpServer, QTcpSocket
-        from qtedit.debugger.dbgp import DbgpBuffer
-        from qtedit.profiler import remote
+        from rinca.debugger.dbgp import DbgpBuffer
+        from rinca.profiler import remote
         import xml.etree.ElementTree as ET
 
         server = QTcpServer()
@@ -477,14 +477,14 @@ class RemoteTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.debugger import breakpoints
-        from qtedit.debugger import controller as debugger_controller
-        from qtedit.main_window import MainWindow
+        from rinca.debugger import breakpoints
+        from rinca.debugger import controller as debugger_controller
+        from rinca.main_window import MainWindow
         self.debugger_controller = debugger_controller
         self.dir = tempfile.mkdtemp()
         debugger_controller.reset_breakpoint_manager(
             breakpoints.BreakpointManager(os.path.join(self.dir, "breakpoints.json")))
-        from qtedit import dialogs
+        from rinca import dialogs
         self.alerts = []
         original = dialogs.alert
         dialogs.alert = lambda prefs, prompt, text=None, title=None, **kw: self.alerts.append((prompt, title))
@@ -493,7 +493,7 @@ class MainWindowTestCase(unittest.TestCase):
         self.window.show()
 
     def tearDown(self):
-        from qtedit.profiler import window as w
+        from rinca.profiler import window as w
         self.window.debugger().shutdown()
         for pane in list(self.window.debugger().panes):
             wait_for(lambda p=pane: not p.session.is_running(), 20)
@@ -512,7 +512,7 @@ class MainWindowTestCase(unittest.TestCase):
         return [a.text().replace("&", "").split("\t")[0] for a in menus[0].actions()]
 
     def test_menus_toolbar_and_prefs(self):
-        from qtedit import toolbar
+        from rinca import toolbar
         commands = self.window._komodo_commands()
         for command_id in (prof.COMMAND_OPEN, prof.COMMAND_OPEN_SAVED, prof.COMMAND_PROFILE):
             self.assertIn(command_id, commands)
@@ -527,13 +527,13 @@ class MainWindowTestCase(unittest.TestCase):
         self.window._fill_profiler_button_menu(menu)
         self.assertEqual([a.text() for a in menu.actions()], ["Open Profile", "Start Code Profiling"])
         self.assertFalse(menu.actions()[1].isEnabled())  # no file
-        from qtedit.profiler import window as w
+        from rinca.profiler import window as w
         profiler_window = self.window._open_profiler()
         self.assertIn(profiler_window, w.windows())
         self.assertEqual(profiler_window.deck.currentIndex(), profiler_window.DECK_EMPTY)
 
-        from qtedit.debugger import listener
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.debugger import listener
+        from rinca.prefs_dialog import PreferencesDialog
         dialog = PreferencesDialog(self.window)  # (goes with the window)
         dialog.show_panel("debuggerItem")
         panel = dialog.panel(listener.PANEL_URL)
@@ -551,7 +551,7 @@ class MainWindowTestCase(unittest.TestCase):
         with open(script, "w") as f:
             f.write(DEMO)
         self.window.open_file(script)
-        from qtedit.profiler import window as w
+        from rinca.profiler import window as w
         before = set(w.windows())
         pane = self.window.debugger().start_profiling()
         self.assertIsNotNone(pane)
@@ -575,7 +575,7 @@ class MainWindowTestCase(unittest.TestCase):
         with open(script, "w") as f:
             f.write("<?php\nfunction f($n) { return $n < 2 ? $n : f($n - 1) + f($n - 2); }\necho f(12);\n")
         self.window.open_file(script)
-        from qtedit.profiler import window as w
+        from rinca.profiler import window as w
         before = set(w.windows())
         pane = self.window.debugger().start_profiling()
         self.assertIsNotNone(pane)

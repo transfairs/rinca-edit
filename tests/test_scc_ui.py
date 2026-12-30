@@ -7,10 +7,10 @@ from unittest import mock
 
 from test_scc_ui_support import GIT, GitScratch, app, wait_for
 
-from qtedit import keybindings, notify
-from qtedit.scc_backends import base
-from qtedit.scc_ui import common, controller, service as service_module
-from qtedit.scc_ui.service import color_var, run_async, scc_type, service
+from rinca import keybindings, notify
+from rinca.scc_backends import base
+from rinca.scc_ui import common, controller, service as service_module
+from rinca.scc_ui.service import color_var, run_async, scc_type, service
 
 
 class FakeBackend:
@@ -128,7 +128,7 @@ class MenuTest(unittest.TestCase):
         menu.deleteLater()
 
     def test_descriptions_registered(self):
-        from qtedit import scc_ui
+        from rinca import scc_ui
         scc_ui.ensure_registered()
         self.assertEqual(keybindings._addon_descriptions["cmd_SCCcommit"], controller.DESCRIPTIONS["cmd_SCCcommit"])
 
@@ -217,7 +217,7 @@ class ServiceTest(GitScratch, unittest.TestCase):
         self.assertEqual(self.service.info(self.path("sub/b.txt"), request=False)["sccAction"], "edit")
 
     def test_disabled_system(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         get_global_prefs().set("gitEnabled", False)
         self.check(self.repo)
         self.assertIsNone(self.service.info(self.path("a.txt"), request=False))
@@ -236,7 +236,7 @@ class ServiceTest(GitScratch, unittest.TestCase):
             self.assertFalse(request.called)  # not due yet
             self.service.activation_check()
         request.assert_any_call(os.path.normcase(self.repo))
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         get_global_prefs().set("gitBackgroundCheck", False)
         self.addCleanup(get_global_prefs().delete, "gitBackgroundCheck")
         with mock.patch.object(self.service, "request") as request:
@@ -318,17 +318,17 @@ class CommonTest(unittest.TestCase):
 
 class PrefsTest(unittest.TestCase):
     def setUp(self):
-        from qtedit import scc_ui
-        from qtedit.prefs import PrefSet
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca import scc_ui
+        from rinca.prefs import PrefSet
+        from rinca.prefs_dialog import PreferencesDialog
         scc_ui.ensure_registered()
         self.prefs = PrefSet()
         self.dialog = PreferencesDialog(prefs=self.prefs)
         self.addCleanup(self.dialog.deleteLater)
 
     def test_pages_registered(self):
-        from qtedit import prefs_panels
-        from qtedit.scc_ui import prefs_ui
+        from rinca import prefs_panels
+        from rinca.scc_ui import prefs_ui
         self.assertIn(prefs_ui.PANEL_URL, prefs_panels.REGISTERED_URLS)
         self.assertIsNotNone(self.dialog.item_for("sccItem"))
         for name, label, url, *_rest in prefs_ui.SYSTEMS:
@@ -337,7 +337,7 @@ class PrefsTest(unittest.TestCase):
         self.assertIn("diffDisplayStyle", main.elements)
 
     def test_git_page(self):
-        from qtedit.scc_ui import prefs_ui
+        from rinca.scc_ui import prefs_ui
         url = [s[2] for s in prefs_ui.SYSTEMS if s[0] == "git"][0]
         panel = self.dialog.panel(url)
         combo = panel.elements["gitExecutable"]
@@ -355,7 +355,7 @@ class PrefsTest(unittest.TestCase):
         self.assertTrue(invalidate.called)
 
     def test_not_functional(self):
-        from qtedit.scc_ui import prefs_ui
+        from rinca.scc_ui import prefs_ui
         self.prefs.set("bzrExecutable", "/nonexistent/bzr")
         url = [s[2] for s in prefs_ui.SYSTEMS if s[0] == "bzr"][0]
         panel = self.dialog.panel(url)
@@ -363,7 +363,7 @@ class PrefsTest(unittest.TestCase):
         self.assertIn("Bzr integration has been disabled in Komodo because", text)  # pref-scc-bzr.js
 
     def test_perforce_page(self):
-        from qtedit.scc_ui import prefs_ui
+        from rinca.scc_ui import prefs_ui
         url = [s[2] for s in prefs_ui.SYSTEMS if s[0] == "p4"][0]
         panel = self.dialog.panel(url)
         self.assertIn("p4_diff_type", panel.elements)

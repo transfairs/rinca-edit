@@ -1,5 +1,5 @@
 """The Formatters preferences page and the Formatter Configuration dialog
-(qtedit/formatters/prefs_ui.py)."""
+(rinca/formatters/prefs_ui.py)."""
 
 import os
 import unittest
@@ -10,9 +10,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import prefs_panels  # noqa: E402
-from qtedit.formatters import defaults, prefs_ui, service  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import prefs_panels  # noqa: E402
+from rinca.formatters import defaults, prefs_ui, service  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

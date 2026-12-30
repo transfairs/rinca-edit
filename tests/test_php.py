@@ -58,7 +58,7 @@ from codeintel3.tree_php import (php_magic_global_method_data,
 from testlib import TestError, TestSkipped, TestFailed, tag
 from citestsupport import CodeIntelTestCase as _CodeIntelTestCase, LooseVersion, writefile
 
-# Komodo's API catalogs (phpunit-5.cix, ...), the directory qtedit's
+# Komodo's API catalogs (phpunit-5.cix, ...), the directory Rinca Edit's
 # catalogs.KOMODO_CATALOG_DIR gives the codeintel3 driver too.
 KOMODO_CATALOG_DIR = abspath(join(dirname(__file__), "..", "..", "src", "codeintel", "lib",
                                   "codeintel2", "catalogs"))

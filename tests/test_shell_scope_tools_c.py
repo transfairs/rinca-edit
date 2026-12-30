@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import shell_scope, toolbar  # noqa: E402
-from qtedit.shell_scope import common, cordova, docker, phonegap, state, vagrant  # noqa: E402
+from rinca import shell_scope, toolbar  # noqa: E402
+from rinca.shell_scope import common, cordova, docker, phonegap, state, vagrant  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -75,7 +75,7 @@ class ToolTestCase(unittest.TestCase):
         self.addCleanup(prefs_patch.stop)
         # A PrefSet of its own, not a stand-in function: a module first
         # imported meanwhile would keep the stand-in for good.
-        from qtedit import prefs as prefs_module
+        from rinca import prefs as prefs_module
         global_patch = mock.patch.object(prefs_module, "_global_prefs", prefs_module.PrefSet())
         global_patch.start()
         self.addCleanup(global_patch.stop)

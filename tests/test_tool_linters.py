@@ -11,9 +11,9 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit import eol, js_linters, lint, linters  # noqa: E402
-from qtedit.lint import SEV_ERROR, SEV_INFO, SEV_WARNING  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import eol, js_linters, lint, linters  # noqa: E402
+from rinca.lint import SEV_ERROR, SEV_INFO, SEV_WARNING  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 
 def request(text, language, path=None, cwd=None, **prefs):
@@ -247,7 +247,7 @@ class ActionScriptTestCase(unittest.TestCase):
                 actionScriptDefaultInterpreter="/opt/mtasc"))
         self.assertTrue(seen["exists"])
         self.assertEqual(os.listdir(tmp), [])  # the copy is gone
-        self.assertEqual(run.calls[0]["argv"], ["/opt/mtasc", "-strict", "tmp_ko_aslint_qtedit.as"])
+        self.assertEqual(run.calls[0]["argv"], ["/opt/mtasc", "-strict", "tmp_ko_aslint_rinca.as"])
         self.assertEqual(found(results), [(2, 5, 2, 8, SEV_ERROR, "type error Unknown variable foo")])
 
     def test_warnings_when_it_compiled(self):

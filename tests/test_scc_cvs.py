@@ -1,4 +1,4 @@
-"""The CVS backend (qtedit/scc_backends/cvs.py): the parsers with captured
+"""The CVS backend (rinca/scc_backends/cvs.py): the parsers with captured
 cvs output, the command lines with run() patched, and (when cvs is
 installed) the real tool against a local repository.
 """
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit.scc_backends import base, cvs
+from rinca.scc_backends import base, cvs
 
 SCRATCH = tempfile.gettempdir()
 

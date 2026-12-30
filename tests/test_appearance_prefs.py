@@ -6,9 +6,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtGui import QFontDatabase  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import editor as editor_module, prefs  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca import editor as editor_module, prefs  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -156,7 +156,7 @@ if __name__ == "__main__":
 
 class FollowSystemTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.skin import follow_system
+        from rinca.skin import follow_system
         self.follow = follow_system
         self.prefs = PrefSet()
 

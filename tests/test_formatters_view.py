@@ -9,8 +9,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit.formatters import defaults, service, view  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca.formatters import defaults, service, view  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -53,7 +53,7 @@ class EditorTestCase(unittest.TestCase):
     language = "JavaScript"
 
     def setUp(self):
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         self.global_prefs = PrefSet()
         self.prefs = PrefSet(self.global_prefs)
         self.editor = CodeEditor()
@@ -177,7 +177,7 @@ class DocumentTestCase(EditorTestCase):
                 raise RuntimeError("boom")
         self.set_text("x")
         ctx = view.context_from_editor(self.editor, self.window)
-        with self.assertLogs("qtedit.formatters.view", "ERROR"):
+        with self.assertLogs("rinca.formatters.view", "ERROR"):
             self.assertFalse(view.format_with_context(self.editor, Broken(), ctx, self.window))
         self.assertEqual(self.messages(), ["Formatting failed: boom"])
 
@@ -351,7 +351,7 @@ class HTMLTestCase(EditorTestCase):
 
 
 def _plain_editor(test):
-    from qtedit.editor import CodeEditor
+    from rinca.editor import CodeEditor
     editor = CodeEditor()
     editor.set_komodo_language("JavaScript")
     editor.setText("var a;")
@@ -398,7 +398,7 @@ class MenuTestCase(EditorTestCase):
         self.prefs.set("{x}", {"lang": "JavaScript", "name": "X", "formatter_name": "none"})
         self.prefs.set(defaults.CONFIGURED_PREF, ["{x}", JS_ID])
         self.set_text("x")
-        with self.assertLogs("qtedit.formatters.view", "WARNING"):
+        with self.assertLogs("rinca.formatters.view", "WARNING"):
             items = view.menu_items(self.editor, self.window)
         self.assertNotIn("Document using X", [i["label"] if i else None for i in items])
         self.assertFalse(view.format_view_using_config(
@@ -498,7 +498,7 @@ class FormatOnSaveTestCase(EditorTestCase):
 
 class RegistrationTestCase(unittest.TestCase):
     def test_button(self):
-        from qtedit import toolbar
+        from rinca import toolbar
         saved = list(toolbar.DYNAMIC)
         self.addCleanup(lambda: (toolbar.DYNAMIC.clear(), toolbar.DYNAMIC.extend(saved)))
         view.register_button()
@@ -515,7 +515,7 @@ class RegistrationTestCase(unittest.TestCase):
         self.assertEqual(button.menuitems(Window()), [])
 
     def test_descriptions_and_panel(self):
-        from qtedit import keybindings, prefs_panels
+        from rinca import keybindings, prefs_panels
         view.ensure_registered()
         self.assertEqual(keybindings._addon_descriptions[view.COMMAND], "Editor: Format Code or Text")
         ids = [e.get("id") for e in prefs_panels.load_ui()["tree"]]

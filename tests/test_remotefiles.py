@@ -9,8 +9,8 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit import eol, remotefiles, server_passwords  # noqa: E402
-from qtedit.remotefiles import Location, ServerInfo  # noqa: E402
+from rinca import eol, remotefiles, server_passwords  # noqa: E402
+from rinca.remotefiles import Location, ServerInfo  # noqa: E402
 
 if importlib.util.find_spec("paramiko") is not None:
     from tests import remote_servers

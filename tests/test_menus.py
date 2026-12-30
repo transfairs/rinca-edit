@@ -6,7 +6,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtGui import QKeySequence  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMainWindow  # noqa: E402
 
-from qtedit.menus import (  # noqa: E402
+from rinca.menus import (  # noqa: E402
     Command, MenuBuilder, _with_accesskey, kkf_to_sequence, load_context_menu, load_menus)
 
 _app = QApplication.instance() or QApplication([])

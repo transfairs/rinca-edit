@@ -12,9 +12,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import keybindings, minimap, openfiles, places  # noqa: E402
-from qtedit.main_window import PROJECT_SORT_PREF, MainWindow  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca import keybindings, minimap, openfiles, places  # noqa: E402
+from rinca.main_window import PROJECT_SORT_PREF, MainWindow  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -110,7 +110,7 @@ class PaneCommandsTestCase(unittest.TestCase):
         self.assertTrue(self.window.left_pane.isVisible())
 
     def test_show_keybindings(self):
-        with mock.patch("qtedit.main_window.QDesktopServices.openUrl") as open_url:
+        with mock.patch("rinca.main_window.QDesktopServices.openUrl") as open_url:
             path = self.window.show_keybindings()
         self.addCleanup(os.remove, path)
         open_url.assert_called_once()

@@ -1,5 +1,5 @@
-"""Compile the UDL languages (qtedit.udl.lexers.LANGUAGES) from Komodo's
-src/udl with qtedit.udl.luddite into qtedit/udl/lexers/, where qtedit
+"""Compile the UDL languages (rinca.udl.lexers.LANGUAGES) from Komodo's
+src/udl with rinca.udl.luddite into rinca/udl/lexers/, where Rinca Edit
 reads them. Run after changing a .udl file or the compiler:
 
     python tools/build_udl_lexers.py [DEST]
@@ -10,9 +10,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from qtedit.paths import KOMODO_ROOT  # noqa: E402
-from qtedit.udl import lexers  # noqa: E402
-from qtedit.udl.luddite import compile_udl  # noqa: E402
+from rinca.paths import KOMODO_ROOT  # noqa: E402
+from rinca.udl import lexers  # noqa: E402
+from rinca.udl.luddite import compile_udl  # noqa: E402
 
 UDL_DIR = os.path.join(KOMODO_ROOT, "src", "udl")
 

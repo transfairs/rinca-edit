@@ -13,10 +13,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit import framework_tools, mapped_uris  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
-from qtedit.projects import model as project_model  # noqa: E402
-from qtedit.toolbox import model as toolbox_model  # noqa: E402
+from rinca import framework_tools, mapped_uris  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
+from rinca.projects import model as project_model  # noqa: E402
+from rinca.toolbox import model as toolbox_model  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 ORDER = ["Django", "Flask", "Rails", "Drupal", "WordPress", "Laravel"]
@@ -28,9 +28,9 @@ def find(folder, name):
 
 class FrameworkToolsWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.alerts = []
-        for target in ("qtedit.dialogs.alert", "qtedit.main_window.alert"):
+        for target in ("rinca.dialogs.alert", "rinca.main_window.alert"):
             patcher = mock.patch(target, side_effect=lambda prefs, prompt, text=None, *a, **k:
                                  self.alerts.append((prompt, text)))
             patcher.start()
@@ -117,10 +117,10 @@ class FrameworkToolsWindowTestCase(unittest.TestCase):
         webroot = os.path.join(self.tmp, "www")
         os.makedirs(webroot)
         answers = ["Local", "Correct"]
-        with mock.patch("qtedit.dialogs.custom_buttons", side_effect=lambda *a, **k: answers.pop(0)), \
+        with mock.patch("rinca.dialogs.custom_buttons", side_effect=lambda *a, **k: answers.pop(0)), \
                 mock.patch("PySide6.QtWidgets.QFileDialog.getExistingDirectory", return_value=webroot), \
-                mock.patch("qtedit.dialogs.prompt", return_value="localhost"), \
-                mock.patch("qtedit.mapped_uris.add_mapped_uri",
+                mock.patch("rinca.dialogs.prompt", return_value="localhost"), \
+                mock.patch("rinca.mapped_uris.add_mapped_uri",
                            side_effect=lambda uri, path, *a, **k: (uri, path, True)) as dialog:
             self.window.run_macro_item(find(target, "Configure Mapped URI"))
         self.assertEqual(answers, [])
@@ -135,7 +135,7 @@ class FrameworkToolsWindowTestCase(unittest.TestCase):
         self.window.open_file(page)
         get_global_prefs().set("browser", "/usr/bin/firefox")
         self.addCleanup(get_global_prefs().set, "browser", "")
-        with mock.patch("qtedit.preview.open_external") as external:
+        with mock.patch("rinca.preview.open_external") as external:
             self.window.run_macro_item(find(target, "Debug File"))
         external.assert_called_once_with("http://localhost/index.php?XDEBUG_SESSION_START=1", "/usr/bin/firefox")
 

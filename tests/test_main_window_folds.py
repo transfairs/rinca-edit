@@ -9,8 +9,8 @@ from PySide6.QtCore import QPoint, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QWheelEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import main_window  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca import main_window  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -45,7 +45,7 @@ class FoldPointsTestCase(unittest.TestCase):
         self.assertEqual(editor.prefs.get("foldPoints"), [4])
 
     def test_bookmarks_come_back(self):
-        from qtedit import editor_commands
+        from rinca import editor_commands
         self.window.open_file(self.path)
         editor = self.window._editor()
         for line in (1, 4):

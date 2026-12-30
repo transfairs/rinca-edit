@@ -18,9 +18,9 @@ from PySide6.QtCore import QCoreApplication, QEvent, QEventLoop, Qt, QTimer  # n
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit import commando, commando_scopes, shell_scope  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.shell_scope import common, npm  # noqa: E402
+from rinca import commando, commando_scopes, shell_scope  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.shell_scope import common, npm  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -278,7 +278,7 @@ class NpmTestCase(unittest.TestCase):
 
 class PrefsTestCase(unittest.TestCase):
     def test_interpreter_pref_box(self):
-        from qtedit import prefs_panels
+        from rinca import prefs_panels
         saved = dict(shell_scope.NAMESPACES)
         self.addCleanup(lambda: (shell_scope.NAMESPACES.clear(), shell_scope.NAMESPACES.update(saved)))
         npm.register()
@@ -301,7 +301,7 @@ class PrefsTestCase(unittest.TestCase):
 
 class IdeGroupboxTestCase(unittest.TestCase):
     def test_ide_ids(self):
-        from qtedit import prefs_panels
+        from rinca import prefs_panels
         ui = prefs_panels.load_ui()
         for panel, ids in prefs_panels.IDE_GROUPBOX_IDS.items():
             node = ui["panels"][prefs_panels.panel_url(panel)]
@@ -311,8 +311,8 @@ class IdeGroupboxTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def test_registered_at_startup(self):
-        from qtedit import toolbar
-        from qtedit.main_window import MainWindow
+        from rinca import toolbar
+        from rinca.main_window import MainWindow
         window = MainWindow(restore=False)
         self.addCleanup(flush_deletes)
         self.addCleanup(window.deleteLater)

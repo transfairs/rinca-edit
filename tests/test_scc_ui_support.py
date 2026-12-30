@@ -13,8 +13,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.prefs import get_global_prefs  # noqa: E402
-from qtedit.scc_backends import base  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
+from rinca.scc_backends import base  # noqa: E402
 
 SCRATCH = tempfile.gettempdir()
 GIT = shutil.which("git")
@@ -46,7 +46,7 @@ class GitScratch:
 
     def setUp(self):
         super().setUp()
-        from qtedit import scc_ui
+        from rinca import scc_ui
         scc_ui.register_backends()
         scc_ui._warned = True  # no ssh warning a moment after a window opened
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="scc-ui-", dir=scratch_root()))
@@ -67,8 +67,8 @@ class GitScratch:
         patcher = mock.patch.object(base, "user_env", lambda: dict(self.env))
         patcher.start()
         self.addCleanup(patcher.stop)
-        # qtedit's own git tools (vcs.py) start from the startup environment.
-        from qtedit import environ
+        # Rinca Edit's own git tools (vcs.py) start from the startup environment.
+        from rinca import environ
         patcher = mock.patch.object(environ, "STARTUP_ENVIRONMENT", dict(self.env))
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -130,6 +130,6 @@ class GitScratch:
 
     def check(self, *paths):
         """The status of these directories, checked now."""
-        from qtedit.scc_ui.service import service
+        from rinca.scc_ui.service import service
         service().refresh([p for p in paths], forced=True)
         assert service().wait(), "the status check did not finish"

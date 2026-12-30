@@ -1,4 +1,4 @@
-"""Remote Subversion (qtedit/scc_backends/svn_remote.py, Komodo IDE's
+"""Remote Subversion (rinca/scc_backends/svn_remote.py, Komodo IDE's
 remotesvn extension) and what it needs of remotefiles.py, the status
 service, the controller and the prefs.
 
@@ -20,9 +20,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import remotefiles  # noqa: E402
-from qtedit.scc_backends import base, svn_remote  # noqa: E402
-from qtedit.scc_backends.svn_remote import SvnRemoteBackend  # noqa: E402
+from rinca import remotefiles  # noqa: E402
+from rinca.scc_backends import base, svn_remote  # noqa: E402
+from rinca.scc_backends.svn_remote import SvnRemoteBackend  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
 
@@ -367,7 +367,7 @@ class RealSvnTest(unittest.TestCase):
     def test_status_service_and_controller_helpers(self):
         """The status service checks remote folders with the backend that
         works on them; local backends are not asked about them."""
-        from qtedit.scc_ui import controller, service as service_module
+        from rinca.scc_ui import controller, service as service_module
         path = self.committed()
         registry = list(base._registry.backends)
         self.addCleanup(lambda: base._registry.backends.__setitem__(slice(None), registry))
@@ -412,7 +412,7 @@ class RealSvnTest(unittest.TestCase):
         """The current remote file is the SCC context: Compare File shows
         its diff, History of File and the Places menu work on it."""
         from PySide6.QtWidgets import QMenu, QWidget
-        from qtedit.scc_ui import controller as controller_module, service as service_module
+        from rinca.scc_ui import controller as controller_module, service as service_module
         path = self.committed()
         with open(path, "a", encoding="utf-8") as stream:
             stream.write("more\n")
@@ -452,7 +452,7 @@ class RealSvnTest(unittest.TestCase):
         self.assertTrue(controller.supports_command("cmd_SCCdiff_File"))
         self.assertTrue(controller.supports_command("cmd_SCCcommit"))
         self.assertFalse(controller.supports_command("cmd_SCCpush"))
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         saved = (prefs.has_local("diffDisplayStyle"), prefs.get("diffDisplayStyle"))
         prefs.set("diffDisplayStyle", "diffwin")
@@ -614,9 +614,9 @@ class RemoteFilesTest(unittest.TestCase):
 class PrefsPageTest(unittest.TestCase):
 
     def test_page(self):
-        from qtedit import prefs_panels
-        from qtedit.prefs import PrefSet
-        from qtedit.scc_ui import prefs_ui
+        from rinca import prefs_panels
+        from rinca.prefs import PrefSet
+        from rinca.scc_ui import prefs_ui
         prefs_ui.register()
         self.assertIs(prefs_panels.PANEL_SCRIPTS["remotesvn_options.xul"], prefs_ui.RemoteSvnPanelScript)
         tree = prefs_panels.load_ui()["tree"]

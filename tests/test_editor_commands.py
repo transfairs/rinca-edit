@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import editor_commands as ec  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
+from rinca import editor_commands as ec  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -43,7 +43,7 @@ class DelimiterLookupTestCase(unittest.TestCase):
         self.assertIsNone(ec.comment_delimiters(["NoSuchLanguage"]))
 
     def test_php_comment_style(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         self.assertEqual(ec.comment_delimiters(["PHP"])["line"], ["//", "#"])
         prefs.set("phpCommentStyle", "#,//")
@@ -346,7 +346,7 @@ class WordCharsTestCase(EditorTestCase):
                                           self.editor.wordEndPosition(pos, True)]
 
     def test_languages(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         self.editor.set_komodo_language("Perl")
         self.assertEqual(self.word_at("print @list;", 8), "@list")
         self.editor.set_komodo_language("Python")
@@ -560,7 +560,7 @@ class KomodoLanguageTestCase(EditorTestCase):
         self.assertEqual(self.editor.language_name(), "Text")
 
     def test_batch_styles_like_komodo(self):
-        from qtedit.editor import BATCH_COMMENT_STYLE, BATCH_LABEL_STYLE, BATCH_OPERATOR_STYLE, \
+        from rinca.editor import BATCH_COMMENT_STYLE, BATCH_LABEL_STYLE, BATCH_OPERATOR_STYLE, \
             BATCH_WORD_STYLE, batch_pieces
         styled = [(text, style) for text, style in batch_pieces(
             "@echo on\nREM x=1\nc:\n:label\n:: note\nset A=1\n") if text.strip()]

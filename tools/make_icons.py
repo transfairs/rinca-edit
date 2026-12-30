@@ -1,6 +1,6 @@
 """Render the program icon's PNG sizes and the Windows .ico from the SVGs.
 
-qtedit/resources/app-icon.svg is the icon; app-icon-small.svg is the same
+rinca/resources/app-icon.svg is the icon; app-icon-small.svg is the same
 head with a bigger eye, for 32 pixels and less, where the small eye of the
 big one disappears. The PNGs (packaging/icons/<size>.png) and the .ico
 (packaging/windows/app.ico) are committed, so the package builds need no
@@ -17,7 +17,7 @@ from PySide6.QtGui import QGuiApplication, QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESOURCES = os.path.join(HERE, "qtedit", "resources")
+RESOURCES = os.path.join(HERE, "rinca", "resources")
 BIG = os.path.join(RESOURCES, "app-icon.svg")
 SMALL = os.path.join(RESOURCES, "app-icon-small.svg")
 SMALL_UP_TO = 32

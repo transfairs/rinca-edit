@@ -4,10 +4,10 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import main_window
+from rinca import main_window
 
 app = QApplication.instance() or QApplication([])
-QTEDIT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RINCA_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class AppIconTestCase(unittest.TestCase):
@@ -25,8 +25,8 @@ class AppIconTestCase(unittest.TestCase):
 
     def test_package_icons_are_built(self):
         for size in (16, 24, 32, 48, 64, 128, 256, 512):
-            self.assertTrue(os.path.isfile(os.path.join(QTEDIT_DIR, "packaging", "icons", f"{size}.png")))
-        with open(os.path.join(QTEDIT_DIR, "packaging", "windows", "app.ico"), "rb") as f:
+            self.assertTrue(os.path.isfile(os.path.join(RINCA_DIR, "packaging", "icons", f"{size}.png")))
+        with open(os.path.join(RINCA_DIR, "packaging", "windows", "app.ico"), "rb") as f:
             reserved, kind, count = struct.unpack("<HHH", f.read(6))
         self.assertEqual((reserved, kind), (0, 1))
         self.assertGreaterEqual(count, 5)
@@ -35,8 +35,8 @@ class AppIconTestCase(unittest.TestCase):
         import shutil
         import sys
         import tempfile
-        sys.path.insert(0, os.path.join(QTEDIT_DIR, "tools"))
-        self.addCleanup(sys.path.remove, os.path.join(QTEDIT_DIR, "tools"))
+        sys.path.insert(0, os.path.join(RINCA_DIR, "tools"))
+        self.addCleanup(sys.path.remove, os.path.join(RINCA_DIR, "tools"))
         import make_icons
         out = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, out, True)
@@ -44,6 +44,28 @@ class AppIconTestCase(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(out, "icons", "512.png")))
         with open(os.path.join(out, "windows", "app.ico"), "rb") as f:
             self.assertEqual(struct.unpack("<HHH", f.read(6))[2], len(make_icons.ICO_SIZES))
+
+
+class WindowTitleTestCase(unittest.TestCase):
+    def test_title_follows_the_current_file(self):
+        import tempfile
+        from rinca.commandline import APP_NAME
+        window = main_window.MainWindow(restore=False)
+        self.addCleanup(window.deleteLater)
+        folder = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, folder, True)
+        path = os.path.join(folder, "notes.txt")
+        with open(path, "w") as f:
+            f.write("hello\n")
+        window.open_file(path)
+        app.processEvents()
+        editor = window._editor()
+        self.assertEqual(window.windowTitle(), f"notes.txt ({folder}) - {APP_NAME}")
+        editor.insertText(0, "x")
+        app.processEvents()
+        self.assertEqual(window.windowTitle(), f"notes.txt* ({folder}) - {APP_NAME}")
+        editor.setSavePoint()
+        window.close()
 
 
 if __name__ == "__main__":

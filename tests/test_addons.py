@@ -13,11 +13,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QMenu, QStatusBar  # noqa: E402
 
-from qtedit import addons, addons_ui, keybindings, prefs, windows  # noqa: E402
-from qtedit.commando import Commando  # noqa: E402
-from qtedit.menus import MenuBuilder  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.workspace import TYPE_HORIZONTAL, TYPE_ICONS, KoPane  # noqa: E402
+from rinca import addons, addons_ui, keybindings, prefs, windows  # noqa: E402
+from rinca.commando import Commando  # noqa: E402
+from rinca.menus import MenuBuilder  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.workspace import TYPE_HORIZONTAL, TYPE_ICONS, KoPane  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -36,7 +36,7 @@ def deactivate(addon):
 '''
 
 
-def write_addon(parent, addon_id="test@qtedit", body="pass", manifest=None, files=None, folder=None):
+def write_addon(parent, addon_id="test@rinca", body="pass", manifest=None, files=None, folder=None):
     path = os.path.join(parent, folder or addon_id)
     os.makedirs(path, exist_ok=True)
     data = {"id": addon_id, "name": addon_id.split("@")[0].title(), "version": "1.0",
@@ -119,7 +119,7 @@ class LifecycleTestCase(_Base):
         self.assertEqual(self.prefs.get(addons.DISABLED_PREF), [])
 
     def test_share_tool_goes_with_the_addon(self):
-        from qtedit import share
+        from rinca import share
         write_addon(self.user, "sharer@t", body="addon.register_share('paste', 'Paste Bin', lambda *a: None)")
         with mock.patch.dict(share.MODULES, clear=True):
             self.manager.start()
@@ -128,13 +128,13 @@ class LifecycleTestCase(_Base):
             self.assertNotIn("paste", share.MODULES)
 
     def test_language_tools_go_with_the_addon(self):
-        from qtedit import linters, unittests
-        from qtedit.formatters import service
-        from qtedit.lsp import servers
-        from qtedit.unittests import detect, parsers
+        from rinca import linters, unittests
+        from rinca.formatters import service
+        from rinca.lsp import servers
+        from rinca.unittests import detect, parsers
         body = """
-from qtedit.formatters.service import Formatter
-from qtedit.lint import LintResult
+from rinca.formatters.service import Formatter
+from rinca.lint import LintResult
 
 class Upper(Formatter):
     name = "upper"

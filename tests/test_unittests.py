@@ -11,9 +11,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import unittests  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.unittests import parsers  # noqa: E402
+from rinca import unittests  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.unittests import parsers  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -345,8 +345,8 @@ class MainWindowTestCase(unittest.TestCase):
             import pytest  # noqa: F401
         except ImportError:
             self.skipTest("no pytest")
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.prefs = get_global_prefs()
         names = ("python3DefaultInterpreter", unittests.CONFIGS_PREF, unittests.RUN_ON_SAVE_PREF,
                  unittests.LAST_CONFIG_PREF, unittests.SHOW_DETAILS_PREF)
@@ -431,7 +431,7 @@ class MainWindowTestCase(unittest.TestCase):
         self.window._editor().document_modified = False
 
     def test_pane_and_toolbar(self):
-        from qtedit import toolbar
+        from rinca import toolbar
         self.assertIs(self.window.pane_with("unittest-widget"), self.window.bottom_pane)
         group = next(g for g in toolbar.LEFT if g.id == "toolsToolbarGroup")
         self.assertEqual(group.buttons[0].id, "unittest")

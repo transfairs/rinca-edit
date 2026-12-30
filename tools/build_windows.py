@@ -1,28 +1,28 @@
-"""Build qtedit for Windows: a folder that runs where it is copied, and
+"""Build Rinca Edit for Windows: a folder that runs where it is copied, and
 a zip of it. Run it with the Windows Python to ship (python.org's or the
 nuget package's, 3.11 or later; under Wine works too):
 
     python tools\\build_windows.py [DEST] [--no-zip] [--installer [--iscc ISCC.exe]]
 
-DEST (default: build-windows\\qtedit) gets
+DEST (default: build-windows\\rinca) gets
 
-    python\\     a copy of this interpreter, with qtedit and its
+    python\\     a copy of this interpreter, with Rinca Edit and its
                 dependencies installed into its own site-packages
-    komodo\\     the parts of the Komodo tree qtedit reads
+    komodo\\     the parts of the Komodo tree Rinca Edit reads
                 (tools/stage_komodo_data.py)
-    qtedit.exe  starts python\\pythonw.exe -m qtedit with
-                QTEDIT_KOMODO_ROOT pointing at komodo\\
-    qtedit.ico  the program icon (packaging/windows/app.ico), for shortcuts
+    rinca.exe  starts python\\pythonw.exe -m rinca with
+                RINCA_KOMODO_ROOT pointing at komodo\\
+    rinca.ico  the program icon (packaging/windows/app.ico), for shortcuts
 
---installer also builds qtedit-<version>-setup.exe beside DEST with Inno
-Setup (tools/windows/qtedit.iss): ISCC from --iscc, the ISCC environment
+--installer also builds RincaEdit-<version>-setup.exe beside DEST with Inno
+Setup (tools/windows/rinca-edit.iss): ISCC from --iscc, the ISCC environment
 variable or Inno Setup's usual install folders.
 
 A real interpreter rather than a frozen one (PyInstaller and the like):
-qtedit runs sys.executable itself, for codeintel's driver and the
+Rinca Edit runs sys.executable itself, for codeintel's driver and the
 debugpy adapter.
 
-qtedit.exe is distlib's GUI launcher (pip's own, the one it puts in front
+rinca.exe is distlib's GUI launcher (pip's own, the one it puts in front
 of gui-scripts) with the interpreter given as <launcher_dir>\\python\\
 pythonw.exe, so the folder can move. Installing needs pip and the network
 (the dependencies' wheels).
@@ -37,30 +37,30 @@ import tomllib
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-QTEDIT_DIR = os.path.dirname(HERE)
-sys.path.insert(0, QTEDIT_DIR)
+RINCA_DIR = os.path.dirname(HERE)
+sys.path.insert(0, RINCA_DIR)
 sys.path.insert(0, HERE)
 
 from stage_komodo_data import stage  # noqa: E402
 
-ICON = os.path.join(QTEDIT_DIR, "packaging", "windows", "app.ico")  # tools/make_icons.py
-ISS = os.path.join(HERE, "windows", "qtedit.iss")
+ICON = os.path.join(RINCA_DIR, "packaging", "windows", "app.ico")  # tools/make_icons.py
+ISS = os.path.join(HERE, "windows", "rinca-edit.iss")
 
 # Not needed at run time: the C headers and import libraries, the
 # interpreter's own tests, Tk and IDLE, and whatever site-packages the
-# building interpreter has (pytest and such): qtedit's are installed anew.
+# building interpreter has (pytest and such): Rinca Edit's are installed anew.
 _SKIP_TOP = {"include", "libs", "tcl", "Tools", "Doc", "Scripts"}
 _SKIP_LIB = {"site-packages", "test", "idlelib", "tkinter", "turtledemo", "__pycache__"}
 
-# The launcher's script: the folder's komodo\ for qtedit.paths, then
-# qtedit's own __main__.
+# The launcher's script: the folder's komodo\ for rinca.paths, then
+# Rinca Edit's own __main__.
 LAUNCHER_MAIN = """\
 import os
 import sys
 
 here = os.path.dirname(os.path.abspath(sys.argv[0]))
-os.environ.setdefault("QTEDIT_KOMODO_ROOT", os.path.join(here, "komodo"))
-from qtedit.__main__ import main
+os.environ.setdefault("RINCA_KOMODO_ROOT", os.path.join(here, "komodo"))
+from rinca.__main__ import main
 sys.exit(main())
 """
 
@@ -82,16 +82,16 @@ def copy_interpreter(dest, prefix=None):
     os.makedirs(os.path.join(dest, "Lib", "site-packages"), exist_ok=True)
 
 
-def install_qtedit(python):
-    """qtedit (this checkout) and its dependencies into `python`'s
+def install_rinca(python):
+    """Rinca Edit (this checkout) and its dependencies into `python`'s
     site-packages, with the building interpreter's pip. setuptools' build/
     goes before and after: it would bring along modules deleted since."""
-    build_dir = os.path.join(QTEDIT_DIR, "build")
+    build_dir = os.path.join(RINCA_DIR, "build")
     shutil.rmtree(build_dir, ignore_errors=True)
     try:
         subprocess.run([sys.executable, "-m", "pip", "--python", python, "install",
                         "--no-warn-script-location", "--disable-pip-version-check",
-                        QTEDIT_DIR], check=True)
+                        RINCA_DIR], check=True)
     finally:
         shutil.rmtree(build_dir, ignore_errors=True)
 
@@ -120,16 +120,16 @@ def build(dest):
     os.makedirs(dest)
     python_dir = os.path.join(dest, "python")
     copy_interpreter(python_dir)
-    install_qtedit(os.path.join(python_dir, "python.exe"))
+    install_rinca(os.path.join(python_dir, "python.exe"))
     missing = stage(os.path.join(dest, "komodo"))
-    shutil.copy2(ICON, os.path.join(dest, "qtedit.ico"))
-    with open(os.path.join(dest, "qtedit.exe"), "wb") as f:
+    shutil.copy2(ICON, os.path.join(dest, "rinca.ico"))
+    with open(os.path.join(dest, "rinca.exe"), "wb") as f:
         f.write(launcher_exe(launcher("w"), r"<launcher_dir>\python\pythonw.exe", LAUNCHER_MAIN))
     return missing
 
 
 def version():
-    with open(os.path.join(QTEDIT_DIR, "pyproject.toml"), "rb") as f:
+    with open(os.path.join(RINCA_DIR, "pyproject.toml"), "rb") as f:
         return tomllib.load(f)["project"]["version"]
 
 
@@ -145,15 +145,15 @@ def find_iscc(given=None):
 
 
 def build_installer(dest, iscc):
-    """ISCC on qtedit.iss for the folder `dest`: the setup .exe beside it."""
+    """ISCC on rinca-edit.iss for the folder `dest`: the setup .exe beside it."""
     out = os.path.dirname(dest)
     subprocess.run([iscc, f"/DSourceDir={dest}", f"/DAppVersion={version()}", f"/O{out}", ISS], check=True)
-    return os.path.join(out, f"qtedit-{version()}-setup.exe")
+    return os.path.join(out, f"RincaEdit-{version()}-setup.exe")
 
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("dest", nargs="?", default=os.path.join(QTEDIT_DIR, "build-windows", "qtedit"))
+    parser.add_argument("dest", nargs="?", default=os.path.join(RINCA_DIR, "build-windows", "rinca"))
     parser.add_argument("--no-zip", action="store_true", help="only the folder")
     parser.add_argument("--installer", action="store_true", help="also the Inno Setup installer")
     parser.add_argument("--iscc", help="Inno Setup's ISCC.exe")

@@ -16,11 +16,11 @@ from rails_support import APPLICATION_RB, WINDOWS, FakeRails, wait_for  # noqa: 
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QMenu  # noqa: E402
 
-from qtedit import keybindings, rails, run  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
-from qtedit.projects import model as project_model  # noqa: E402
-from qtedit.rails import core  # noqa: E402
-from qtedit.toolbox import model as toolbox_model, operations as toolbox_ops  # noqa: E402
+from rinca import keybindings, rails, run  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
+from rinca.projects import model as project_model  # noqa: E402
+from rinca.rails import core  # noqa: E402
+from rinca.toolbox import model as toolbox_model, operations as toolbox_ops  # noqa: E402
 
 DATABASE_YML = """default: &default
   adapter: mysql2
@@ -46,19 +46,19 @@ production:
 class RailsWindowTestCase(FakeRails, unittest.TestCase):
     def setUp(self):
         super().setUp()
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.alerts = []
         self.answers = []
-        patcher = mock.patch("qtedit.dialogs.alert",
+        patcher = mock.patch("rinca.dialogs.alert",
                              side_effect=lambda prefs, prompt, text=None, title=None, *a, **k:
                              self.alerts.append((prompt, text, title)))
         patcher.start()
         self.addCleanup(patcher.stop)
-        for target in ("qtedit.dialogs.custom_buttons", "qtedit.main_window.custom_buttons"):
+        for target in ("rinca.dialogs.custom_buttons", "rinca.main_window.custom_buttons"):
             patcher = mock.patch(target, side_effect=self._custom_buttons)
             patcher.start()
             self.addCleanup(patcher.stop)
-        patcher = mock.patch("qtedit.main_window.alert",
+        patcher = mock.patch("rinca.main_window.alert",
                              side_effect=lambda prefs, prompt, text=None, title=None, *a, **k:
                              self.alerts.append((prompt, text, title)))
         patcher.start()
@@ -73,7 +73,7 @@ class RailsWindowTestCase(FakeRails, unittest.TestCase):
             def startDetached(self, *args):  # noqa: N802
                 runs.append((self.program(), self.arguments(), self.workingDirectory()))
                 return True
-        patcher = mock.patch("qtedit.run.QProcess", ConsoleProcess)
+        patcher = mock.patch("rinca.run.QProcess", ConsoleProcess)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -169,7 +169,7 @@ class RailsWindowTestCase(FakeRails, unittest.TestCase):
                       "      create    test/models/post_test.rb\n",
             "files": {"app/models/post.rb": "class Post\nend\n", "test/models/post_test.rb": "\n"}}})
         values = [["Post title:string"]]
-        with mock.patch("qtedit.rails.dialogs.ask_values", side_effect=lambda *a, **k: values.pop(0)):
+        with mock.patch("rinca.rails.dialogs.ask_values", side_effect=lambda *a, **k: values.pop(0)):
             self.run_tool(tools, "model")
         self.wait_idle()
         self.assertEqual(self.alerts, [])
@@ -185,7 +185,7 @@ class RailsWindowTestCase(FakeRails, unittest.TestCase):
         root, _ruby = self.setup_app(version="2.3.18")
         tools = self.import_tools()
         asked = []
-        with mock.patch("qtedit.rails.dialogs.ask_values",
+        with mock.patch("rinca.rails.dialogs.ask_values",
                         side_effect=lambda title, prompt, fields, *a: asked.append((title, prompt, fields))
                         or ["Post", "title:string body:text"]):
             self.run_tool(tools, "scaffold")
@@ -202,10 +202,10 @@ class RailsWindowTestCase(FakeRails, unittest.TestCase):
         self.wait_idle()
         self.run_tool(tools, "Stats")
         self.wait_idle()
-        with mock.patch("qtedit.dialogs.prompt", return_value="20240101"):
+        with mock.patch("rinca.dialogs.prompt", return_value="20240101"):
             self.run_tool(tools, "db:migrate-to-version")
         self.wait_idle()
-        with mock.patch("qtedit.dialogs.prompt", return_value=None):  # Cancel
+        with mock.patch("rinca.dialogs.prompt", return_value=None):  # Cancel
             self.run_tool(tools, "db:migrate-to-version")
         self.wait_idle()
         self.assertEqual([c["args"] for c in self.calls("rake")],
@@ -232,7 +232,7 @@ class RailsWindowTestCase(FakeRails, unittest.TestCase):
         # MySQL: mysqladmin browsed for and kept.
         self.set_pref(core.DATABASE_PREF, "mysql")
         self.alerts.clear()
-        with mock.patch("qtedit.rails.actions.QFileDialog.getOpenFileName", return_value=(admin, "")):
+        with mock.patch("rinca.rails.actions.QFileDialog.getOpenFileName", return_value=(admin, "")):
             self.run_tool(tools, "Create Databases")
         self.assertTrue(wait_for(lambda: "Database creation done" in self.output()))
         self.assertEqual(get_global_prefs().get(core.MYSQLADMIN_PREF), admin)
@@ -323,7 +323,7 @@ class RailsWindowTestCase(FakeRails, unittest.TestCase):
 
     def create(self, project_dir, answers=()):
         self.answers = list(answers)
-        with mock.patch("qtedit.main_window.QFileDialog.getSaveFileName",
+        with mock.patch("rinca.main_window.QFileDialog.getSaveFileName",
                         return_value=(os.path.join(project_dir, "blog"), "")):
             return self.window._komodo_commands()[rails.COMMAND_CREATE_PROJECT].run()
 

@@ -19,9 +19,9 @@ from PySide6.QtCore import QEvent, Qt  # noqa: E402
 from PySide6.QtGui import QKeyEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.ai import chat, prompts, providers, settings  # noqa: E402
-from qtedit.ai.providers import ProviderError, Request, Result  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.ai import chat, prompts, providers, settings  # noqa: E402
+from rinca.ai.providers import ProviderError, Request, Result  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -243,7 +243,7 @@ class LocalServerTestCase(unittest.TestCase):
 
     def test_key_from_the_environment(self):
         with mock.patch.object(settings, "stored_key", lambda name: None), \
-                mock.patch("qtedit.environ.user_environment", lambda *a, **k: {"MISTRAL_API_KEY": "env-key"}):
+                mock.patch("rinca.environ.user_environment", lambda *a, **k: {"MISTRAL_API_KEY": "env-key"}):
             self.assertEqual(settings.api_key(providers.MISTRAL), "env-key")
             self.assertIsNone(settings.api_key(providers.GROQ))
             self.assertIsNone(settings.api_key(providers.ANTHROPIC))
@@ -301,8 +301,8 @@ class FakeProvider:
 
 class WindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        self.tmp = tempfile.mkdtemp(prefix="qtedit-ai-")
+        from rinca.main_window import MainWindow
+        self.tmp = tempfile.mkdtemp(prefix="rinca-ai-")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.prefs = get_global_prefs()
         self.set_pref(settings.PREF_ENABLED, True)
@@ -372,7 +372,7 @@ class WindowTestCase(unittest.TestCase):
         self.assertEqual(self.editor.current_text(), "def add(a, b):\n    return a - b\n")
 
     def test_fix_problem_sends_the_lint_message(self):
-        from qtedit import lint
+        from rinca import lint
         provider = self.fake("def add(a, b):\n    return a + b")
         self.editor.lint.results = lint.LintResults([lint.LintResult("wrong operator", lint.SEV_ERROR, 2, 5, 2, 17)])
         self.editor.gotoLine(1)
@@ -457,7 +457,7 @@ class WindowTestCase(unittest.TestCase):
             self.assertIn(command, commands)
 
     def test_commit_message(self):
-        from qtedit.ai import ui as ai_ui
+        from rinca.ai import ui as ai_ui
         provider = self.fake("Fix add|\n\nIt subtracted.")
         from PySide6.QtWidgets import QPlainTextEdit
         summary = QPlainTextEdit()
@@ -472,7 +472,7 @@ class WindowTestCase(unittest.TestCase):
         self.assertIn("<diff>", provider.requests[0].messages[0]["content"])
 
     def test_commit_view_suggest_button(self):
-        from qtedit.scc_ui import commit
+        from rinca.scc_ui import commit
         self.assertIs(commit.SUGGEST_MESSAGE, ai_ui_module().suggest_commit_message)
         provider = self.fake("Fix add")
 
@@ -497,15 +497,15 @@ class WindowTestCase(unittest.TestCase):
 
 
 def ai_ui_module():
-    from qtedit.ai import ui
+    from rinca.ai import ui
     return ui
 
 
 class PrefsTestCase(unittest.TestCase):
     def test_panel_round_trip(self):
-        from qtedit import prefs_panels
-        from qtedit.ai import prefs_ui
-        from qtedit.prefs import PrefSet
+        from rinca import prefs_panels
+        from rinca.ai import prefs_ui
+        from rinca.prefs import PrefSet
         prefs_ui.register_panel()
         prefs = PrefSet()
         panel = prefs_panels.Panel(prefs_ui.PANEL_URL)
@@ -533,9 +533,9 @@ class PrefsTestCase(unittest.TestCase):
         self.assertNotIn(settings.model_pref(providers.ANTHROPIC, "chat"), changes)
 
     def test_list_models_button(self):
-        from qtedit import prefs_panels
-        from qtedit.ai import prefs_ui
-        from qtedit.prefs import PrefSet
+        from rinca import prefs_panels
+        from rinca.ai import prefs_ui
+        from rinca.prefs import PrefSet
         prefs_ui.register_panel()
         prefs = PrefSet()
         panel = prefs_panels.Panel(prefs_ui.PANEL_URL)

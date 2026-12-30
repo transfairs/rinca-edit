@@ -10,10 +10,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QInputDialog, QMenu  # noqa: E402
 
-from qtedit import windows  # noqa: E402
-from qtedit.main_window import MULTIPLE_PROJECTS_PREF, MainWindow  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
-from qtedit.projects import model as project_model  # noqa: E402
+from rinca import windows  # noqa: E402
+from rinca.main_window import MULTIPLE_PROJECTS_PREF, MainWindow  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
+from rinca.projects import model as project_model  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -157,7 +157,7 @@ class MultipleProjectViewTestCase(_Base):
         class Menu(QMenu):
             def exec(self, *_args):
                 actions.extend(a.text() for a in self.actions())
-        with mock.patch("qtedit.main_window.QMenu", Menu):
+        with mock.patch("rinca.main_window.QMenu", Menu):
             self.window._show_project_context_menu(rect.center())
         self.assertEqual([a for a in actions if a], [
             "Open Project In New Window", "Show Project in Places", "Make Active Project", "Close Project",
@@ -194,11 +194,11 @@ class MultipleProjectViewTestCase(_Base):
         self.assertIs(self.window.current_project(), beta)
         alpha = next(p for p in self.window.open_projects() if p.name == "alpha")
         self.assertEqual(alpha.folders[-1].name, "Added")  # saved when added
-        with mock.patch("qtedit.main_window.file_prefs.open_dialog") as dialog:
+        with mock.patch("rinca.main_window.file_prefs.open_dialog") as dialog:
             self.mpv_menu(alpha)["Project Preferences"].trigger()
         self.assertIs(dialog.call_args.kwargs["project"], alpha)
         renamed = os.path.join(os.path.dirname(alpha.path), "renamed.komodoproject")
-        with mock.patch("qtedit.main_window.prompt", return_value="renamed.komodoproject"):
+        with mock.patch("rinca.main_window.prompt", return_value="renamed.komodoproject"):
             self.mpv_menu(alpha)["Rename Project..."].trigger()
         self.assertTrue(os.path.exists(renamed))
         self.assertIn(os.path.abspath(renamed), [os.path.abspath(p.path) for p in self.window.open_projects()])
@@ -225,7 +225,7 @@ class MultipleProjectViewTestCase(_Base):
 
     def test_mpv_packages(self):
         """The legacy package items, on a project that isn't current."""
-        from qtedit import project_templates
+        from rinca import project_templates
         self.open("alpha")
         alpha = self.window.current_project()
         self.open("beta")
@@ -272,7 +272,7 @@ class MultipleProjectViewTestCase(_Base):
         self.assertEqual(self.window.current_project(), beta)
         # No templates of remote items.
         project_model.add_file(alpha, "sftp://host/x.txt")
-        with mock.patch("qtedit.main_window.alert") as alert:
+        with mock.patch("rinca.main_window.alert") as alert:
             self.assertIsNone(self.window._create_project_template(alpha, ask=lambda: self.fail()))
         self.assertIn("sftp://host/x.txt", alert.call_args.args[2])
 
@@ -357,7 +357,7 @@ class ProjectsContextMenuTestCase(_Base):
         self.assertEqual(loaded.folders[-1].folders[0].files[0].url, uri + "/img/logo.png")
 
     def test_remove_from_recent_projects(self):
-        from qtedit import mru
+        from rinca import mru
         self.open("alpha")
         self.open("beta")
         prefs = get_global_prefs()

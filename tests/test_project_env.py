@@ -8,14 +8,14 @@ import sys
 import tempfile
 import unittest
 
-from qtedit import environ, project_env
+from rinca import environ, project_env
 
 BIN = project_env.BIN
 
 
 class ProjectEnvTestCase(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="qtedit-penv-")
+        self.root = tempfile.mkdtemp(prefix="rinca-penv-")
         self.addCleanup(shutil.rmtree, self.root, True)
         self.home = os.path.join(self.root, "home")
         self.project = os.path.join(self.root, "project")
@@ -125,10 +125,10 @@ if __name__ == "__main__":
 class WindowTestCase(unittest.TestCase):
     def setUp(self):
         from PySide6.QtWidgets import QApplication
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.app = QApplication.instance() or QApplication([])
-        self.root = tempfile.mkdtemp(prefix="qtedit-penv-")
+        self.root = tempfile.mkdtemp(prefix="rinca-penv-")
         self.addCleanup(shutil.rmtree, self.root, True)
         os.makedirs(os.path.join(self.root, "proj", ".git"))
         venv = os.path.join(self.root, "proj", ".venv")

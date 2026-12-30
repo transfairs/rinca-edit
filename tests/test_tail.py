@@ -11,7 +11,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMainWindow  # noqa: E402
 
-from qtedit import tail  # noqa: E402
+from rinca import tail  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -43,7 +43,7 @@ class TailTestCase(unittest.TestCase):
         self.addCleanup(parent.deleteLater)
         first = tail.view_error_log(parent, self.path)
         self.assertIs(tail.view_error_log(parent, self.path), first)
-        with mock.patch("qtedit.tail.QMessageBox.warning") as warn:
+        with mock.patch("rinca.tail.QMessageBox.warning") as warn:
             self.assertIsNone(tail.view_error_log(parent, os.path.join(self.tmp, "none.log")))
         warn.assert_called_once()
         first.close()

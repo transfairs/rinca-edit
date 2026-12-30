@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from pyside6_scintilla import colour_to_scintilla  # noqa: E402
 
-from qtedit import dialogs, prefs, scheme_editor, schemes  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import dialogs, prefs, scheme_editor, schemes  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -120,7 +120,7 @@ class ColorSchemeEditorTestCase(unittest.TestCase):
 
 class ColorSchemePanelTestCase(unittest.TestCase):
     def test_button_opens_the_editor(self):
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.prefs_dialog import PreferencesDialog
         dialog = PreferencesDialog(prefs=PrefSet())
         self.addCleanup(dialog.deleteLater)
         panel = dialog.panel("chrome://komodo/content/pref/pref-alllangfonts.xul")

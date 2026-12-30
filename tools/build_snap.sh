@@ -1,7 +1,7 @@
 #!/bin/sh
-# Pack the komodoedit-qt snap from a clean tree: the tracked files of
-# qtedit/ plus the staged Komodo data (tools/stage_komodo_data.py), so
-# snapcraft does not copy the virtualenvs. The snap lands in qtedit/.
+# Pack the rinca-edit snap from a clean tree: the tracked files of
+# rinca/ plus the staged Komodo data (tools/stage_komodo_data.py), so
+# snapcraft does not copy the virtualenvs. The snap lands in rinca/.
 set -e
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 OUT="$HERE/build-snap"

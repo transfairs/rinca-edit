@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit import find_in_files
-from qtedit.prefs import PrefSet
+from rinca import find_in_files
+from rinca.prefs import PrefSet
 
 
 class SizeLimitTestCase(unittest.TestCase):

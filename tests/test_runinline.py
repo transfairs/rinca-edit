@@ -15,8 +15,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from PySide6.QtCore import QCoreApplication  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import runinline  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import runinline  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -54,7 +54,7 @@ class FakeWindow:
 
 class RunInlineTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.prefs = PrefSet()
@@ -143,8 +143,8 @@ class RunInlineTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir, True)
         prefs = get_global_prefs()
@@ -157,10 +157,10 @@ class MainWindowTestCase(unittest.TestCase):
         self.window.show()
 
     def test_command_button_and_keys(self):
-        from qtedit import clipboard_manager, keybindings, toolbar
+        from rinca import clipboard_manager, keybindings, toolbar
         path = os.path.join(self.dir, "hello.py")
         with open(path, "w") as f:
-            f.write("print('hello from', 'qtedit')\n")
+            f.write("print('hello from', 'rinca')\n")
         self.window.open_file(path)
         commands = self.window._komodo_commands()
         self.assertTrue(commands[runinline.COMMAND].enabled())
@@ -169,7 +169,7 @@ class MainWindowTestCase(unittest.TestCase):
         hud = runinline.current_hud()
         self.addCleanup(lambda: runinline.current_hud() and runinline.current_hud().close())
         self.assertTrue(wait_for(lambda: not hud.running))
-        self.assertEqual(hud.text().strip(), "hello from qtedit")
+        self.assertEqual(hud.text().strip(), "hello from rinca")
         self.assertIn("Ctrl+Shift+V", keybindings.load("Default").active_keys(clipboard_manager.COMMAND_PASTE))
         self.assertTrue(commands[clipboard_manager.COMMAND_PASTE].enabled())
         commands[clipboard_manager.COMMAND_CLEAR].run()

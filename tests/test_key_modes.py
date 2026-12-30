@@ -4,8 +4,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from qtedit import key_modes
-from qtedit.editor import CodeEditor
+from rinca import key_modes
+from rinca.editor import CodeEditor
 
 _app = QApplication.instance() or QApplication([])
 

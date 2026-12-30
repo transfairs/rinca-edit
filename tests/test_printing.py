@@ -2,8 +2,8 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import printing
-from qtedit.editor import CodeEditor
+from rinca import printing
+from rinca.editor import CodeEditor
 
 _app = QApplication.instance() or QApplication([])
 

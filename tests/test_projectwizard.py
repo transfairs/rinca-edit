@@ -1,4 +1,4 @@
-"""Komodo IDE's project wizard (qtedit/projectwizard/): the frameworks,
+"""Komodo IDE's project wizard (rinca/projectwizard/): the frameworks,
 the creator's steps (with real git in scratch directories), the pages
 and their validation, on a stub window."""
 import json
@@ -11,10 +11,10 @@ from test_state_support import FakeState, StubWindow
 
 from PySide6.QtCore import Qt
 
-from qtedit.prefs import get_global_prefs
-from qtedit.projects import model as project_model
-from qtedit.projectwizard import creator, defaults, dialog
-from qtedit import projectwizard
+from rinca.prefs import get_global_prefs
+from rinca.projects import model as project_model
+from rinca.projectwizard import creator, defaults, dialog
+from rinca import projectwizard
 
 
 class DataTest(unittest.TestCase):
@@ -28,7 +28,7 @@ class DataTest(unittest.TestCase):
         self.assertEqual(dialog.associated_languages("HTML"), ["HTML", "HTML5", "JavaScript", "CSS", "SCSS", "Less"])
 
     def test_platform_new_until_the_date(self):
-        from qtedit.prefs import PrefSet
+        from rinca.prefs import PrefSet
         prefs = PrefSet()
         prefs.set("platform_not_new", "1609372800000")
         self.assertTrue(dialog.platform_is_new(prefs, now_ms=1600000000000))
@@ -387,7 +387,7 @@ class WizardTest(FakeState, unittest.TestCase):
 
 class DefaultsTest(unittest.TestCase):
     def test_projects_dir_default(self):
-        from qtedit.prefs import PrefSet
+        from rinca.prefs import PrefSet
         self.assertEqual(dialog.projects_dir(PrefSet()), os.path.join(os.path.expanduser("~"), "Workspace"))
 
 

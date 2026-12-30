@@ -1,7 +1,7 @@
-"""Copy the parts of the Komodo tree qtedit reads at run time
-(qtedit.paths.KOMODO_DATA) into a directory of their own, for an
-installed qtedit that has no checkout around it: the snap stages
-build-data/komodo and points QTEDIT_KOMODO_ROOT at it.
+"""Copy the parts of the Komodo tree Rinca Edit reads at run time
+(rinca.paths.KOMODO_DATA) into a directory of their own, for an
+installed Rinca Edit that has no checkout around it: the snap stages
+build-data/komodo and points RINCA_KOMODO_ROOT at it.
 
     python tools/stage_komodo_data.py [DEST]   (default: build-data/komodo)
 """
@@ -12,10 +12,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from qtedit.paths import KOMODO_DATA, REPO_ROOT  # noqa: E402
+from rinca.paths import KOMODO_DATA, REPO_ROOT  # noqa: E402
 
 # Build leftovers. (The add-ons' XUL, DTD and .properties files stay:
-# qtedit reads their menus and strings.)
+# Rinca Edit reads their menus and strings.)
 IGNORE = shutil.ignore_patterns(".consign", "*.pyc", "__pycache__", "Conscript")
 
 

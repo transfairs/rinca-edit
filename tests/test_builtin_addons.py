@@ -1,4 +1,4 @@
-"""The add-ons qtedit ships (qtedit/addons: Focus Mode, Track Changes,
+"""The add-ons Rinca Edit ships (rinca/addons: Focus Mode, Track Changes,
 .editorconfig Support, Komodo Spellchecker), the add-on API they use, and
 Editor > Save Options (save_cleanup.py)."""
 import json
@@ -12,10 +12,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMenu, QTabWidget  # noqa: E402
 
-from qtedit import addons, keybindings, prefs, prefs_panels, save_cleanup, toolbar  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.menus import Command  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import addons, keybindings, prefs, prefs_panels, save_cleanup, toolbar  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.menus import Command  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 from tests.test_addons import FakeWindow  # noqa: E402
 
@@ -195,7 +195,7 @@ class TrackChangesTestCase(_Base):
         self.assertEqual((old_range, new_range, old, new), ([1, 2], [1, 3], ["two"], ["TWO", "2b"]))
         self.assertIn("@@ -2,1 +2,2 @@\n-two\n+TWO\n+2b\n", self.tracker.patch(1))
         from unittest import mock
-        from qtedit import share
+        from rinca import share
         shared = []
         with mock.patch.dict(share.MODULES, {"t": share.ShareModule("t", "Test", lambda *a: shared.append(a))},
                              clear=True):
@@ -530,7 +530,7 @@ class SpellCheckTestCase(_Base):
 
     def test_command_and_menu_items(self):
         self.assertIn("cmd_checkSpelling", self.window.commands)
-        from qtedit.menus import load_context_menu, load_menus
+        from rinca.menus import load_context_menu, load_menus
         tools = next(m for m in load_menus() if m["id"] == "menu_tools")
         item = next(n for n in tools["children"] if n.get("command") == "cmd_checkSpelling")
         self.assertEqual((item["label"], item["package"]), ("Check Spelling...", "komodospellchecker"))
@@ -584,12 +584,12 @@ class SpellCheckTestCase(_Base):
         self.assertEqual(text_of(editor), "# grüße wrld\n")
 
     def test_ignore_all_and_personal_dictionary(self):
-        _editor, session = self.session("# qtedit foo qtedit foo\n")
-        self.assertEqual(session.find_next(), "qtedit")
+        _editor, session = self.session("# rinca foo rinca foo\n")
+        self.assertEqual(session.find_next(), "rinca")
         self.assertEqual(session.ignore_all(), "foo")
         self.assertEqual(session.add_to_dictionary(), None)
         session.personal.save()
-        self.assertIn("qtedit", self.checker.skipped_words)
+        self.assertIn("rinca", self.checker.skipped_words)
         reloaded = self.checker.PersonalDictionary(session.personal.path)
         self.assertTrue(reloaded.check("foo"))
 
@@ -641,17 +641,17 @@ class SpellCheckTestCase(_Base):
         from importlib import import_module
         dialogs = import_module(self.module.__name__.rsplit(".", 1)[0] + ".dialogs")
         personal = self.checker.PersonalDictionary(os.path.join(self.tmp, "p.dat"))
-        dialog = dialogs.PersonalDictionaryDialog(personal, "qtedit")
+        dialog = dialogs.PersonalDictionaryDialog(personal, "rinca")
         self.addCleanup(dialog.deleteLater)
         dialog.add_word()
         dialog.word_input.setText("Komodo")
         dialog.add_word()
         self.assertEqual([dialog.word_list.item(i).text() for i in range(dialog.word_list.count())],
-                         ["Komodo", "qtedit"])
+                         ["Komodo", "rinca"])
         dialog.word_input.setText("Scintilla")
         dialog.replace_word()  # Komodo, the selected word
-        dialog.word_list.setCurrentRow(0)  # qtedit, before Scintilla
-        self.assertEqual(dialog.word_list.currentItem().text(), "qtedit")
+        dialog.word_list.setCurrentRow(0)  # Rinca Edit, before Scintilla
+        self.assertEqual(dialog.word_list.currentItem().text(), "rinca")
         dialog.remove_word()
         self.assertEqual(self.checker.PersonalDictionary(personal.path).words, {"Scintilla"})
 

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import zipfile
 
-from qtedit.toolbox import model, operations as ops
+from rinca.toolbox import model, operations as ops
 
 
 def write_tool(folder, name, item_type="snippet", value="x"):

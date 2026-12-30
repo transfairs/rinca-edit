@@ -20,11 +20,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import dialogs, framework_tools, js_macros, macro_api, macros, snippets, tabstops  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.toolbox import model, operations  # noqa: E402
-from qtedit.tutorials import logic, markdown, meta  # noqa: E402
+from rinca import dialogs, framework_tools, js_macros, macro_api, macros, snippets, tabstops  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.toolbox import model, operations  # noqa: E402
+from rinca.tutorials import logic, markdown, meta  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 SCRATCH = tempfile.gettempdir()
@@ -87,7 +87,7 @@ class ToolsTestCase(unittest.TestCase):
         self.assertEqual({k[1] for k in kinds} - {"snippet", "macro", "command", "tutorial"}, set())
 
     def test_registered_in_komodos_order(self):
-        from qtedit import rails
+        from rinca import rails
         rails.ensure_registered()
         framework_tools.ensure_registered()
         names = [name for name, _label, _folder in operations.framework_tools()]
@@ -429,29 +429,29 @@ class CallbackTestCase(ShimTestCase):
         self.assertEqual(self.mapped, [("http://example.com", "/srv/www")])
 
     def test_browse_and_webbrowser(self):
-        with mock.patch("qtedit.preview.open_external") as external, \
-                mock.patch("qtedit.help_menu.open_url") as default:
+        with mock.patch("rinca.preview.open_external") as external, \
+                mock.patch("rinca.help_menu.open_url") as default:
             self.run_js("ko.browse.openUrlInDefaultBrowser('http://a/', '/usr/bin/firefox');"
                         "ko.browse.openUrlInDefaultBrowser('http://b/');")
         external.assert_called_once_with("http://a/", "/usr/bin/firefox")
         self.assertEqual(default.call_args[0][0], "http://b/")
-        with mock.patch("qtedit.preview.possible_browsers", return_value=[("/usr/bin/firefox", "firefox")]):
+        with mock.patch("rinca.preview.possible_browsers", return_value=[("/usr/bin/firefox", "firefox")]):
             self.assertTrue(self.run_js(
                 "var b = Cc['@activestate.com/koWebbrowser;1'].getService(Ci.koIWebbrowser);"
                 "return b.get_possible_browsers({}).join() == '/usr/bin/firefox';"))
 
     def test_remote_file_browser(self):
-        with mock.patch("qtedit.remote_ui.browse", return_value=["sftp://srv/var/www"]) as browse:
+        with mock.patch("rinca.remote_ui.browse", return_value=["sftp://srv/var/www"]) as browse:
             self.assertTrue(self.run_js(
                 "var r = ko.filepicker.remoteFileBrowser('', '', Ci.nsIFilePicker.modeGetFolder);"
                 "return r.file == 'sftp://srv/var/www' && r.server == 'srv'"
                 " && r.buttonStatus == Ci.nsIFilePicker.returnOK;"))
         self.assertEqual(browse.call_args[0][1], "folder")
-        with mock.patch("qtedit.remote_ui.browse", return_value=[]):
+        with mock.patch("rinca.remote_ui.browse", return_value=[]):
             self.assertTrue(self.run_js("return ko.filepicker.remoteFileBrowser().file === null;"))
 
     def test_debugger_listener(self):
-        from qtedit.debugger import listener
+        from rinca.debugger import listener
         self.prefs.set(listener.PORT_TYPE_PREF, "system")
         self.addCleanup(lambda: listener.listener().stop() if listener.listener().is_listening() else None)
         port = self.run_js("ko.dbg.listener.start(); return ko.dbg.listener.isListening()"
@@ -487,23 +487,23 @@ class DebuggingMacrosTestCase(ShimTestCase):
             self.run_js(item.value, item.name)
         self.assertIn("Configure Mapped URI", alert.call_args[0][1])
         self.prefs.set("mappedPaths", "http://localhost/##file:///var/www/")
-        with mock.patch("qtedit.preview.open_external") as external:
+        with mock.patch("rinca.preview.open_external") as external:
             self.run_js(item.value, item.name)
         external.assert_called_once_with("http://localhost/site/index.php?XDEBUG_SESSION_START=1",
                                          "/usr/bin/firefox")
         # No browser set: one is asked for.
         self.prefs.set("browser", "")
-        with mock.patch("qtedit.preview.possible_browsers", return_value=[("/usr/bin/chromium", "chromium")]), \
+        with mock.patch("rinca.preview.possible_browsers", return_value=[("/usr/bin/chromium", "chromium")]), \
                 mock.patch.object(js_macros.dialogs, "select_from_list", return_value=[0]) as select, \
-                mock.patch("qtedit.preview.open_external") as external:
+                mock.patch("rinca.preview.open_external") as external:
             self.run_js(item.value, item.name)
         self.assertTrue(select.call_args[1]["single"])
         external.assert_called_once_with("http://localhost/site/index.php?XDEBUG_SESSION_START=1",
                                          "/usr/bin/chromium")
-        with mock.patch("qtedit.preview.possible_browsers", return_value=[]), \
+        with mock.patch("rinca.preview.possible_browsers", return_value=[]), \
                 mock.patch.object(js_macros.dialogs, "select_from_list", return_value=None), \
                 mock.patch.object(js_macros.dialogs, "alert") as alert, \
-                mock.patch("qtedit.help_menu.open_url") as default:
+                mock.patch("rinca.help_menu.open_url") as default:
             self.run_js(item.value, item.name)
         self.assertIn("No browser chosen", alert.call_args[0][1])
         self.assertEqual(default.call_args[0][0], "http://localhost/site/index.php?XDEBUG_SESSION_START=1")
@@ -530,12 +530,12 @@ class DebuggingMacrosTestCase(ShimTestCase):
     def test_configure_mapped_uri_remote_and_cancelled(self):
         item = self.macro("WordPress", "Configure Mapped URI")
         with self.answering(["Remote", "Correct"]), \
-                mock.patch("qtedit.remote_ui.browse", return_value=["sftp://srv/var/www"]), \
+                mock.patch("rinca.remote_ui.browse", return_value=["sftp://srv/var/www"]), \
                 mock.patch.object(js_macros.dialogs, "prompt", return_value="https://example.com"):
             self.run_js(item.value, item.name)
         self.assertEqual(self.mapped, [("https://example.com", "sftp://srv/var/www")])
         # The remote browser cancelled, then Exit.
-        with self.answering(["Remote", "Exit"]), mock.patch("qtedit.remote_ui.browse", return_value=[]):
+        with self.answering(["Remote", "Exit"]), mock.patch("rinca.remote_ui.browse", return_value=[]):
             self.run_js(item.value, item.name)
         self.assertEqual(len(self.mapped), 1)
         self.assertIn("No file path selected", self.asked[1][0])
@@ -547,7 +547,7 @@ class DebuggingMacrosTestCase(ShimTestCase):
         self.assertEqual(len(self.mapped), 1)
 
     def test_generate_debug_config(self):
-        from qtedit.debugger import listener
+        from rinca.debugger import listener
         self.prefs.set(listener.PORT_TYPE_PREF, "system")
         self.addCleanup(lambda: listener.listener().stop() if listener.listener().is_listening() else None)
         item = self.macro("Laravel", "Generate Debug Config")
@@ -579,7 +579,7 @@ class DebuggingMacrosTestCase(ShimTestCase):
         self.assertFalse(js_macros._ACTIVE)
 
     def test_listener_failure_is_reported(self):
-        from qtedit.debugger import listener
+        from rinca.debugger import listener
         item = self.macro("Drupal", "Generate Debug Config")
         current = listener.listener()
         with mock.patch.object(current, "start", return_value=False), \
@@ -593,7 +593,7 @@ class DebuggingMacrosTestCase(ShimTestCase):
     def test_no_reference_or_type_errors(self):
         """Every macro of the five toolboxes runs to its end with all
         dialogs cancelled."""
-        from qtedit.debugger import listener
+        from rinca.debugger import listener
         self.prefs.set(listener.PORT_TYPE_PREF, "system")
         self.addCleanup(lambda: listener.listener().stop() if listener.listener().is_listening() else None)
         for name in COUNTS:
@@ -608,7 +608,7 @@ class DebuggingMacrosTestCase(ShimTestCase):
                         mock.patch.object(js_macros.dialogs, "select_from_list", return_value=None), \
                         mock.patch("PySide6.QtWidgets.QFileDialog.getOpenFileName", return_value=("", "")), \
                         mock.patch("PySide6.QtWidgets.QFileDialog.getExistingDirectory", return_value=""), \
-                        mock.patch("qtedit.help_menu.open_url"):
+                        mock.patch("rinca.help_menu.open_url"):
                     try:
                         self.run_js(item.value, item.name)
                     except macros.MacroError as exc:

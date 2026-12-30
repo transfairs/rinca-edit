@@ -1,0 +1,64 @@
+# Built by tools/build_flatpak.sh, which prepares build-flatpak/src (the
+# tracked files plus the staged Komodo data) and runs flatpak-builder.
+app-id: io.github.transfairs.RincaEdit
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: rinca
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  # an editor opens and saves files anywhere
+  - --filesystem=host
+  # remote server and AI keys in the Secret Service
+  - --talk-name=org.freedesktop.secrets
+  # the terminal, source code control and the tools rinca runs go to the
+  # host system (flatpak-spawn --host)
+  - --talk-name=org.freedesktop.Flatpak
+  # light/dark mode and the desktop's settings
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --env=QT_QPA_PLATFORMTHEME=xdgdesktopportal
+modules:
+  # Qt's network module (and everything built on it) links GSSAPI, which
+  # the runtime lacks
+  - name: krb5
+    subdir: src
+    buildsystem: autotools
+    config-opts: [--disable-static, --without-system-verto, --disable-rpath, --localstatedir=/var/lib]
+    cleanup: [/bin, /sbin, /include, /lib/pkgconfig, /share/man, /share/examples, /share/et, /var]
+    sources:
+      - type: archive
+        url: https://kerberos.org/dist/krb5/1.22/krb5-1.22.5.tar.gz
+        sha256: b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d
+  # pyenchant's library (Check Spelling); Hunspell and its dictionaries
+  # come with the runtime
+  - name: enchant
+    buildsystem: autotools
+    config-opts: [--disable-static, --with-hunspell, --without-aspell, --without-nuspell,
+                  --without-applespell, --without-voikko, --without-zemberek]
+    cleanup: [/include, /lib/pkgconfig, '*.la', /share/man, /bin]
+    sources:
+      - type: archive
+        url: https://github.com/rrthomas/enchant/releases/download/v2.8.22/enchant-2.8.22.tar.gz
+        sha256: f3e79415f72d9a164093fda774f38744549ce7ce8203e644e3034d858204b32d
+  - name: rinca
+    buildsystem: simple
+    build-options:
+      # pip fetches the dependencies' wheels
+      build-args: [--share=network]
+    build-commands:
+      - pip3 install --prefix=/app --no-cache-dir --no-warn-script-location --no-compile .
+      - mkdir -p /app/share/rinca && cp -a build-data/komodo /app/share/rinca/komodo
+      - install -Dm755 packaging/flatpak/rinca-launcher.sh /app/bin/rinca
+      - install -Dm755 packaging/flatpak/host-shim.sh /app/libexec/rinca/host-shim.sh
+      - install -Dm644 packaging/linux/io.github.transfairs.RincaEdit.desktop -t /app/share/applications
+      - install -Dm644 packaging/linux/io.github.transfairs.RincaEdit.metainfo.xml -t /app/share/metainfo
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 packaging/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.transfairs.RincaEdit.png; done
+      - install -Dm644 rinca/resources/app-icon.svg /app/share/icons/hicolor/scalable/apps/io.github.transfairs.RincaEdit.svg
+    sources:
+      - type: dir
+        path: ../../build-flatpak/src

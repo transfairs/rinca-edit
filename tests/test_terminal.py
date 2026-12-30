@@ -14,8 +14,8 @@ from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtGui import QColor  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.terminal import view as term_view  # noqa: E402
-from qtedit.terminal.pane import TerminalPane, insert_menu  # noqa: E402
+from rinca.terminal import view as term_view  # noqa: E402
+from rinca.terminal.pane import TerminalPane, insert_menu  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -62,7 +62,7 @@ class KeyBytesTestCase(unittest.TestCase):
 @unittest.skipUnless(POSIX and os.path.exists("/bin/sh"), "needs a POSIX shell")
 class TerminalViewTestCase(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp(prefix="qtedit-term-")
+        self.dir = tempfile.mkdtemp(prefix="rinca-term-")
         self.view = term_view.TerminalView(argv=["/bin/sh"], cwd=self.dir, env=SHELL_ENV)
         self.view.resize(640, 400)
         self.view.show()
@@ -136,7 +136,7 @@ class TerminalViewTestCase(unittest.TestCase):
 @unittest.skipUnless(POSIX and os.path.exists("/bin/sh"), "needs a POSIX shell")
 class TerminalPaneTestCase(unittest.TestCase):
     def test_tabs(self):
-        folder = tempfile.mkdtemp(prefix="qtedit-term-")
+        folder = tempfile.mkdtemp(prefix="rinca-term-")
         self.addCleanup(shutil.rmtree, folder, True)
         pane = TerminalPane(lambda: folder)
         first = pane.new_terminal(argv=["/bin/sh"])
@@ -164,8 +164,8 @@ class TerminalPaneTestCase(unittest.TestCase):
 @unittest.skipUnless(POSIX and os.path.exists("/bin/sh"), "needs a POSIX shell")
 class TerminalWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        self.tmp = tempfile.mkdtemp(prefix="qtedit-term-")
+        from rinca.main_window import MainWindow
+        self.tmp = tempfile.mkdtemp(prefix="rinca-term-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.path = os.path.join(self.tmp, "run.sh")
         with open(self.path, "w") as f:

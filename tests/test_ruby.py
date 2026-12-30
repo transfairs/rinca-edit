@@ -64,7 +64,7 @@ log = logging.getLogger("test")
 
 
 
-# qtedit: these tests were written against Komodo's ruby-1.8.cix. Any
+# Rinca Edit: these tests were written against Komodo's ruby-1.8.cix. Any
 # newer Ruby, or none at all, selects ruby-2.3.cix, whose blobs carry no
 # "require" imports (net/http does not pull in net/http/requests) and
 # differ in many details, so the stdlib is pinned to 1.8 here.

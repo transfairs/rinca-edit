@@ -9,8 +9,8 @@ from PySide6.QtCore import QMimeData, QPoint, Qt, QUrl  # noqa: E402
 from PySide6.QtGui import QDropEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import places_dnd  # noqa: E402
-from qtedit.prefs import PrefSet, get_global_prefs  # noqa: E402
+from rinca import places_dnd  # noqa: E402
+from rinca.prefs import PrefSet, get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -87,7 +87,7 @@ class LogicTestCase(unittest.TestCase):
 
 class WindowDropTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
         self.window = MainWindow()
@@ -110,7 +110,7 @@ class WindowDropTestCase(unittest.TestCase):
         os.makedirs(self.p("dst"))
         self.window.open_file(src)
         editor = self.window._editor()
-        with mock.patch("qtedit.dialogs.MessageDialog.ask", side_effect=AssertionError("asked")):
+        with mock.patch("rinca.dialogs.MessageDialog.ask", side_effect=AssertionError("asked")):
             self.assertTrue(self.window.places_drop([src], self.p("dst"), False))
         self.assertFalse(os.path.exists(src))
         self.assertEqual(editor.filepath, self.p("dst", "f.py"))
@@ -134,8 +134,8 @@ class WindowDropTestCase(unittest.TestCase):
 
     def test_copy_with_new_name(self):
         src = write(self.p("f.txt"), "one")
-        with mock.patch("qtedit.main_window.custom_buttons", return_value=places_dnd.COPY_WITH_NEW_NAME) as ask, \
-                mock.patch("qtedit.main_window.prompt", return_value="g.txt") as name:
+        with mock.patch("rinca.main_window.custom_buttons", return_value=places_dnd.COPY_WITH_NEW_NAME) as ask, \
+                mock.patch("rinca.main_window.prompt", return_value="g.txt") as name:
             self.assertTrue(self.window.places_drop([src], self.root, True))
         self.assertEqual(ask.call_args.args[1], "Save file f.txt with a new name, or overwrite?")
         self.assertEqual(name.call_args.args[:4], ("File f Copy.txt exists", "f Copy.txt",
@@ -149,7 +149,7 @@ class WindowDropTestCase(unittest.TestCase):
         os.makedirs(self.p("dst"))
         self.window.open_file(src)
         self.window._editor().insertText(0, "zero ")
-        with mock.patch("qtedit.main_window.yes_no", return_value="No") as ask:
+        with mock.patch("rinca.main_window.yes_no", return_value="No") as ask:
             self.assertFalse(self.window.places_drop([src], self.p("dst"), True))
         self.assertEqual(ask.call_args.args[1], f"The file {src} has unsaved changes. Copy without saving?")
         self.assertFalse(os.path.exists(self.p("dst", "f.txt")))

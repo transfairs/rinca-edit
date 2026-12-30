@@ -9,10 +9,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.lsp import protocol, servers  # noqa: E402
-from qtedit.lsp.client import client_capabilities  # noqa: E402
-from qtedit.lsp.manager import diagnostics_to_results  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.lsp import protocol, servers  # noqa: E402
+from rinca.lsp.client import client_capabilities  # noqa: E402
+from rinca.lsp.manager import diagnostics_to_results  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -90,7 +90,7 @@ class SnippetTestCase(unittest.TestCase):
         self.assertEqual(protocol.snippet_to_live_text("print()"), ("print()", False))
 
     def test_parsed_by_tabstops(self):
-        from qtedit import tabstops
+        from rinca import tabstops
         text, _ = protocol.snippet_to_live_text("function ${1:name}(${2:args}) {$0}")
         tree = tabstops.parse(text)
         self.assertEqual(len(tree.insertion_table), 3)

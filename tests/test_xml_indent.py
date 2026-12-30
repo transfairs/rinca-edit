@@ -3,7 +3,7 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit import prefs, xml_indent  # noqa: E402
+from rinca import prefs, xml_indent  # noqa: E402
 from tests.test_indentation import EditorKeysTestCase  # noqa: E402
 
 

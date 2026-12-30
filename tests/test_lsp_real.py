@@ -1,5 +1,5 @@
 """A real language server in the window: jedi-language-server, where it
-is installed (on PATH, or named by $QTEDIT_TEST_JEDI_LS)."""
+is installed (on PATH, or named by $RINCA_TEST_JEDI_LS)."""
 import os
 import shutil
 import tempfile
@@ -10,11 +10,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.lsp import servers  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.lsp import servers  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
-JEDI = os.environ.get("QTEDIT_TEST_JEDI_LS") or shutil.which("jedi-language-server")
+JEDI = os.environ.get("RINCA_TEST_JEDI_LS") or shutil.which("jedi-language-server")
 TEXT = '''import os
 
 
@@ -41,8 +41,8 @@ def wait_for(predicate, timeout=60):
 @unittest.skipUnless(JEDI and os.path.exists(JEDI), "jedi-language-server is not installed")
 class JediTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        self.tmp = tempfile.mkdtemp(prefix="qtedit-lsp-jedi-")
+        from rinca.main_window import MainWindow
+        self.tmp = tempfile.mkdtemp(prefix="rinca-lsp-jedi-")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         open(os.path.join(self.tmp, "pyproject.toml"), "w").close()
         self.path = os.path.join(self.tmp, "prog.py")
@@ -81,7 +81,7 @@ class JediTestCase(unittest.TestCase):
         self.assertIn("path", [i["label"] for i in items])
 
         contents = self.collect(manager.hover, self.editor, self.pos_of("double(21)", 2))[0]
-        from qtedit.lsp import protocol
+        from rinca.lsp import protocol
         self.assertIn("Twice the value", protocol.markup_to_text(contents))
 
         self.editor.gotoPos(self.pos_of("double(21)", 1))

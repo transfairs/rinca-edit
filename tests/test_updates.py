@@ -10,8 +10,8 @@ from unittest import mock
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import updates
-from qtedit.prefs import PrefSet
+from rinca import updates
+from rinca.prefs import PrefSet
 
 app = QApplication.instance() or QApplication([])
 
@@ -19,12 +19,12 @@ RELEASES = [
     {"tag_name": "v0.3.0-rc1", "prerelease": True, "html_url": "https://example.invalid/r/rc", "body": "rc",
      "assets": []},
     {"tag_name": "v0.2.0", "html_url": "https://example.invalid/r/0.2.0", "body": "# New\n\nThings.",
-     "assets": [{"name": "qtedit-0.2.0-x86_64.AppImage", "browser_download_url": "{url}/dl/app", "size": 6},
-                {"name": "qtedit-0.2.0-aarch64.AppImage", "browser_download_url": "{url}/dl/arm", "size": 6},
-                {"name": "qtedit-0.2.0-setup.exe", "browser_download_url": "{url}/dl/exe", "size": 6}]},
+     "assets": [{"name": "rinca-0.2.0-x86_64.AppImage", "browser_download_url": "{url}/dl/app", "size": 6},
+                {"name": "rinca-0.2.0-aarch64.AppImage", "browser_download_url": "{url}/dl/arm", "size": 6},
+                {"name": "rinca-0.2.0-setup.exe", "browser_download_url": "{url}/dl/exe", "size": 6}]},
     {"tag_name": "v0.4.0", "draft": True, "assets": []},
     {"tag_name": "nightly", "assets": []},
-    {"tag_name": "qtedit-v0.1.5", "html_url": "https://example.invalid/r/0.1.5", "assets": []},
+    {"tag_name": "rinca-v0.1.5", "html_url": "https://example.invalid/r/0.1.5", "assets": []},
 ]
 
 
@@ -34,7 +34,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.server.paths.append(self.path)
-        if self.path.startswith("/repos/owner/qtedit/releases"):
+        if self.path.startswith("/repos/owner/rinca/releases"):
             body = json.dumps(RELEASES).replace("{url}", self.server.url).encode()
         elif self.path.startswith("/dl/"):
             body = b"NEWAPP"
@@ -64,7 +64,7 @@ class ServerTestCase(unittest.TestCase):
 class VersionTestCase(unittest.TestCase):
     def test_parse(self):
         self.assertEqual(updates.parse_version("v1.2.0"), ((1, 2), True))
-        self.assertEqual(updates.parse_version("qtedit-v0.3"), ((0, 3), True))
+        self.assertEqual(updates.parse_version("rinca-v0.3"), ((0, 3), True))
         self.assertEqual(updates.parse_version("1.3rc1"), ((1, 3), False))
         self.assertIsNone(updates.parse_version("nightly"))
 
@@ -76,8 +76,8 @@ class VersionTestCase(unittest.TestCase):
         self.assertTrue(updates.is_newer("1.0", "1.0rc1"))
 
     def test_store_and_kind(self):
-        self.assertEqual(updates.store_managed({"SNAP": "/snap/qtedit/1"}, "/snap/qtedit/1/usr/bin/python3"), "Snap")
-        self.assertEqual(updates.store_managed({"FLATPAK_ID": "io.github.transfairs.qtedit"}), "Flatpak")
+        self.assertEqual(updates.store_managed({"SNAP": "/snap/rinca/1"}, "/snap/rinca/1/usr/bin/python3"), "Snap")
+        self.assertEqual(updates.store_managed({"FLATPAK_ID": "io.github.transfairs.RincaEdit"}), "Flatpak")
         # inherited from another Snap's or Flatpak's terminal (VS Code, say)
         self.assertIsNone(updates.store_managed({"SNAP": "/snap/code/1"}, "/home/me/.venv/bin/python"))
         self.assertIsNone(updates.store_managed({"FLATPAK_ID": "com.visualstudio.code"}))
@@ -91,7 +91,7 @@ class VersionTestCase(unittest.TestCase):
         prefs.set(updates.PREF_LAST_CHECK, 1e9 - 3600)
         self.assertFalse(updates.due(prefs, now=1e9, env={}))
         self.assertTrue(updates.due(prefs, now=1e9 + updates.INTERVAL, env={}))
-        self.assertFalse(updates.due(PrefSet(), now=1e9, env={"FLATPAK_ID": "io.github.transfairs.qtedit"}))
+        self.assertFalse(updates.due(PrefSet(), now=1e9, env={"FLATPAK_ID": "io.github.transfairs.RincaEdit"}))
         off = PrefSet()
         off.set(updates.PREF_ENABLED, False)
         self.assertFalse(updates.due(off, now=1e9, env={}))
@@ -105,28 +105,28 @@ class VersionTestCase(unittest.TestCase):
 
 class ReleasesTestCase(ServerTestCase):
     def test_newest_skips_drafts_and_odd_tags(self):
-        found = updates.releases("owner/qtedit", self.api)
-        self.assertEqual([r.tag for r in found], ["v0.3.0-rc1", "v0.2.0", "qtedit-v0.1.5"])
-        release = updates.newest("owner/qtedit", "0.1.5", api=self.api)
+        found = updates.releases("owner/rinca", self.api)
+        self.assertEqual([r.tag for r in found], ["v0.3.0-rc1", "v0.2.0", "rinca-v0.1.5"])
+        release = updates.newest("owner/rinca", "0.1.5", api=self.api)
         self.assertEqual((release.version, len(release.assets)), ("0.2.0", 3))
-        self.assertEqual(updates.newest("owner/qtedit", "0.1.5", prereleases=True, api=self.api).version,
+        self.assertEqual(updates.newest("owner/rinca", "0.1.5", prereleases=True, api=self.api).version,
                          "0.3.0-rc1")
-        self.assertIsNone(updates.newest("owner/qtedit", "0.2.0", api=self.api))
+        self.assertIsNone(updates.newest("owner/rinca", "0.2.0", api=self.api))
 
     def test_no_releases_yet(self):
         self.assertIsNone(updates.newest("owner/other", "0.0.1", api=self.api))
 
     def test_asset_choice(self):
-        release = updates.newest("owner/qtedit", "0.1", api=self.api)
-        self.assertEqual(updates.asset_for(release, "appimage", "x86_64").name, "qtedit-0.2.0-x86_64.AppImage")
-        self.assertEqual(updates.asset_for(release, "appimage", "aarch64").name, "qtedit-0.2.0-aarch64.AppImage")
-        self.assertEqual(updates.asset_for(release, "windows", "amd64").name, "qtedit-0.2.0-setup.exe")
+        release = updates.newest("owner/rinca", "0.1", api=self.api)
+        self.assertEqual(updates.asset_for(release, "appimage", "x86_64").name, "rinca-0.2.0-x86_64.AppImage")
+        self.assertEqual(updates.asset_for(release, "appimage", "aarch64").name, "rinca-0.2.0-aarch64.AppImage")
+        self.assertEqual(updates.asset_for(release, "windows", "amd64").name, "rinca-0.2.0-setup.exe")
         self.assertIsNone(updates.asset_for(release, "mac", "arm64"))
         self.assertIsNone(updates.asset_for(release, None))
 
     def test_download_and_replace_appimage(self):
-        release = updates.newest("owner/qtedit", "0.1", api=self.api)
-        running = os.path.join(self.tmp, "qtedit.AppImage")
+        release = updates.newest("owner/rinca", "0.1", api=self.api)
+        running = os.path.join(self.tmp, "rinca.AppImage")
         with open(running, "wb") as f:
             f.write(b"OLD")
         os.chmod(running, 0o755)
@@ -140,7 +140,7 @@ class ReleasesTestCase(ServerTestCase):
         with open(running + ".old", "rb") as f:
             self.assertEqual(f.read(), b"OLD")
         self.assertTrue(os.access(running, os.X_OK))
-        self.assertEqual(sorted(os.listdir(self.tmp)), ["qtedit.AppImage", "qtedit.AppImage.old"])
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["rinca.AppImage", "rinca.AppImage.old"])
 
 
 class FakeNotifier:
@@ -158,7 +158,7 @@ class ControllerTestCase(ServerTestCase):
         self.addCleanup(self._delete, window)
         window.notifier = FakeNotifier()
         prefs = PrefSet()
-        prefs.set(updates.PREF_REPOSITORY, "owner/qtedit")
+        prefs.set(updates.PREF_REPOSITORY, "owner/rinca")
         controller = updates.Updates(window, prefs, api=self.api)
         return controller, window, prefs
 
@@ -200,7 +200,7 @@ class ControllerTestCase(ServerTestCase):
 
     def test_dialog_installs_an_appimage(self):
         controller, window, prefs = self.controller()
-        running = os.path.join(self.tmp, "qtedit.AppImage")
+        running = os.path.join(self.tmp, "rinca.AppImage")
         with open(running, "wb") as f:
             f.write(b"OLD")
         with mock.patch.object(updates, "current_version", lambda: "0.1.0"), \
@@ -226,7 +226,7 @@ class ControllerTestCase(ServerTestCase):
         dialog.reject()
         app.processEvents()
         with mock.patch.object(updates, "store_managed", lambda env=None: "Snap"):
-            release = updates.newest("owner/qtedit", "0.1", api=self.api)
+            release = updates.newest("owner/rinca", "0.1", api=self.api)
             dialog = controller.show_dialog(release)
             self.assertIn("Snap", dialog.status.text())
             self.assertTrue(dialog.install_button.isHidden())
@@ -236,7 +236,7 @@ class ControllerTestCase(ServerTestCase):
 
 class RegisterTestCase(unittest.TestCase):
     def test_prefs_box(self):
-        from qtedit import prefs as prefs_module, prefs_panels
+        from rinca import prefs as prefs_module, prefs_panels
         updates.register()
         self.assertTrue(prefs_module.DEFAULT_PREFS[updates.PREF_ENABLED])
         self.assertIn(updates.PREF_ENABLED, prefs_panels.overlay_prefs() | prefs_panels.SUPPORTED_PREFS)
@@ -245,7 +245,7 @@ class RegisterTestCase(unittest.TestCase):
 class WindowTestCase(unittest.TestCase):
     def test_help_menu_entry(self):
         from PySide6.QtGui import QAction
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         window = MainWindow(restore=False)
         self.addCleanup(window.deleteLater)
         labels = [a.text().replace("&", "").split("\t")[0] for a in window.menuBar().findChildren(QAction)]

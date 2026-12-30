@@ -9,9 +9,9 @@ from PySide6.QtCore import QEvent, Qt  # noqa: E402
 from PySide6.QtGui import QKeyEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit import console_pane  # noqa: E402
-from qtedit.console_pane import ConsolePane  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import console_pane  # noqa: E402
+from rinca.console_pane import ConsolePane  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -120,13 +120,13 @@ class ConsoleTestCase(unittest.TestCase):
         self.assertEqual(self.rows(), [("<", "Console Cleared")])
 
     def test_log_messages(self):
-        logging.getLogger("qtedit.test").warning("careful")
-        logging.getLogger("qtedit.test").info("not shown")
-        self.assertEqual(self.rows(), [("wrn", "qtedit.test: careful")])
+        logging.getLogger("rinca.test").warning("careful")
+        logging.getLogger("rinca.test").info("not shown")
+        self.assertEqual(self.rows(), [("wrn", "rinca.test: careful")])
         later = ConsolePane(self.window, self.prefs)
         self.addCleanup(later.deleteLater)
         self.assertEqual(later.output.topLevelItem(later.output.topLevelItemCount() - 1).text(1),
-                         "qtedit.test: careful")
+                         "rinca.test: careful")
 
     def test_completions(self):
         self.pane.namespace["thing"] = type("Thing", (), {"alpha": 1, "beta": 2, "_hidden": 3})()

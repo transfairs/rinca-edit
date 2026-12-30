@@ -3,8 +3,8 @@ import tempfile
 import time
 import unittest
 
-from qtedit import autosave
-from qtedit.prefs import PrefSet
+from rinca import autosave
+from rinca.prefs import PrefSet
 
 
 class AutosaveTestCase(unittest.TestCase):

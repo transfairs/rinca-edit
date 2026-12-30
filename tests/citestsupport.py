@@ -1,10 +1,10 @@
 """Support for the codeintel3 test modules -- Python 3 port of
-src/codeintel/test2/citestsupport.py, targeting codeintel3 (qtedit's
+src/codeintel/test2/citestsupport.py, targeting codeintel3 (Rinca Edit's
 from-scratch Python-3 port of codeintel2) instead of the legacy codeintel2.
 
 Ported mechanically, not redesigned: citestsupport.py drives codeintel2
 entirely in-process (Manager/CitadelBuffer/EvalController/util calls, not
-the OOP wire protocol qtedit's real UI uses), and codeintel3's equivalents
+the OOP wire protocol Rinca Edit's real UI uses), and codeintel3's equivalents
 turned out to have near-identical method names/signatures at the same
 lines as the codeintel2 originals -- confirmed by direct comparison before
 starting this port, not assumed. What changed relative to the original:
@@ -51,7 +51,7 @@ from codeintel3.environment import SimplePrefsEnvironment
 # One per pytest-xdist worker (workers sharing a catalog database collide),
 # outside tests/: a worker removes its own while the others collect there.
 test_db_base_dir = join(tempfile.gettempdir(),
-                        "qtedit-tmp-db-base-dir" + ("-" + os.environ["PYTEST_XDIST_WORKER"]
+                        "rinca-tmp-db-base-dir" + ("-" + os.environ["PYTEST_XDIST_WORKER"]
                                                     if os.environ.get("PYTEST_XDIST_WORKER") else ""))
 
 
@@ -886,7 +886,7 @@ _xml_catalogs_initialized = False
 
 
 def init_xml_catalogs():
-    """XML/HTML completion needs the DTD and RELAX NG catalogs: qtedit
+    """XML/HTML completion needs the DTD and RELAX NG catalogs: Rinca Edit
     gives the codeintel driver Komodo's root catalog (koCatalog.py's
     komodo_catalog), so the tests use that too."""
     global _xml_catalogs_initialized

@@ -4,8 +4,8 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit.prefs import DocumentPrefStore, PrefSet
-from qtedit.projects import model as project_model
+from rinca.prefs import DocumentPrefStore, PrefSet
+from rinca.projects import model as project_model
 
 app = QApplication.instance() or QApplication([])
 
@@ -136,7 +136,7 @@ if __name__ == "__main__":
 
 class IndentationPrefsTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         self.root = PrefSet()
         self.editor = CodeEditor()
         self.prefs = PrefSet(self.root)
@@ -150,7 +150,7 @@ class IndentationPrefsTestCase(unittest.TestCase):
         return ed.useTabs(), ed.indent(), ed.tabWidth()
 
     def test_language_values_come_first_at_every_level(self):
-        from qtedit import indentation
+        from rinca import indentation
         project = PrefSet(self.root)
         doc = PrefSet(project)
         self.root.set("indentWidth", 4)

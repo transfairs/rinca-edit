@@ -2,7 +2,7 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit.defn_choice import DefinitionChoiceDialog
+from rinca.defn_choice import DefinitionChoiceDialog
 
 _app = QApplication.instance() or QApplication([])
 

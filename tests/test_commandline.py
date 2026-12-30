@@ -9,8 +9,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QEventLoop, QProcess, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import commandline, main_window  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
+from rinca import commandline, main_window  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -26,7 +26,7 @@ class ParseTestCase(unittest.TestCase):
 
     def test_exit_texts(self):
         self.assertIn("Usage:", commandline.parse(["-h"]).exit_text)
-        self.assertEqual(commandline.parse(["--version", "x"]).exit_text, f"qtedit {commandline.VERSION}\n")
+        self.assertEqual(commandline.parse(["--version", "x"]).exit_text, f"Rinca Edit {commandline.VERSION}\n")
         self.assertIn("<komodo-version>", commandline.parse(["-X"]).exit_text)
 
     def test_refused(self):
@@ -93,12 +93,12 @@ class SelectionTestCase(unittest.TestCase):
 
 
 class ServerTestCase(unittest.TestCase):
-    """The commandments pipe between two qtedits."""
+    """The commandments pipe between two Rinca Edit windows."""
 
     def test_round_trip(self):
-        """A second qtedit (its own process) hands over its lines and
+        """A second Rinca Edit (its own process) hands over its lines and
         learns that they arrived."""
-        name = f"qtedit-test-{os.getpid()}"
+        name = f"rinca-test-{os.getpid()}"
         server = commandline.CommandmentServer(name)
         self.addCleanup(server.close)
         self.assertTrue(server.is_listening())
@@ -108,7 +108,7 @@ class ServerTestCase(unittest.TestCase):
         client.setProgram(sys.executable)
         client.setArguments(["-c", (
             "import sys; from PySide6.QtCore import QCoreApplication; app = QCoreApplication([]); "
-            "from qtedit import commandline; "
+            "from rinca import commandline; "
             f"print(commandline.send_to_running({name!r}, ['new_window', 'open\\t/a']))")])
         loop = QEventLoop()
         client.finished.connect(loop.quit)
@@ -119,7 +119,7 @@ class ServerTestCase(unittest.TestCase):
         self.assertEqual(got, [["new_window", "open\t/a"]])
 
     def test_nobody_running(self):
-        self.assertFalse(commandline.send_to_running(f"qtedit-none-{os.getpid()}", ["open\t/a"], 200))
+        self.assertFalse(commandline.send_to_running(f"rinca-none-{os.getpid()}", ["open\t/a"], 200))
 
     def test_server_name_per_profile(self):
         self.assertEqual(commandline.server_name("/p/a"), commandline.server_name("/p/a"))
@@ -132,33 +132,33 @@ class DesktopFileTestCase(unittest.TestCase):
     working entry (a wrapper script too) left alone."""
 
     def test_written_kept_and_repaired(self):
-        from qtedit import __main__ as qtedit_main
+        from rinca import __main__ as rinca_main
         with tempfile.TemporaryDirectory() as data, mock.patch.dict(os.environ, {"XDG_DATA_HOME": data}):
-            path = os.path.join(data, "applications", f"{qtedit_main.DESKTOP_FILE_ID}.desktop")
-            qtedit_main._ensure_desktop_file()
+            path = os.path.join(data, "applications", f"{rinca_main.DESKTOP_FILE_ID}.desktop")
+            rinca_main._ensure_desktop_file()
             with open(path) as f:
-                self.assertIn(f"Exec={sys.executable} -m qtedit %f", f.read())
+                self.assertIn(f"Exec={sys.executable} -m rinca %f", f.read())
             wrapper = os.path.join(data, "run.sh")
             with open(wrapper, "w") as f:
                 f.write("#!/bin/sh\n")
             os.chmod(wrapper, 0o755)
             with open(path, "w") as f:
                 f.write(f"[Desktop Entry]\nExec={wrapper} %f\n")
-            qtedit_main._ensure_desktop_file()
+            rinca_main._ensure_desktop_file()
             with open(path) as f:
                 self.assertIn(f"Exec={wrapper} %f", f.read())
             os.remove(wrapper)
-            qtedit_main._ensure_desktop_file()
+            rinca_main._ensure_desktop_file()
             with open(path) as f:
-                self.assertIn(f"Exec={sys.executable} -m qtedit %f", f.read())
+                self.assertIn(f"Exec={sys.executable} -m rinca %f", f.read())
 
     def test_packages_bring_their_own(self):
-        from qtedit import __main__ as qtedit_main
-        self.assertEqual(qtedit_main.packaged_desktop_id({"QTEDIT_DESKTOP_ID": "a.b.c"}), "a.b.c")
-        self.assertEqual(qtedit_main.packaged_desktop_id({"FLATPAK_ID": "io.github.transfairs.qtedit"}),
-                         "io.github.transfairs.qtedit")
-        self.assertIsNone(qtedit_main.packaged_desktop_id({"FLATPAK_ID": "com.visualstudio.code"}))
-        self.assertIsNone(qtedit_main.packaged_desktop_id({}))
+        from rinca import __main__ as rinca_main
+        self.assertEqual(rinca_main.packaged_desktop_id({"RINCA_DESKTOP_ID": "a.b.c"}), "a.b.c")
+        self.assertEqual(rinca_main.packaged_desktop_id({"FLATPAK_ID": "io.github.transfairs.RincaEdit"}),
+                         "io.github.transfairs.RincaEdit")
+        self.assertIsNone(rinca_main.packaged_desktop_id({"FLATPAK_ID": "com.visualstudio.code"}))
+        self.assertIsNone(rinca_main.packaged_desktop_id({}))
 
 
 class OpenTestCase(unittest.TestCase):

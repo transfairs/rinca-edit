@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from pyside6_scintilla import colour_to_scintilla  # noqa: E402
 
-from qtedit import editor as editor_module, prefs, schemes  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import editor as editor_module, prefs, schemes  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

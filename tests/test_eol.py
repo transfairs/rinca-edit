@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 
-from qtedit import eol
+from rinca import eol
 
 
 def load_tests(loader, tests, ignore):
@@ -27,7 +27,7 @@ class EolTestCase(unittest.TestCase):
         self.assertEqual(eol.new_line_endings("", "CRLF", "CR"), eol.EOL_CR)
 
     def test_assign_empty_files_specified_eol(self):
-        from qtedit.prefs import PrefSet
+        from rinca.prefs import PrefSet
         global_prefs = PrefSet()
         global_prefs.set("endOfLine", "CR")
         global_prefs.set("assignEmptyFilesSpecifiedEOL", True)

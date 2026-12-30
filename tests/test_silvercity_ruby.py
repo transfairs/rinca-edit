@@ -1,10 +1,10 @@
-"""qtedit.SilverCity.ruby_lexer: LexRuby.cxx in Python. The expected
+"""rinca.SilverCity.ruby_lexer: LexRuby.cxx in Python. The expected
 styles are what Komodo's compiled SilverCity gives for the same text."""
 import unittest
 
-from qtedit import SilverCity
-from qtedit.SilverCity import Keywords
-from qtedit.SilverCity import ScintillaConstants as SC
+from rinca import SilverCity
+from rinca.SilverCity import Keywords
+from rinca.SilverCity import ScintillaConstants as SC
 
 
 def runs(text):

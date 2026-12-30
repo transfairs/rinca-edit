@@ -1,22 +1,22 @@
 #!/bin/sh
-# Build qtedit-<version>-x86_64.AppImage in qtedit/: a relocatable CPython
-# (python-build-standalone) with qtedit and its dependencies installed,
-# the Komodo data qtedit reads (tools/stage_komodo_data.py), a launcher,
+# Build RincaEdit-<version>-x86_64.AppImage here: a relocatable CPython
+# (python-build-standalone) with rinca and its dependencies installed,
+# the Komodo data rinca reads (tools/stage_komodo_data.py), a launcher,
 # the desktop entry and the icon, packed by appimagetool.
 #
 #   tools/build_appimage.sh
 #
 # The downloads (Python, appimagetool, the AppImage runtime) are pinned
 # and checked against their SHA-256 sums; they are kept in
-# $QTEDIT_BUILD_CACHE (default ~/.cache/qtedit-build). pip needs the
+# $RINCA_BUILD_CACHE (default ~/.cache/rinca-build). pip needs the
 # network for the dependencies' wheels. Like the snap, the AppImage is
 # built from the tracked files: commit first.
 set -e
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-CACHE=${QTEDIT_BUILD_CACHE:-$HOME/.cache/qtedit-build}
+CACHE=${RINCA_BUILD_CACHE:-$HOME/.cache/rinca-build}
 OUT="$HERE/build-appimage"
-APPDIR="$OUT/qtedit.AppDir"
-APP_ID=io.github.transfairs.qtedit
+APPDIR="$OUT/RincaEdit.AppDir"
+APP_ID=io.github.transfairs.RincaEdit
 ARCH=x86_64
 
 PY_RELEASE=20261215
@@ -71,11 +71,11 @@ cat > "$APPDIR/AppRun" <<EOF
 #!/bin/sh
 HERE=\$(dirname "\$(readlink -f "\$0")")
 unset PYTHONHOME PYTHONPATH PYTHONSTARTUP
-export QTEDIT_KOMODO_ROOT="\$HERE/usr/komodo"
-export QTEDIT_DESKTOP_ID=$APP_ID
+export RINCA_KOMODO_ROOT="\$HERE/usr/komodo"
+export RINCA_DESKTOP_ID=$APP_ID
 # compiled modules go to the user's cache, not into the read-only image
-export PYTHONPYCACHEPREFIX="\${XDG_CACHE_HOME:-\$HOME/.cache}/qtedit/pycache"
-exec "\$HERE/usr/python/bin/python3" -m qtedit "\$@"
+export PYTHONPYCACHEPREFIX="\${XDG_CACHE_HOME:-\$HOME/.cache}/rinca/pycache"
+exec "\$HERE/usr/python/bin/python3" -m rinca "\$@"
 EOF
 chmod +x "$APPDIR/AppRun"
 
@@ -86,11 +86,11 @@ install -Dm644 "$HERE/packaging/icons/256.png" "$APPDIR/$APP_ID.png"
 for s in 16 24 32 48 64 128 256 512; do
     install -Dm644 "$HERE/packaging/icons/$s.png" "$APPDIR/usr/share/icons/hicolor/${s}x${s}/apps/$APP_ID.png"
 done
-install -Dm644 "$HERE/qtedit/resources/app-icon.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
+install -Dm644 "$HERE/rinca/resources/app-icon.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 ln -sf "$APP_ID.png" "$APPDIR/.DirIcon"
 
 cd "$OUT"
 ARCH=$ARCH APPIMAGE_EXTRACT_AND_RUN=1 "$CACHE/appimagetool/$TOOL_FILE" --no-appstream \
     --runtime-file "$CACHE/runtime/$RUNTIME_FILE" \
-    "$APPDIR" "$HERE/qtedit-$VERSION-$ARCH.AppImage"
-echo "$HERE/qtedit-$VERSION-$ARCH.AppImage"
+    "$APPDIR" "$HERE/RincaEdit-$VERSION-$ARCH.AppImage"
+echo "$HERE/RincaEdit-$VERSION-$ARCH.AppImage"

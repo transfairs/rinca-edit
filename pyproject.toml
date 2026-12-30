@@ -1,7 +1,7 @@
 [project]
-name = "qtedit"
+name = "rinca-edit"
 version = "0.0.1"
-description = "Komodo Edit 12.10 rebuilt on Qt 6 (PySide6) and Scintilla"
+description = "A programmer's editor in the spirit of Komodo Edit, on Qt 6 (PySide6) and Scintilla"
 requires-python = ">=3.11"
 dependencies = [
     # pyside6-scintilla's str API (text as str, colours as QColor, byte
@@ -33,6 +33,10 @@ dependencies = [
     "anthropic>=2.25",
 ]
 
+[project.scripts]
+rinca = "rinca.__main__:main"
+rinca-edit = "rinca.__main__:main"
+
 [project.optional-dependencies]
 test = ["pytest>=8", "pyftpdlib>=1.5"]
 # tox's tools (tox.ini)
@@ -43,16 +47,16 @@ dev = ["pytest>=8", "pyftpdlib>=1.5", "coverage>=7.6", "flake8>=7.1", "pip-audit
 # das lokale tmp/-Verzeichnis (Codeintel-Testfixtures) zwei Top-Level-Pakete
 # und brach den editable install ab ("Multiple top-level packages
 # discovered").
-include = ["qtedit*"]
+include = ["rinca*"]
 
-# Everything under qtedit/ that is not Python: the codeintel3 catalogs and
+# Everything under rinca/ that is not Python: the codeintel3 catalogs and
 # Node.js sources, the support scripts, keybinding schemes, prefs UI
 # JSON, ... (directories without __init__.py too).
 [tool.setuptools.package-data]
-qtedit = ["**/*"]
+rinca = ["**/*"]
 
 [tool.setuptools.exclude-package-data]
-qtedit = ["**/__pycache__/*", "**/*.pyc"]
+rinca = ["**/__pycache__/*", "**/*.pyc"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -63,9 +67,9 @@ testpaths = ["tests"]
 python_classes = ["*TestCase"]
 
 [tool.coverage.run]
-source = ["qtedit"]
+source = ["rinca"]
 # Vendored code: codeintel3 (Komodo's codeintel2), SilverCity, the support scripts.
-omit = ["qtedit/codeintel3/*", "qtedit/SilverCity/*", "qtedit/support/*", "qtedit/tutorials/data/*"]
+omit = ["rinca/codeintel3/*", "rinca/SilverCity/*", "rinca/support/*", "rinca/tutorials/data/*"]
 
 [build-system]
 requires = ["setuptools>=68"]

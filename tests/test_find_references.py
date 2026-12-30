@@ -9,7 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit import addons, commando_scopes  # noqa: E402
+from rinca import addons, commando_scopes  # noqa: E402
 
 from tests.test_builtin_addons import _Base  # noqa: E402
 
@@ -174,7 +174,7 @@ class MainWindowTestCase(unittest.TestCase):
     def test_editor_context_menu(self):
         import tempfile
         from PySide6.QtCore import QPoint
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         window = MainWindow(restore=False)

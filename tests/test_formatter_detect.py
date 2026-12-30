@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from qtedit.formatters import detect, service
+from rinca.formatters import detect, service
 
 POSIX = not sys.platform.startswith("win")
 
@@ -23,7 +23,7 @@ sys.stdout.write("{name}:" + sys.stdin.read().upper())
 
 class DetectTestCase(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="qtedit-fmt-")
+        self.root = tempfile.mkdtemp(prefix="rinca-fmt-")
         self.addCleanup(shutil.rmtree, self.root, True)
         os.mkdir(os.path.join(self.root, ".git"))
         self.empty_path = os.path.join(self.root, "nobin")
@@ -154,13 +154,13 @@ class DetectTestCase(unittest.TestCase):
 
 
 def service_defaults():
-    from qtedit.formatters.defaults import DEFAULT_PREFS
+    from rinca.formatters.defaults import DEFAULT_PREFS
     return dict(DEFAULT_PREFS, indentWidth=4, useTabs=False)
 
 
 class RealToolsTestCase(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp(prefix="qtedit-fmt-")
+        self.root = tempfile.mkdtemp(prefix="rinca-fmt-")
         self.addCleanup(shutil.rmtree, self.root, True)
 
     def format(self, name, lang, text):

@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import language_guess, main_window  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import language_guess, main_window  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -89,7 +89,7 @@ class JavaScriptOrNodeTestCase(unittest.TestCase):
     BROWSER = 'document.title = "x";\nalert("hi");\n'
 
     def test_distinguish(self):
-        from qtedit.js_distinguisher import distinguish
+        from rinca.js_distinguisher import distinguish
         prefs = PrefSet()
         node = lambda: "/usr/bin/node"  # noqa: E731
         self.assertEqual(distinguish(self.NODE, prefs, node), "Node.js")
@@ -110,7 +110,7 @@ class JavaScriptOrNodeTestCase(unittest.TestCase):
         # A mode line decides by itself.
         self.assertEqual(language_guess.guess_language(
             "JavaScript", "// -*- mode: JavaScript -*-\n" + self.NODE, prefs), "JavaScript")
-        with mock.patch("qtedit.js_distinguisher.distinguish", side_effect=AssertionError):
+        with mock.patch("rinca.js_distinguisher.distinguish", side_effect=AssertionError):
             language_guess.guess_language("Python3", self.NODE, prefs)
 
 

@@ -5,9 +5,9 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import eol, lint, linters
-from qtedit.editor import CodeEditor
-from qtedit.prefs import PrefSet
+from rinca import eol, lint, linters
+from rinca.editor import CodeEditor
+from rinca.prefs import PrefSet
 
 app = QApplication.instance() or QApplication([])
 
@@ -176,7 +176,7 @@ class CommandLineLintersTestCase(unittest.TestCase):
         self.assertEqual(linters.jshint_argv(p, "JavaScript")[0], linters.JSHINT)
 
     def test_jshint_version_text(self):
-        from qtedit.prefs_panels import jshint_version_text
+        from rinca.prefs_panels import jshint_version_text
         self.assertEqual(jshint_version_text(linters.JSHINT), "Selected Version: 2.9.5")
         self.assertEqual(jshint_version_text("/nonexistent/jshint.js"), "No such file")
         self.assertEqual(jshint_version_text(""), "")
@@ -295,7 +295,7 @@ class CSSLintersTestCase(unittest.TestCase):
 
 class JSHintPrefsTestCase(unittest.TestCase):
     def test_panel(self):
-        from qtedit.prefs_panels import Panel, load_ui
+        from rinca.prefs_panels import Panel, load_ui
         url = next(u for u in load_ui()["panels"] if u.endswith("/pref-syntax-checking.xul"))
         panel = Panel(url)
         self.addCleanup(panel.deleteLater)

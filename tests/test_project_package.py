@@ -5,8 +5,8 @@ import tempfile
 import unittest
 import zipfile
 
-from qtedit import project_templates
-from qtedit.projects import model, package
+from rinca import project_templates
+from rinca.projects import model, package
 
 FLAT_KPF = """<?xml version="1.0" encoding="UTF-8"?>
 <project id="p1" kpf_version="4" name="old.kpf">

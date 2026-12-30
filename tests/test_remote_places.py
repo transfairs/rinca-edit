@@ -9,8 +9,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
-from qtedit import places, remote_places, remotefiles  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import places, remote_places, remotefiles  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -214,7 +214,7 @@ class RemotePlaceTestCase(unittest.TestCase):
         self.assertEqual(self.rows(), ["img", "about.html", "index.html", "style.css"])
 
     def test_open_remote_directory(self):
-        from qtedit import remote_ui
+        from rinca import remote_ui
         with mock.patch.object(remote_ui, "browse", return_value=[BASE + "/home/me/site"]) as browse:
             self.assertTrue(self.panel.open_remote_directory())
         self.assertEqual(browse.call_args.args[1], remote_ui.MODE_FOLDER)
@@ -226,7 +226,7 @@ class RemotePlaceTestCase(unittest.TestCase):
 
 class RemotePlaceWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.tmp = tempfile.TemporaryDirectory()
         self.connection = MemoryConnection(dict(FILES))
         self.window = MainWindow()
@@ -274,23 +274,23 @@ class RemotePlaceWindowTestCase(unittest.TestCase):
     def test_new_rename_delete(self):
         site = BASE + "/home/me/site"
         opened = []
-        with mock.patch("qtedit.main_window.QInputDialog.getText", return_value=("new.txt", True)), \
+        with mock.patch("rinca.main_window.QInputDialog.getText", return_value=("new.txt", True)), \
                 mock.patch.object(self.window, "open_file", side_effect=opened.append):
             self.assertEqual(self.window._remote_new_item(site, folder=False), site + "/new.txt")
         self.assertEqual(self.connection.files["/home/me/site/new.txt"], b"")
         self.assertEqual(opened, [site + "/new.txt"])
-        with mock.patch("qtedit.main_window.QInputDialog.getText", return_value=("docs", True)):
+        with mock.patch("rinca.main_window.QInputDialog.getText", return_value=("docs", True)):
             self.window._remote_new_item(site, folder=True)
         self.assertIsNone(self.connection.files["/home/me/site/docs"])
         self.assertIn("docs", [self.places.tree.model().index(r, 0, self.places.tree.rootIndex()).data()
                                for r in range(self.places.tree.model().rowCount(self.places.tree.rootIndex()))])
 
-        with mock.patch("qtedit.main_window.QInputDialog.getText", return_value=("renamed.txt", True)):
+        with mock.patch("rinca.main_window.QInputDialog.getText", return_value=("renamed.txt", True)):
             self.window._places_rename(site + "/new.txt")
         self.assertIn("/home/me/site/renamed.txt", self.connection.files)
         self.assertNotIn("/home/me/site/new.txt", self.connection.files)
 
-        with mock.patch("qtedit.main_window.QMessageBox.question",
+        with mock.patch("rinca.main_window.QMessageBox.question",
                         return_value=QMessageBox.StandardButton.Yes):
             self.window._places_delete(site + "/img")
         self.assertNotIn("/home/me/site/img", self.connection.files)
@@ -305,13 +305,13 @@ class RemotePlaceWindowTestCase(unittest.TestCase):
         self.assertEqual(files["/home/me/site/img/index.html"], b"<p>")
         self.assertIn("/home/me/site/index.html", files)
         # The name is taken now.
-        with mock.patch("qtedit.main_window.QMessageBox.warning") as warning:
+        with mock.patch("rinca.main_window.QMessageBox.warning") as warning:
             self.assertFalse(self.window.places_paste([site + "/img"]))
         self.assertIn("already exists", warning.call_args.args[2])
 
         # A folder can't go into itself; a cut one moves by renaming.
         self.window.places_copy([site + "/img"], copying=False)
-        with mock.patch("qtedit.main_window.QMessageBox.warning") as warning:
+        with mock.patch("rinca.main_window.QMessageBox.warning") as warning:
             self.assertFalse(self.window.places_paste([site + "/img"]))
         self.assertIn("into itself", warning.call_args.args[2])
         files["/home/me/site/sub"] = None
@@ -349,7 +349,7 @@ class RemotePlaceWindowTestCase(unittest.TestCase):
         site = BASE + "/home/me/site"
         self.connection.files["/home/me/site/other.html"] = b"<b>"
         with mock.patch.object(remotefiles, "service", return_value=self.places.remote_service), \
-                mock.patch("qtedit.diff_view.DiffWindow.show"):
+                mock.patch("rinca.diff_view.DiffWindow.show"):
             window = self.window.open_diff_window(site + "/index.html", site + "/other.html")
         self.assertIsNotNone(window)
         local = os.path.join(self.tmp.name, "x.html")
@@ -362,18 +362,18 @@ class RemotePlaceWindowTestCase(unittest.TestCase):
         self.assertEqual(shown, [(site + "/index.html", local)])
 
     def test_failure_is_reported(self):
-        with mock.patch("qtedit.main_window.QInputDialog.getText", return_value=("x", True)), \
+        with mock.patch("rinca.main_window.QInputDialog.getText", return_value=("x", True)), \
                 mock.patch.object(self.connection, "write",
                                   side_effect=remotefiles.RemoteError("Permission denied")), \
-                mock.patch("qtedit.main_window.QMessageBox.warning") as warning:
+                mock.patch("rinca.main_window.QMessageBox.warning") as warning:
             self.assertIsNone(self.window._remote_new_item(BASE + "/home/me/site", folder=False))
         self.assertIn("Permission denied", warning.call_args.args[2])
 
 
 class StartupTestCase(unittest.TestCase):
     def test_a_remote_place_is_opened_after_the_start(self):
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         old = prefs.get(places.PLACE_PREF)
         prefs.set(places.PLACE_PREF, BASE + "/home/me/site")

@@ -8,7 +8,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu, QWidget  # noqa: E402
 
-from qtedit.statusbar import Breadcrumbs, OverflowCrumb  # noqa: E402
+from rinca.statusbar import Breadcrumbs, OverflowCrumb  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -142,7 +142,7 @@ class CrumbMenuTestCase(unittest.TestCase):
         self.assertFalse(set(self.bar._crumbs) & set(old))
 
     def test_main_window(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         window = MainWindow(restore=False)
         try:
             crumbs = window.status_bar.breadcrumbs

@@ -1,4 +1,4 @@
-"""Perl, Ruby and RHTML code intelligence end to end: qtedit's
+"""Perl, Ruby and RHTML code intelligence end to end: Rinca Edit's
 CodeIntelClient against the real codeintel3 driver process, whose
 SilverCity lexes with the Python ports of LexPerl and LexRuby."""
 import os
@@ -6,7 +6,7 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit.main_window import MainWindow  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
 
 from test_codeintel_js import DriverBase  # noqa: E402
 

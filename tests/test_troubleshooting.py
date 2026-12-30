@@ -8,7 +8,7 @@ from unittest import mock
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from qtedit import menus, troubleshooting
+from rinca import menus, troubleshooting
 
 app = QApplication.instance() or QApplication([])
 
@@ -27,7 +27,7 @@ class FlagsTestCase(unittest.TestCase):
             patcher = mock.patch.object(troubleshooting, name, return_value=value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        patcher = mock.patch("qtedit.prefs._prefs_file_path",
+        patcher = mock.patch("rinca.prefs._prefs_file_path",
                              return_value=os.path.join(self.config, "prefs.json"))
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -132,7 +132,7 @@ class FlagsTestCase(unittest.TestCase):
 class WaitForPreviousTestCase(unittest.TestCase):
 
     def test_waits_without_ending_it(self):
-        """The old qtedit finishes on its own (os.kill(pid, 0) would end
+        """The old Rinca Edit finishes on its own (os.kill(pid, 0) would end
         it on Windows)."""
         proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1)"])
         try:

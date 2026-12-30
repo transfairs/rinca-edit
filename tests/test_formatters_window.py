@@ -15,9 +15,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from PySide6.QtCore import QCoreApplication, QEvent, QPoint  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit import keybindings, prefs_panels, toolbar  # noqa: E402
-from qtedit.formatters import prefs_ui, view as formatters  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import keybindings, prefs_panels, toolbar  # noqa: E402
+from rinca.formatters import prefs_ui, view as formatters  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -26,7 +26,7 @@ CSS_ID = "{d800c5d0-4d6e-4160-9d0b-a5b6437a640a}"
 
 class WindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.window = MainWindow(restore=False)
@@ -147,7 +147,7 @@ class KeyBindingTestCase(unittest.TestCase):
 
 class PrefsDialogTestCase(unittest.TestCase):
     def test_page_after_find(self):
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.prefs_dialog import PreferencesDialog
         formatters.ensure_registered()
         # Registered again: an earlier test may have registered the page
         # before Interactive Shell's (MainWindow registers it after).

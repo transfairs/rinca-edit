@@ -16,9 +16,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QDialog  # noqa: E402
 
-from qtedit import dbexplorer as dbx  # noqa: E402
-from qtedit.dbexplorer import backends, dialogs as dbx_dialogs, table_window  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import dbexplorer as dbx  # noqa: E402
+from rinca.dbexplorer import backends, dialogs as dbx_dialogs, table_window  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -60,7 +60,7 @@ class Base(unittest.TestCase):
         self.path = os.path.join(self.dir, "test.db")
         make_sqlite(self.path)
         self.prefs = PrefSet()
-        from qtedit import dialogs, server_passwords
+        from rinca import dialogs, server_passwords
         self.passwords = FakePasswords()
         for name in ("get", "set", "delete"):
             original = getattr(server_passwords, name)
@@ -442,7 +442,7 @@ class TableWindowTestCase(Base):
 
 class PaneTestCase(Base):
     def pane(self):
-        from qtedit.dbexplorer.pane import DatabasesPane
+        from rinca.dbexplorer.pane import DatabasesPane
         pane = DatabasesPane(self.prefs)
         self.addCleanup(pane.deleteLater)
         return pane
@@ -451,7 +451,7 @@ class PaneTestCase(Base):
         return [(i.data(0, 257), i.text(0)) for i in pane.items()]
 
     def test_tree(self):
-        from qtedit.dbexplorer import pane as pane_module
+        from rinca.dbexplorer import pane as pane_module
         uri = dbx.save_connection(self.prefs, self.sqlite_info())
         pane = self.pane()
         self.assertEqual(self.names(pane), [("connection", f"SQLite3:{self.path}")])
@@ -540,8 +540,8 @@ class PaneTestCase(Base):
 class MainWindowTestCase(Base):
     def setUp(self):
         super().setUp()
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         global_prefs = get_global_prefs()
         saved = global_prefs.get(dbx.MAIN_PREF, None)
         self.addCleanup(global_prefs.set, dbx.MAIN_PREF, saved if saved is not None else {})

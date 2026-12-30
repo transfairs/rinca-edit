@@ -15,7 +15,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 SCRATCH = tempfile.gettempdir()
 app = QApplication.instance() or QApplication([])
@@ -80,8 +80,8 @@ class FakeDevKit:
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self._saved_prefs = {}
         self.addCleanup(self._restore_prefs)
-        from qtedit.perldevkit import info as pdk_info
-        from qtedit.tcldevkit import info as tdk_info
+        from rinca.perldevkit import info as pdk_info
+        from rinca.tcldevkit import info as tdk_info
         saved = pdk_info.SEARCH_PATH
         pdk_info.SEARCH_PATH = []
         self.addCleanup(setattr, pdk_info, "SEARCH_PATH", saved)
@@ -94,7 +94,7 @@ class FakeDevKit:
     def install(self, name, tools, pai=False, on_path=True):
         """A fake installation <tmp>/<name> with bin/<tool> for each tool
         (and lib/pai); on PATH unless on_path is False."""
-        from qtedit.perldevkit import info as pdk_info
+        from rinca.perldevkit import info as pdk_info
         root = os.path.join(self.tmp, name)
         for tool in tools:
             make_tool(os.path.join(root, "bin", tool))

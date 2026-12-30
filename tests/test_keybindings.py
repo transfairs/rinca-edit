@@ -10,11 +10,11 @@ from PySide6.QtCore import QEvent, Qt  # noqa: E402
 from PySide6.QtGui import QKeyEvent, QKeySequence  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox  # noqa: E402
 
-from qtedit import keybindings, prefs  # noqa: E402
-from qtedit.key_prefs import event_to_label  # noqa: E402
-from qtedit.menus import Command, MenuBuilder  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca import keybindings, prefs  # noqa: E402
+from rinca.key_prefs import event_to_label  # noqa: E402
+from rinca.menus import Command, MenuBuilder  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -165,7 +165,7 @@ class KeysPanelTestCase(UserDirTestCase):
         self.editor.key_pressed("Ctrl+K")
         self.editor.key_pressed("S")
         self.assertEqual(self.editor.newkey.text(), "Ctrl+K, S")
-        with mock.patch("qtedit.prefs_panels.QInputDialog.getText", return_value=("Mine", True)):
+        with mock.patch("rinca.prefs_panels.QInputDialog.getText", return_value=("Mine", True)):
             self.editor.change.click()
         self.assertEqual(self.e["configurations"].currentText(), "Mine")
         self.assertTrue(self.e["deleteConfiguration"].isEnabled())
@@ -178,7 +178,7 @@ class KeysPanelTestCase(UserDirTestCase):
     def test_cancelled_name_changes_nothing(self):
         self.select("cmd_save")
         self.editor.key_pressed("F9")
-        with mock.patch("qtedit.prefs_panels.QInputDialog.getText", return_value=("", False)):
+        with mock.patch("rinca.prefs_panels.QInputDialog.getText", return_value=("", False)):
             self.editor.add.click()
         self.assertEqual(self.e["configurations"].currentText(), "Legacy")
         self.assertEqual(self.editor.bindings.active_keys("cmd_save"), ["Ctrl+S"])
@@ -196,7 +196,7 @@ class KeysPanelTestCase(UserDirTestCase):
         self.assertEqual(self.editor.currentkey.text(), "None")
         self.dialog.apply()
         self.assertEqual(keybindings.load("Mine").keys("cmd_save"), [])
-        with mock.patch("qtedit.prefs_panels.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes):
+        with mock.patch("rinca.prefs_panels.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes):
             self.e["deleteConfiguration"].click()
         self.assertNotIn("Mine", keybindings.scheme_names())
         self.assertNotEqual(self.e["configurations"].currentText(), "Mine")

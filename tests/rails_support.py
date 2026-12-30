@@ -20,7 +20,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 SCRATCH = tempfile.gettempdir()
 app = QApplication.instance() or QApplication([])
@@ -98,7 +98,7 @@ class FakeRails:
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.bin = os.path.join(self.tmp, "ruby", "bin")
         os.makedirs(self.bin)
-        from qtedit.rails import core
+        from rinca.rails import core
         saved = core.SEARCH_PATH
         core.SEARCH_PATH = [self.bin]
         self.addCleanup(setattr, core, "SEARCH_PATH", saved)

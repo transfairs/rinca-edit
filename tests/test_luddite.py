@@ -7,13 +7,13 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 
 import build_udl_lexers  # noqa: E402
-from qtedit.udl import lexers  # noqa: E402
-from qtedit.udl.lexres import find_lexres_for_language, parse_lexres  # noqa: E402
-from qtedit.udl.luddite import LudditeError, compile_udl  # noqa: E402
+from rinca.udl import lexers  # noqa: E402
+from rinca.udl.lexres import find_lexres_for_language, parse_lexres  # noqa: E402
+from rinca.udl.luddite import LudditeError, compile_udl  # noqa: E402
 
 
 class ShippedLexersTestCase(unittest.TestCase):
-    """qtedit/udl/lexers is what src/udl compiles to (byte for byte the
+    """rinca/udl/lexers is what src/udl compiles to (byte for byte the
     files Komodo's own build made with Python 2 luddite)."""
 
     def test_up_to_date(self):

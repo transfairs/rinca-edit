@@ -9,9 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from devkit_support import FakeDevKit  # noqa: E402
 
-from qtedit import prefs_panels  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.tcldevkit import info as tdk_info, launcher, prefs_ui  # noqa: E402
+from rinca import prefs_panels  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.tcldevkit import info as tdk_info, launcher, prefs_ui  # noqa: E402
 
 
 class InfoTestCase(FakeDevKit, unittest.TestCase):
@@ -81,7 +81,7 @@ class PrefsPageTestCase(FakeDevKit, unittest.TestCase):
         ui = prefs_panels.load_ui()
         languages = next(e for e in ui["tree"] if e.get("id") == "languagesItem")
         ids = [c["id"] for c in languages["children"]]
-        # No Tcl page in qtedit: after Ruby, where it would be.
+        # No Tcl page in Rinca Edit: after Ruby, where it would be.
         self.assertEqual(ids[ids.index("rubyItem") + 1], "TDKSettings")
         self.assertIsInstance(self.panel()[1], prefs_ui.TDKPrefsScript)
 

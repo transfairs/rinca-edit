@@ -16,8 +16,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QPoint  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.lsp import servers  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca.lsp import servers  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 FAKE_SERVER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lsp_fake_server.py")
@@ -36,8 +36,8 @@ def wait_for(predicate, timeout=20):
 
 class LspWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        self.tmp = tempfile.mkdtemp(prefix="qtedit-lsp-")
+        from rinca.main_window import MainWindow
+        self.tmp = tempfile.mkdtemp(prefix="rinca-lsp-")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.log = os.path.join(self.tmp, "server.log")
         self.prefs = get_global_prefs()
@@ -175,8 +175,8 @@ class LspWindowTestCase(unittest.TestCase):
 
     def test_hover(self):
         shown = []
-        with mock.patch("qtedit.lsp.ui.QToolTip.showText", lambda pos, html, w: shown.append(html)), \
-                mock.patch("qtedit.lsp.ui.QCursor.pos", lambda: QPoint(10, 10)):
+        with mock.patch("rinca.lsp.ui.QToolTip.showText", lambda pos, html, w: shown.append(html)), \
+                mock.patch("rinca.lsp.ui.QCursor.pos", lambda: QPoint(10, 10)):
             self.lsp.hover(self.editor, self.pos_of("greet", 2), QPoint(10, 10), "lint says hi")
             self.assertTrue(wait_for(lambda: shown))
         self.assertIn("greet", shown[0])
@@ -298,9 +298,9 @@ class LspWindowTestCase(unittest.TestCase):
 
 class MissingServerTestCase(unittest.TestCase):
     def test_hint_once_per_server(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         prefs = get_global_prefs()
-        tmp = tempfile.mkdtemp(prefix="qtedit-lsp-")
+        tmp = tempfile.mkdtemp(prefix="rinca-lsp-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         for name, value in (("lsp_enabled", True), (servers.PREF_SERVERS, [{
                 "id": "nope", "name": "Nope", "command": ["no-such-server-xyz"], "extensions": {".np": "np"},

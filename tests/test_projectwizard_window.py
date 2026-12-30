@@ -8,10 +8,10 @@ from unittest import mock
 
 from test_state_support import FakeState, app, settle
 
-from qtedit import environ, keybindings, projectwizard, toolbar
-from qtedit.prefs import get_global_prefs
-from qtedit.projects import model as project_model
-from qtedit.state import controller as ctl
+from rinca import environ, keybindings, projectwizard, toolbar
+from rinca.prefs import get_global_prefs
+from rinca.projects import model as project_model
+from rinca.state import controller as ctl
 
 ACTIVATED = '[activated-JSON]{"RT_HOME": "/runtime"}'
 
@@ -22,9 +22,9 @@ class WindowTest(FakeState, unittest.TestCase):
         get_global_prefs().set("projects-dir", os.path.join(self.tmp, "Workspace"))
         self.respond({"activate": {"stdout": ACTIVATED}, "scripts --output=json": {"stdout": "[]"},
                       "organizations --output=json": {"stdout": "[]"}, "auth --output=json": {"stdout": "{}"}})
-        from qtedit import scc_ui
+        from rinca import scc_ui
         scc_ui._warned = True
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.window = MainWindow(restore=False)
         self.addCleanup(self._close)
         self.window.resize(900, 600)

@@ -12,7 +12,7 @@ are Python 2, so instead of importing them this scans class headers and the
 attributes we need, evaluates the dict literals and resolves
 inheritance by class name.
 
-    python3 tools/extract_komodo_languages.py [KOMODO_SRC] > qtedit/skin/komodo12/languages.json
+    python3 tools/extract_komodo_languages.py [KOMODO_SRC] > rinca/skin/komodo12/languages.json
 """
 import ast
 import io

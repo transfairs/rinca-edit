@@ -5,8 +5,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.find_bar import (  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.find_bar import (  # noqa: E402
     CASE_IGNORE,
     CASE_MATCH,
     CASE_SMART,
@@ -89,8 +89,8 @@ class FindFrameTestCase(unittest.TestCase):
         self.assertEqual(self.editor.current_text(), "foo Foo foo\nbar foo\n")
 
     def test_mark_all_bookmarks_lines_and_closes_unless_pinned(self):
-        from qtedit.editor_commands import MARKNUM_BOOKMARK
-        from qtedit.prefs import get_global_prefs
+        from rinca.editor_commands import MARKNUM_BOOKMARK
+        from rinca.prefs import get_global_prefs
         self.frame.show_bar()
         self.frame._pattern.setText("bar")
         self.frame.mark_all()

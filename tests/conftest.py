@@ -1,7 +1,7 @@
 """Pytest bootstrap for the codeintel3 regression suite.
 
 `codeintel3` (and its siblings SilverCity/langinfo/styles) are only
-importable as top-level packages once `qtedit/qtedit/` is on sys.path --
+importable as top-level packages once `rinca/` is on sys.path --
 the same trick `codeintel3/oop_driver_main.py` uses for the real subprocess
 launch (see that file's docstring). Done here, once, so every test module
 under `tests/` can just `from codeintel3.manager import Manager` etc.
@@ -16,33 +16,33 @@ from pathlib import Path
 
 # Qt's config, data and cache locations (prefs.json, autosave backups, ...)
 # in a scratch directory, never the user's own.
-_XDG_DIR = tempfile.mkdtemp(prefix="qtedit-tests-")
+_XDG_DIR = tempfile.mkdtemp(prefix="rinca-tests-")
 atexit.register(shutil.rmtree, _XDG_DIR, ignore_errors=True)
 for _name in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"):
     os.environ[_name] = os.path.join(_XDG_DIR, _name.lower())
-# Qt reads those only on Linux: elsewhere qtedit's own override
+# Qt reads those only on Linux: elsewhere Rinca Edit's own override
 # (userdata.ENV) keeps the profile in the scratch directory.
 if not sys.platform.startswith("linux"):
-    os.environ["QTEDIT_USERDATADIR"] = os.path.join(_XDG_DIR, "userdata")
+    os.environ["RINCA_USERDATADIR"] = os.path.join(_XDG_DIR, "userdata")
 
 # Language servers installed on the machine (pyright, rust-analyzer...)
 # would start for the files tests open: off unless a test turns them on.
-from qtedit import prefs as _lsp_prefs  # noqa: E402
+from rinca import prefs as _lsp_prefs  # noqa: E402
 _lsp_prefs.DEFAULT_PREFS["lsp_enabled"] = False
 # A project environment found next to a test's files would change PATH for
 # the tests after it: off unless a test turns it on.
 _lsp_prefs.DEFAULT_PREFS["projectEnvironmentEnabled"] = False
 # The integrated terminal runs /bin/sh, not the user's shell and its rc files.
-from qtedit.terminal import pane as _terminal_pane  # noqa: E402
+from rinca.terminal import pane as _terminal_pane  # noqa: E402
 _terminal_pane.DEFAULT_ARGV = ["/bin/sh"] if os.path.exists("/bin/sh") else None
 # The SSH host list never reads the user's SSH client configuration.
-from qtedit import remote_dev as _remote_dev  # noqa: E402
+from rinca import remote_dev as _remote_dev  # noqa: E402
 _remote_dev.SSH_CONFIG = os.devnull
 
 # The tests build their text with "\n": the new-file EOL is LF for them on
-# Windows too, where Komodo's (and qtedit's) default is CRLF.
+# Windows too, where Komodo's (and Rinca Edit's) default is CRLF.
 if sys.platform.startswith("win"):
-    from qtedit import prefs as _prefs
+    from rinca import prefs as _prefs
     _prefs.DEFAULT_PREFS["endOfLine"] = "LF"
 
     # Windows deletes no directory a QFileSystemWatcher still watches, and
@@ -79,7 +79,7 @@ def _local_create_connection(address, *args, **kwargs):
 
 _socket.create_connection = _local_create_connection
 
-# Server passwords never reach the user's keyring: qtedits started by a
+# Server passwords never reach the user's keyring: Rinca Edit windows started by a
 # test get none (the null backend), this process one in memory.
 os.environ["PYTHON_KEYRING_BACKEND"] = "keyring.backends.null.Keyring"
 try:
@@ -108,19 +108,19 @@ else:
 
     keyring.set_keyring(MemoryKeyring())
 
-_QTEDIT_PKG_DIR = Path(__file__).resolve().parent.parent / "qtedit"
-if str(_QTEDIT_PKG_DIR) not in sys.path:
-    sys.path.insert(0, str(_QTEDIT_PKG_DIR))
+_RINCA_PKG_DIR = Path(__file__).resolve().parent.parent / "rinca"
+if str(_RINCA_PKG_DIR) not in sys.path:
+    sys.path.insert(0, str(_RINCA_PKG_DIR))
 
 # The tests are written against Komodo's Linux keybinding schemes and key
 # names; test_keybinding_schemes covers the Windows and macOS ones.
-from qtedit import keybindings as _keybindings, menus as _menus  # noqa: E402
+from rinca import keybindings as _keybindings, menus as _menus  # noqa: E402
 _keybindings.SYSTEM_SCHEME_DIR = _keybindings.SYSTEM_SCHEME_DIRS["linux"]
 _menus.MAC_KEYS = False
 
 # citestsupport.test_db_base_dir: one per pytest-xdist worker, in the temp dir.
 _WORKER = os.environ.get("PYTEST_XDIST_WORKER")
-TEST_DB_BASE_DIR = Path(tempfile.gettempdir()) / ("qtedit-tmp-db-base-dir" + ("-" + _WORKER if _WORKER else ""))
+TEST_DB_BASE_DIR = Path(tempfile.gettempdir()) / ("rinca-tmp-db-base-dir" + ("-" + _WORKER if _WORKER else ""))
 
 
 def pytest_configure(config):
@@ -136,8 +136,8 @@ if sys.platform.startswith("win"):
 
     def _lf_open(file, mode="r", *args, **kwargs):
         """open() for the test modules: text written as they spell it
-        ("\n"), not as CRLF; files qtedit then loads have LF lines like on
-        Linux. qtedit's own open() stays the platform's."""
+        ("\n"), not as CRLF; files Rinca Edit then loads have LF lines like on
+        Linux. Rinca Edit's own open() stays the platform's."""
         if "b" not in mode and any(m in mode for m in "wax") and len(args) < 4 and "newline" not in kwargs:
             kwargs["newline"] = "\n"
         return builtins.open(file, mode, *args, **kwargs)

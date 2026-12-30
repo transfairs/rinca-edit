@@ -4,7 +4,7 @@ import tempfile
 import textwrap
 import unittest
 
-from qtedit import remote_dev
+from rinca import remote_dev
 
 
 def write(path, text=""):
@@ -47,7 +47,7 @@ class SshTestCase(unittest.TestCase):
         self.assertIsNone(remote_dev.ssh_target_of_uri("/local/x"))
 
     def test_servers(self):
-        from qtedit.remotefiles import ServerInfo
+        from rinca.remotefiles import ServerInfo
         servers = [ServerInfo(protocol="SFTP", alias="prod", hostname="p.example", username="me", path="/srv"),
                    ServerInfo(protocol="FTP", alias="old", hostname="ftp.example")]
         self.assertEqual(remote_dev.server_hosts(servers), [("prod", "me@p.example", None, "/srv")])

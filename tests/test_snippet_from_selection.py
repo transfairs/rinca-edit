@@ -7,8 +7,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit.snippets import ANCHOR_MARKER, CURRENTPOS_MARKER  # noqa: E402
-from qtedit.toolbox import model  # noqa: E402
+from rinca.snippets import ANCHOR_MARKER, CURRENTPOS_MARKER  # noqa: E402
+from rinca.toolbox import model  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -45,7 +45,7 @@ class ModelTestCase(unittest.TestCase):
 
 class WindowTestCase(unittest.TestCase):
     def test_command(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         window = MainWindow()
         try:
             command = window._komodo_commands()["cmd_makeSnippetFromSelection"]

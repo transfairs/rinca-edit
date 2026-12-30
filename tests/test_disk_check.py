@@ -7,10 +7,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
 
-from qtedit import disk_check  # noqa: E402
-from qtedit.editor import CodeEditor  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.dialogs import SelectFromListDialog, alert, select_from_list  # noqa: E402
+from rinca import disk_check  # noqa: E402
+from rinca.editor import CodeEditor  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.dialogs import SelectFromListDialog, alert, select_from_list  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -92,7 +92,7 @@ class RemoteClassifyTestCase(unittest.TestCase):
 
     def setUp(self):
         from unittest import mock
-        from qtedit import remotefiles
+        from rinca import remotefiles
         self.stats = {}
 
         self.threads = []
@@ -120,7 +120,7 @@ class RemoteClassifyTestCase(unittest.TestCase):
         self.editor.filepath = "sftp://host/x.txt"
 
     def info(self, mtime, size=3):
-        from qtedit.remotefiles import RemoteInfo
+        from rinca.remotefiles import RemoteInfo
         return RemoteInfo(name="x.txt", path="/x.txt", mtime=mtime, size=size)
 
     def test_off_by_default(self):
@@ -173,7 +173,7 @@ class RemoteClassifyTestCase(unittest.TestCase):
         self.assertFalse(stats.start([self.editor.filepath]))  # one look at a time
         self.wait_for_stats(stats)
         self.assertEqual(finished, [1])
-        self.assertEqual(self.threads, ["qtedit-remote-stats"])
+        self.assertEqual(self.threads, ["rinca-remote-stats"])
         self.assertTrue(stats.differs([self.editor]))
         self.assertEqual(disk_check.classify([self.editor], True, stats), ([self.editor], [], []))
         self.assertFalse(stats.differs([self.editor]))
@@ -185,7 +185,7 @@ class RemoteClassifyTestCase(unittest.TestCase):
         self.addCleanup(stats.deleteLater)
         stats.start([self.editor.filepath])
         self.wait_for_stats(stats)
-        # Saved since: the look is older than the file qtedit wrote.
+        # Saved since: the look is older than the file Rinca Edit wrote.
         self.stats["sftp://host/x.txt"] = self.info(3)
         disk_check.note_disk_state(self.editor, True)
         self.assertFalse(stats.differs([self.editor]))

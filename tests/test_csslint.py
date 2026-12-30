@@ -5,9 +5,9 @@
 
 """Test some CSS-specific codeintel handling.
 
-Ported from src/codeintel/test2/test_csslint.py to run against qtedit's
-port of codeintel2's css_linter (qtedit/codeintel3/css_linter.py, over
-the LexCSS port in qtedit/SilverCity/css_lexer.py). Changes: the import
+Ported from src/codeintel/test2/test_csslint.py to run against Rinca Edit's
+port of codeintel2's css_linter (rinca/codeintel3/css_linter.py, over
+the LexCSS port in rinca/SilverCity/css_lexer.py). Changes: the import
 block, a plain TestCase instead of CodeIntelTestCase (no codeintel
 manager is needed), the test files' paths in the source tree,
 os.path.walk -> os.walk, print statements and the Python 2 str/unicode
@@ -23,10 +23,10 @@ import glob
 import unittest
 import logging
 
-from qtedit.codeintel3.util import indent, dedent, banner, markup_text, \
+from rinca.codeintel3.util import indent, dedent, banner, markup_text, \
                             unmark_text, CompareNPunctLast
 from tests.testlib import TestError, TestSkipped, TestFailed, tag
-from qtedit.codeintel3.css_linter import CSSLinter
+from rinca.codeintel3.css_linter import CSSLinter
 
 _SRC_DIR = join(dirname(dirname(dirname(abspath(__file__)))), "src")
 

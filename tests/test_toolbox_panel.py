@@ -9,9 +9,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.toolbox import model, operations as ops  # noqa: E402
-from qtedit.toolbox.tree_model import KIND_ROLE, PATH_ROLE  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.toolbox import model, operations as ops  # noqa: E402
+from rinca.toolbox.tree_model import KIND_ROLE, PATH_ROLE  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -104,7 +104,7 @@ class ToolboxPanelTestCase(unittest.TestCase):
     def test_new_rename_delete(self):
         path = self.window.toolbox_new(self.root, ops.TOOLBAR, ask_name=lambda _t: "Bar")
         self.assertEqual(ops.container_type(path), ops.TOOLBAR)
-        with mock.patch("qtedit.main_window.alert") as alert:
+        with mock.patch("rinca.main_window.alert") as alert:
             self.assertIsNone(self.window.toolbox_new(self.menu_dir, ops.MENU, ask_name=lambda _t: "x"))
         alert.assert_called_once()
         new = self.window.toolbox_rename(self.tool, ask=lambda old: "Beta")
@@ -130,7 +130,7 @@ class ToolboxPanelTestCase(unittest.TestCase):
         target = ops.create_container(self.root, "Imported")
         self.assertTrue(self.window.toolbox_import(target, "files", ask=lambda: [archive + ".zip"]))
         self.assertTrue(os.path.exists(os.path.join(target, "Zeta_folder", "Alpha snippet.komodotool")))
-        with mock.patch("qtedit.main_window.alert") as alert:
+        with mock.patch("rinca.main_window.alert") as alert:
             self.assertFalse(self.window.toolbox_import(target, "package", ask=lambda: archive + ".zip"))
         alert.assert_called_once()
         # cmd_toolboxExportPackage
@@ -157,7 +157,7 @@ class ToolboxPanelTestCase(unittest.TestCase):
 
             def deleteLater(self):
                 pass
-        with mock.patch("qtedit.main_window.ToolPropertiesDialog", Dialog):
+        with mock.patch("rinca.main_window.ToolPropertiesDialog", Dialog):
             self.assertTrue(self.window.toolbox_properties(index))
         self.assertEqual(ops.folder_data(self.menu_dir)["priority"], 7)
         self.assertEqual(ops.folder_data(self.menu_dir)["accesskey"], "C")

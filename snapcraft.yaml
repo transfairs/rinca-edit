@@ -1,26 +1,25 @@
-name: komodoedit-qt
+name: rinca-edit
 version: '0.0.1'
-summary: KomodoEdit Qt/PySide6 frontend (MVP)
+summary: Picks up where Komodo Edit left off
 description: |
-  Native Qt/PySide6 rewrite of the KomodoEdit UI, reusing the
-  Scintilla-based editing model and Komodo's code intelligence (ported to
-  Python 3 as codeintel3).
+  Missed Komodo Edit? Rinca Edit is its successor, rebuilt on Qt 6 and
+  Python 3. Your color schemes, key bindings, toolbox and macros come
+  along, and your fingers will find everything where they left it.
 
 # Build with tools/build_snap.sh: it packs from a clean copy of the
 # tracked files plus build-data/komodo, the parts of the Komodo tree
-# qtedit reads (tools/stage_komodo_data.py), instead of this directory
+# rinca reads (tools/stage_komodo_data.py), instead of this directory
 # with its virtualenvs.
 
 base: core24
 confinement: devmode
 grade: devel
-# The real Komodo app icon, from the staged Komodo data (see
-# main_window.py's APP_ICON_PATH).
-icon: build-data/komodo/src/main/komodo128.edit.png
+# The program icon (tools/make_icons.py).
+icon: packaging/icons/256.png
 
 apps:
-  komodoedit-qt:
-    command: bin/qtedit
+  rinca-edit:
+    command: bin/rinca
     extensions: [gnome]
     plugs:
       # The gnome extension should wire most of this up already; being
@@ -41,11 +40,11 @@ apps:
       QT_WAYLAND_DECORATION: adwaita
       QT_QPA_PLATFORMTHEME: gtk3
       # Komodo's skins, icons, UDL lexers, catalogs, add-ons, ... (the
-      # komodo-data part; qtedit/paths.py).
-      QTEDIT_KOMODO_ROOT: $SNAP/komodo
+      # komodo-data part; rinca/paths.py).
+      RINCA_KOMODO_ROOT: $SNAP/komodo
 
 parts:
-  qtedit:
+  rinca:
     plugin: python
     source: .
     python-requirements:
@@ -66,12 +65,12 @@ parts:
     override-build: |
       craftctl default
       install -Dm755 "$CRAFT_PART_INSTALL/bin/python3" \
-        "$CRAFT_PART_INSTALL/bin/qtedit-python3" 2>/dev/null || true
-      cat > "$CRAFT_PART_INSTALL/bin/qtedit" <<'EOF'
+        "$CRAFT_PART_INSTALL/bin/rinca-python3" 2>/dev/null || true
+      cat > "$CRAFT_PART_INSTALL/bin/rinca" <<'EOF'
       #!/bin/sh
-      exec "$SNAP/bin/python3" -m qtedit "$@"
+      exec "$SNAP/bin/python3" -m rinca "$@"
       EOF
-      chmod +x "$CRAFT_PART_INSTALL/bin/qtedit"
+      chmod +x "$CRAFT_PART_INSTALL/bin/rinca"
   komodo-data:
     plugin: dump
     source: build-data/komodo

@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 
-from qtedit.toolbox import model
+from rinca.toolbox import model
 
 KTF = """<!--
 komodo tool: HTML 5

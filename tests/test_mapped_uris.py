@@ -8,10 +8,10 @@ from PySide6.QtCore import QMimeData, QPoint, Qt, QUrl  # noqa: E402
 from PySide6.QtGui import QDropEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
 
-from qtedit import mapped_uris  # noqa: E402
-from qtedit.mapped_uris import MappedEditor  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.prefs_dialog import PreferencesDialog  # noqa: E402
+from rinca import mapped_uris  # noqa: E402
+from rinca.mapped_uris import MappedEditor  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.prefs_dialog import PreferencesDialog  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -120,7 +120,7 @@ class PathMapDialogTestCase(unittest.TestCase):
 class EditorDropTestCase(unittest.TestCase):
     def test_dropped_file_reaches_the_window(self):
         from PySide6.QtWidgets import QMainWindow
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
 
         class Window(QMainWindow):
             dropped = []
@@ -148,11 +148,11 @@ class UrlActionTestCase(unittest.TestCase):
         prefs = PrefSet()
         prefs.set("donotask_dragdrop_uri", True)
         prefs.set("donotask_action_dragdrop_uri", "Drop as Text")
-        with mock.patch("qtedit.dialogs.MessageDialog.ask", side_effect=AssertionError("asked")):
+        with mock.patch("rinca.dialogs.MessageDialog.ask", side_effect=AssertionError("asked")):
             self.assertEqual(mapped_uris.ask_url_action(None, prefs), "text")
 
     def test_dont_ask_stores_the_answer(self):
-        from qtedit.dialogs import MessageDialog
+        from rinca.dialogs import MessageDialog
         prefs = PrefSet()
         seen = {}
 
@@ -172,13 +172,13 @@ class UrlActionTestCase(unittest.TestCase):
         self.assertEqual(prefs.get("donotask_action_dragdrop_uri"), "View Source")
 
     def test_cancel(self):
-        with mock.patch("qtedit.dialogs.MessageDialog.ask", return_value="Cancel"):
+        with mock.patch("rinca.dialogs.MessageDialog.ask", return_value="Cancel"):
             self.assertIsNone(mapped_uris.ask_url_action(None, PrefSet()))
 
 
 class WindowDropTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.window = MainWindow()
 
     def tearDown(self):
@@ -208,7 +208,7 @@ class WindowDropTestCase(unittest.TestCase):
 
     def test_create_mapped_uri(self):
         import tempfile
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "page.php")
             open(path, "w").close()
@@ -242,7 +242,7 @@ class WindowDropTestCase(unittest.TestCase):
     def test_view_source_failure_warns(self):
         def fail(url, timeout):
             raise OSError("unreachable")
-        with mock.patch("qtedit.main_window.QMessageBox.warning") as warning:
+        with mock.patch("rinca.main_window.QMessageBox.warning") as warning:
             self.assertIsNone(self.window.view_url_source("http://h/", fetch=fail))
         self.assertIn("unreachable", warning.call_args[0][2])
 

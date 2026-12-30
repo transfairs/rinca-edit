@@ -13,16 +13,16 @@ from devkit_support import WINDOWS, FakeDevKit, make_tool, wait_for  # noqa: E40
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QMenu  # noqa: E402
 
-from qtedit import keybindings, perldevkit, shell, toolbar  # noqa: E402
-from qtedit.perldevkit import info as pdk_info, launcher, perlapp  # noqa: E402
-from qtedit.prefs import get_global_prefs  # noqa: E402
+from rinca import keybindings, perldevkit, shell, toolbar  # noqa: E402
+from rinca.perldevkit import info as pdk_info, launcher, perlapp  # noqa: E402
+from rinca.prefs import get_global_prefs  # noqa: E402
 
 
 @unittest.skipIf(WINDOWS, "the fake tools are Python scripts with a #! line")
 class WindowTestCase(FakeDevKit, unittest.TestCase):
     def setUp(self):
         super().setUp()
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.alerts = []
         for module in (launcher, perlapp):
             saved = module.alert
@@ -163,7 +163,7 @@ class WindowTestCase(FakeDevKit, unittest.TestCase):
         self.assertEqual(self.tool_calls("perlapp")[0]["args"][-1], project)
 
     def test_debugging(self):
-        from qtedit.debugger import listener
+        from rinca.debugger import listener
         self.install_pdk()
         self.open("hello.pl")
         current = listener.listener()
@@ -297,7 +297,7 @@ class WindowTestCase(FakeDevKit, unittest.TestCase):
         self.assertFalse(dialog.debug_button.isEnabled())
 
     def test_debug_after_build(self):
-        from qtedit.debugger import listener
+        from rinca.debugger import listener
         self.addCleanup(listener.listener().stop)
         _root, _path, dialog = self.open_dialog()
         dialog.debugging.setCurrentIndex(dialog.debugging.findData("localKomodo"))
@@ -389,7 +389,7 @@ class WindowTestCase(FakeDevKit, unittest.TestCase):
 @unittest.skipIf(WINDOWS, "the fake tools are Python scripts with a #! line")
 class FileAddDialogTestCase(unittest.TestCase):
     def test_browse_and_ok(self):
-        from qtedit.perldevkit.perlapp_dialog import FileAddDialog
+        from rinca.perldevkit.perlapp_dialog import FileAddDialog
         dialog = FileAddDialog(base_dir="/work")
         self.addCleanup(dialog.deleteLater)
         dialog.pick_file = lambda start: "/work/data/x.txt"

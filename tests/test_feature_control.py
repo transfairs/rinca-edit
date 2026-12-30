@@ -4,8 +4,8 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import feature_control
-from qtedit.prefs import PrefSet
+from rinca import feature_control
+from rinca.prefs import PrefSet
 
 app = QApplication.instance() or QApplication([])
 

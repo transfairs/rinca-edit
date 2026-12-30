@@ -6,8 +6,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import help_menu, keybindings  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import help_menu, keybindings  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -21,10 +21,10 @@ class HelpUrlTestCase(unittest.TestCase):
     def test_browser_pref_is_used(self):
         prefs = PrefSet()
         prefs.set("browser", "firefox --new-window")
-        with mock.patch("qtedit.help_menu.QProcess.startDetached", return_value=(True, 1)) as start:
+        with mock.patch("rinca.help_menu.QProcess.startDetached", return_value=(True, 1)) as start:
             self.assertTrue(help_menu.open_url("http://x/", prefs))
         start.assert_called_once_with("firefox", ["--new-window", "http://x/"])
-        with mock.patch("qtedit.help_menu.QDesktopServices.openUrl", return_value=True) as desktop:
+        with mock.patch("rinca.help_menu.QDesktopServices.openUrl", return_value=True) as desktop:
             self.assertTrue(help_menu.open_url("http://x/", PrefSet()))
         desktop.assert_called_once()
 
@@ -33,7 +33,7 @@ class LanguageHelpTestCase(unittest.TestCase):
     """ko.help.language / ko.help.alternate."""
 
     def test_command_choice(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         self.assertEqual(help_menu.language_help_command("PHP", prefs, "linux"),
                          ("%(browser) http://www.php.net/manual-lookup.php?pattern=%W", "PHP Help"))
@@ -48,7 +48,7 @@ class LanguageHelpTestCase(unittest.TestCase):
         self.assertEqual(help_menu.language_help_command(None, prefs, "linux")[1], "Help")
 
     def test_window_runs_the_command(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         window = MainWindow()
         try:
             editor = window.new_file("PHP")
@@ -81,7 +81,7 @@ class KeybindingTableTestCase(unittest.TestCase):
         self.assertNotIn("Undo", text)
 
     def test_show_writes_and_opens(self):
-        with mock.patch("qtedit.help_menu.open_url") as opened:
+        with mock.patch("rinca.help_menu.open_url") as opened:
             path = help_menu.show_keybindings(PrefSet())
         self.addCleanup(os.remove, path)
         self.assertTrue(opened.call_args[0][0].startswith("file://"))

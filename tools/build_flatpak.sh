@@ -1,7 +1,7 @@
 #!/bin/sh
-# Build qtedit as a Flatpak: a bundle qtedit-<version>-x86_64.flatpak in
-# qtedit/ and an install for this user (flatpak run
-# io.github.transfairs.qtedit).
+# Build Rinca Edit as a Flatpak: a bundle RincaEdit-<version>-x86_64.flatpak
+# here and an install for this user (flatpak run
+# io.github.transfairs.RincaEdit).
 #
 #   tools/build_flatpak.sh [--no-install]
 #
@@ -10,7 +10,7 @@
 # from the tracked files plus the staged Komodo data: commit first.
 set -e
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-APP_ID=io.github.transfairs.qtedit
+APP_ID=io.github.transfairs.RincaEdit
 OUT="$HERE/build-flatpak"
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$HERE/pyproject.toml" | head -1)
 rm -rf "$OUT/src" "$OUT/app"
@@ -22,5 +22,5 @@ INSTALL="--user --install"
 [ "$1" = "--no-install" ] && INSTALL=""
 flatpak-builder --force-clean --disable-rofiles-fuse --state-dir="$OUT/state" --repo="$OUT/repo" $INSTALL \
     "$OUT/app" "packaging/flatpak/$APP_ID.yml"
-flatpak build-bundle "$OUT/repo" "$HERE/qtedit-$VERSION-x86_64.flatpak" "$APP_ID"
-echo "$HERE/qtedit-$VERSION-x86_64.flatpak"
+flatpak build-bundle "$OUT/repo" "$HERE/RincaEdit-$VERSION-x86_64.flatpak" "$APP_ID"
+echo "$HERE/RincaEdit-$VERSION-x86_64.flatpak"

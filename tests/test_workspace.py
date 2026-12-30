@@ -9,8 +9,8 @@ from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 from PySide6.QtWidgets import QBoxLayout, QTabBar  # noqa: E402
 
-from qtedit.workspace import (TYPE_HORIZONTAL, TYPE_ICONS, TYPE_SIDEBAR, TYPE_VERTICAL,  # noqa: E402
-                              WIDGET_MIME, KoPane)
+from rinca.workspace import (TYPE_HORIZONTAL, TYPE_ICONS, TYPE_SIDEBAR, TYPE_VERTICAL,  # noqa: E402
+                             WIDGET_MIME, KoPane)
 
 _app = QApplication.instance() or QApplication([])
 
@@ -99,7 +99,7 @@ class KoPaneTestCase(unittest.TestCase):
     def test_labelled_tabs_and_close_button(self):
         """Bottom pane tabs: padding, glyph, 4px, label, 4px, padding; the
         strip ends in panel-close-button, which the side panes hide."""
-        from qtedit import workspace
+        from rinca import workspace
         tabs = self.bottom._tabs
         text = tabs.fontMetrics().horizontalAdvance("Command Output")
         expected = (2 * workspace.TAB_PADDING + tabs._glyph_advance(0) + workspace.TAB_TEXT_GAP
@@ -130,8 +130,8 @@ class PaneTabMenuTestCase(unittest.TestCase):
     """pane.xml tabs_popup, in the main window."""
 
     def setUp(self):
-        from qtedit.main_window import MainWindow, PANE_LAYOUT_PREF
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow, PANE_LAYOUT_PREF
+        from rinca.prefs import get_global_prefs
         for name in (PANE_LAYOUT_PREF,):
             self.addCleanup(get_global_prefs().delete, name)
         self.window = MainWindow(restore=False)
@@ -200,8 +200,8 @@ class PaneTabMenuTestCase(unittest.TestCase):
         self.assertEqual(self.window._floating_panes, [])
 
     def test_combined_tabs(self):
-        from qtedit.main_window import PANE_LAYOUT_PREF
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import PANE_LAYOUT_PREF
+        from rinca.prefs import get_global_prefs
         left = self.window.left_pane
         a, b, c = left.tab_ids()[:3]
         tabs = {x.text(): x for x in self.menu(left, b)["Combine With Tab"].menu().actions()}
@@ -250,8 +250,8 @@ class PaneTabMenuTestCase(unittest.TestCase):
         self.assertEqual(left.current_widget_id(), c)
 
     def test_combined_tabs_restored_and_detached(self):
-        from qtedit.main_window import MainWindow, PANE_LAYOUT_PREF
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow, PANE_LAYOUT_PREF
+        from rinca.prefs import get_global_prefs
         left = self.window.left_pane
         a, b = left.tab_ids()[:2]
         left.combine_widget(b, a)

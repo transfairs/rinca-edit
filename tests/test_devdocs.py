@@ -17,7 +17,7 @@ sys.path.insert(0, ROOT)
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import devdocs  # noqa: E402
+from rinca import devdocs  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -51,8 +51,8 @@ CHILD = textwrap.dedent("""
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     from PySide6.QtWidgets import QApplication
     app = QApplication([])
-    from qtedit import devdocs
-    from qtedit.prefs import PrefSet
+    from rinca import devdocs
+    from rinca.prefs import PrefSet
 
     def wait(condition, timeout=20):
         end = time.monotonic() + timeout
@@ -75,8 +75,8 @@ CHILD = textwrap.dedent("""
     result = {}
     result["loaded"] = wait(lambda: window.ready)
     result["installed"] = prefs.get(devdocs.INSTALLED_PREF)
-    wait(lambda: js(window, "window.qteditEnabled === undefined ? -1 : window.qteditEnabled") != -1)
-    result["enabled"] = js(window, "window.qteditEnabled")
+    wait(lambda: js(window, "window.rincaEnabled === undefined ? -1 : window.rincaEnabled") != -1)
+    result["enabled"] = js(window, "window.rincaEnabled")
     wait(lambda: "search os.path" in (js(window, "JSON.stringify(window.log)") or ""))
     again = devdocs.open_docs(prefs, "json")
     result["same_window"] = again is window
@@ -105,7 +105,7 @@ def _drop(widget):
 
 class WordTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.editor import CodeEditor
+        from rinca.editor import CodeEditor
         self.editor = CodeEditor()
         self.addCleanup(_drop, self.editor)
 
@@ -157,8 +157,8 @@ class WindowTestCase(unittest.TestCase):
 class MainWindowTestCase(unittest.TestCase):
     def test_command_and_button(self):
         from unittest import mock
-        from qtedit import toolbar
-        from qtedit.main_window import MainWindow
+        from rinca import toolbar
+        from rinca.main_window import MainWindow
         window = MainWindow(restore=False)
         self.addCleanup(window.deleteLater)
         self.addCleanup(window.close_without_asking)

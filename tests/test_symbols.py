@@ -1,4 +1,4 @@
-"""The symbols of a document (qtedit.symbols, codeintel3.symbols), and
+"""The symbols of a document (rinca.symbols, codeintel3.symbols), and
 the Code Intelligence add-on built on them: the Symbol Browser and
 Jump to Next/Previous Section of Komodo IDE."""
 import os
@@ -10,8 +10,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu, QPushButton  # noqa: E402
 
-from qtedit import addons, langinfo, symbols  # noqa: E402
-from qtedit.codeintel3 import symbols as cix_symbols  # noqa: E402
+from rinca import addons, langinfo, symbols  # noqa: E402
+from rinca.codeintel3 import symbols as cix_symbols  # noqa: E402
 
 from tests.test_builtin_addons import _Base  # noqa: E402
 
@@ -368,7 +368,7 @@ class SymbolListTestCase(_Base):
 class MainWindowTestCase(unittest.TestCase):
     def setUp(self):
         import tempfile
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.window = MainWindow(restore=False)

@@ -1,11 +1,11 @@
-"""Tests for qtedit's pure-Python port of Scintilla's LexPerl.cxx
-(qtedit/SilverCity/perl_lexer.py). The expected style runs were taken
+"""Tests for Rinca Edit's pure-Python port of Scintilla's LexPerl.cxx
+(rinca/SilverCity/perl_lexer.py). The expected style runs were taken
 from Komodo's compiled SilverCity (the real LexPerl) over the same text."""
 import unittest
 
-from qtedit import SilverCity
-from qtedit.SilverCity import Keywords
-from qtedit.SilverCity import ScintillaConstants as SC
+from rinca import SilverCity
+from rinca.SilverCity import Keywords
+from rinca.SilverCity import ScintillaConstants as SC
 
 
 def _lexer():

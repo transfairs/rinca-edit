@@ -10,9 +10,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import editor_commands, keybindings  # noqa: E402
-from qtedit.find_in_files import FileHit  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
+from rinca import editor_commands, keybindings  # noqa: E402
+from rinca.find_in_files import FileHit  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -130,20 +130,20 @@ class EditingKeysTestCase(unittest.TestCase):
     def test_next_result_empty(self):
         self.window.show()
         self.window._on_find_in_files_hits([])
-        with mock.patch("qtedit.main_window.alert") as alert:
+        with mock.patch("rinca.main_window.alert") as alert:
             self.assertFalse(self.window.jump_to_find_result(1))
         alert.assert_called_once()
 
     def test_next_result_needs_the_tab(self):
         self.window.pane_with("findresults_tabpanel").setVisible(False)
-        with mock.patch("qtedit.main_window.alert") as alert:
+        with mock.patch("rinca.main_window.alert") as alert:
             self.assertFalse(self.window.jump_to_find_result(1))
         alert.assert_not_called()
 
 
 class AccesskeysTestCase(unittest.TestCase):
     def test_disable_accesskeys(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         window = MainWindow(restore=False)
         try:
             titles = lambda: [a.text() for a in window.menuBar().actions()]  # noqa: E731
@@ -163,7 +163,7 @@ class AccesskeysTestCase(unittest.TestCase):
 class PaneLayoutTestCase(unittest.TestCase):
     def test_layout_prefs_switch_the_panes(self):
         """uilayout's ui.tabs.sidepanes.*.layout observer."""
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         prefs = get_global_prefs()
         window = MainWindow(restore=False)
         try:
@@ -185,7 +185,7 @@ class FindResultsInViewTestCase(unittest.TestCase):
     """find_in_view: "Open find results as file tabs"."""
 
     def setUp(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         self.prefs = get_global_prefs()
         self.prefs.set("find_in_view", True)
         self.tmp = tempfile.TemporaryDirectory()
@@ -202,7 +202,7 @@ class FindResultsInViewTestCase(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_tab_and_back(self):
-        from qtedit.main_window import FindResultsView
+        from rinca.main_window import FindResultsView
         window = self.window
         window._on_find_in_files_hits([FileHit(self.path, 1, 0, "one", 0, 3)])
         view = window.tabs.currentWidget()

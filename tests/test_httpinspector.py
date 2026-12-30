@@ -13,9 +13,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from qtedit import httpinspector as hi  # noqa: E402
-from qtedit.httpinspector import proxy  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
+from rinca import httpinspector as hi  # noqa: E402
+from rinca.httpinspector import proxy  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -276,7 +276,7 @@ class ModelTestCase(unittest.TestCase):
         ids = [c["id"] for c in hi.insert_menu(nodes)[0]["children"]]
         self.assertEqual(ids, ["menu_toolsRx", "menu_httpInspector", "menu_compareFiles"])
         hi.ensure_registered()
-        from qtedit import prefs_panels
+        from rinca import prefs_panels
         tree_ids = [e.get("id") for e in prefs_panels.load_ui()["tree"]]
         self.assertIn("httpInspectorItem", tree_ids)
         if "ishellItem" in tree_ids:
@@ -620,7 +620,7 @@ class ListenerTestCase(unittest.TestCase):
 class WindowTestCase(ProxyBase):
     def setUp(self):
         super().setUp()
-        from qtedit.httpinspector import window as w
+        from rinca.httpinspector import window as w
         self.w = w
         self.win = w.HttpInspectorWindow(self.inspector, self.prefs)
         self.addCleanup(self._close)
@@ -774,7 +774,7 @@ class WindowTestCase(ProxyBase):
 
 class RulesDialogTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.httpinspector import window as w
+        from rinca.httpinspector import window as w
         self.w = w
         self.prefs = PrefSet()
         self.inspector = proxy.HttpInspector(self.prefs, start=False)
@@ -857,9 +857,9 @@ class RulesDialogTestCase(unittest.TestCase):
 class MainWindowTestCase(unittest.TestCase):
     def test_wired(self):
         from PySide6.QtWidgets import QMenu
-        from qtedit.main_window import MainWindow
-        from qtedit.httpinspector import window as w
-        from qtedit import toolbar
+        from rinca.main_window import MainWindow
+        from rinca.httpinspector import window as w
+        from rinca import toolbar
         window = MainWindow()
         self.addCleanup(lambda: (window.close_without_asking() if hasattr(window, "close_without_asking")
                                  else window.close()))
@@ -883,7 +883,7 @@ class MainWindowTestCase(unittest.TestCase):
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         self.assertIsNone(w.current_window())
 
-        from qtedit.prefs_dialog import PreferencesDialog
+        from rinca.prefs_dialog import PreferencesDialog
         dialog = PreferencesDialog(window)
         self.addCleanup(dialog.deleteLater)
         self.assertIsNotNone(dialog.item_for("httpInspectorItem"))

@@ -7,8 +7,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication  # noqa: E402
 from pyside6_scintilla import Scintilla  # noqa: E402
 
-from qtedit import prefs  # noqa: E402
-from qtedit.editor import FOLD_MARGIN, LINE_NUMBER_MARGIN, CodeEditor  # noqa: E402
+from rinca import prefs  # noqa: E402
+from rinca.editor import FOLD_MARGIN, LINE_NUMBER_MARGIN, CodeEditor  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 

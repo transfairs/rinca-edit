@@ -1,4 +1,4 @@
-"""qtedit/state/controller.py: activation, the button's menus, scripts,
+"""rinca/state/controller.py: activation, the button's menus, scripts,
 packages, runtime updates, the install offer and the notifications, on
 a stub window and the fake `state`."""
 import os
@@ -7,11 +7,11 @@ from unittest import mock
 
 from test_state_support import FakeState, StubWindow, settle, wait_for
 
-from qtedit import environ, notify
-from qtedit.prefs import get_global_prefs
-from qtedit.projects import model as project_model
-from qtedit.state import controller as ctl
-from qtedit.state import tool
+from rinca import environ, notify
+from rinca.prefs import get_global_prefs
+from rinca.projects import model as project_model
+from rinca.state import controller as ctl
+from rinca.state import tool
 
 ACTIVATED = 'Installing runtime...\n[activated-JSON]{"PATH": "/rt/bin:/usr/bin", "RT_HOME": "/rt", ' \
             '"ACTIVESTATE_ACTIVATED": "/p"}'
@@ -119,14 +119,14 @@ class ControllerTest(FakeState, unittest.TestCase):
         profile = os.path.join(self.tmp, "profile")
         script = (b"#!/bin/sh\nmkdir -p \"$4\"\nprintf '#!/bin/sh\\n' > \"$4/state\"\nchmod +x \"$4/state\"\n")
         called = []
-        with mock.patch("qtedit.troubleshooting.data_dir", lambda: profile):
+        with mock.patch("rinca.troubleshooting.data_dir", lambda: profile):
             state.install(callback=lambda: called.append(True), fetch=lambda url: script)
             self.assertTrue(settle(state))
         self.assertEqual(get_global_prefs().get(tool.PREF), os.path.join(profile, "state", "state"))
         self.assertEqual(called, [True])
         self.assertEqual(window.notifier.messages()[-1], ctl.INSTALLED)
         get_global_prefs().set(tool.PREF, os.path.join(self.tmp, "missing"))
-        with mock.patch("qtedit.troubleshooting.data_dir", lambda: os.path.join(self.tmp, "p2")):
+        with mock.patch("rinca.troubleshooting.data_dir", lambda: os.path.join(self.tmp, "p2")):
             state.install(fetch=lambda url: (_ for _ in ()).throw(OSError("offline")))
             settle(state)
         self.assertEqual(window.notifier.messages()[-1], ctl.INSTALL_FAILED)
@@ -215,7 +215,7 @@ class ControllerTest(FakeState, unittest.TestCase):
         self.respond({"scripts edit hello": {"sleep": 30}})
         window, state = self.window(place=self.proj)
         confirmed = []
-        with mock.patch("qtedit.troubleshooting.data_dir", lambda: os.path.join(self.tmp, "data")):
+        with mock.patch("rinca.troubleshooting.data_dir", lambda: os.path.join(self.tmp, "data")):
             task = state.edit_script("hello", confirm=lambda: confirmed.append(True))
         self.assertTrue(wait_for(lambda: self.calls()))
         call = self.calls()[-1]
@@ -224,7 +224,7 @@ class ControllerTest(FakeState, unittest.TestCase):
         launcher = call["env"]["EDITOR"]
         self.assertTrue(os.access(launcher, os.X_OK))
         with open(launcher) as f:
-            self.assertIn("-m qtedit", f.read())
+            self.assertIn("-m rinca", f.read())
 
         class View:
             filepath = os.path.join(self.tmp, "hello-12345.sh")

@@ -5,7 +5,7 @@ import unittest
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import memory
+from rinca import memory
 
 app = QApplication.instance() or QApplication([])
 

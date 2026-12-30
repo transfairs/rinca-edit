@@ -2,8 +2,8 @@ import os
 import tempfile
 import unittest
 
-from qtedit.skin.css import Stylesheet, komodo_stylesheet, load_colors
-from qtedit.skin.qss import build_qss
+from rinca.skin.css import Stylesheet, komodo_stylesheet, load_colors
+from rinca.skin.qss import build_qss
 
 
 def _sheet(text):
@@ -63,7 +63,7 @@ class KomodoSnapshotTestCase(unittest.TestCase):
 class FileIconTestCase(unittest.TestCase):
     def test_random_color_matches_komodo(self):
         import doctest
-        from qtedit import random_color
+        from rinca import random_color
         self.assertEqual(doctest.testmod(random_color).failed, 0)
         # Checked against Komodo's randomColor.js run in SpiderMonkey (gjs);
         # V8 gives different results for long names like these.
@@ -77,7 +77,7 @@ class FileIconTestCase(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         if QApplication.instance() is None:
             self.app = QApplication([])
-        from qtedit.statusbar import file_icon
+        from rinca.statusbar import file_icon
         image = file_icon("Batch").pixmap(14, 14).toImage()
         colors = {image.pixelColor(x, y).name() for x in range(14) for y in range(14)
                   if image.pixelColor(x, y).alpha() == 255}

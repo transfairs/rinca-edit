@@ -11,8 +11,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import Signal  # noqa: E402
 from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
-from qtedit import remote_dev, remote_dev_ui  # noqa: E402
-from qtedit.terminal import pane as terminal_pane  # noqa: E402
+from rinca import remote_dev, remote_dev_ui  # noqa: E402
+from rinca.terminal import pane as terminal_pane  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -32,8 +32,8 @@ class FakeView(QWidget):
 
 class RemoteDevWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
-        from qtedit.prefs import get_global_prefs
+        from rinca.main_window import MainWindow
+        from rinca.prefs import get_global_prefs
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = os.path.realpath(self.tmp.name)

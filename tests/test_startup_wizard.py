@@ -5,8 +5,8 @@ from unittest import mock
 
 from PySide6.QtWidgets import QApplication
 
-from qtedit import keybindings, startup_wizard
-from qtedit.prefs import PrefSet
+from rinca import keybindings, startup_wizard
+from rinca.prefs import PrefSet
 
 app = QApplication.instance() or QApplication([])
 
@@ -46,7 +46,7 @@ class StartupWizardTestCase(unittest.TestCase):
         for name in ("classicMode", "analytics"):
             self.assertFalse(f[name].isEnabled(), name)
         self.assertTrue(f["nativeBorders"].isEnabled())
-        self.assertTrue(f["nativeBorders"].isChecked())  # qtedit's ui.hide.chrome default
+        self.assertTrue(f["nativeBorders"].isChecked())  # Rinca Edit's ui.hide.chrome default
         self.assertFalse(f["analytics"].isChecked())
 
     def test_finish_writes_the_supported_prefs(self):
@@ -90,7 +90,7 @@ class StartupWizardTestCase(unittest.TestCase):
     def test_new_profile(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "prefs.json")
-            with mock.patch("qtedit.prefs._prefs_file_path", return_value=path):
+            with mock.patch("rinca.prefs._prefs_file_path", return_value=path):
                 self.assertTrue(startup_wizard.is_new_profile())
                 open(path, "w").close()
                 self.assertFalse(startup_wizard.is_new_profile())

@@ -1,4 +1,4 @@
-"""The Bazaar backend (qtedit/scc_backends/bzr.py).
+"""The Bazaar backend (rinca/scc_backends/bzr.py).
 
 bzr is rarely installed today: the parsing functions run on captured
 output and the commands with run() patched (the argument vectors are
@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from qtedit.scc_backends import base
-from qtedit.scc_backends import bzr as bzrmod
+from rinca.scc_backends import base
+from rinca.scc_backends import bzr as bzrmod
 
 SCRATCH = tempfile.gettempdir()
 BZR = shutil.which("bzr") or shutil.which("brz")

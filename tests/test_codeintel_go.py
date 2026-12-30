@@ -1,4 +1,4 @@
-"""Go code intelligence end to end: qtedit's CodeIntelClient against the
+"""Go code intelligence end to end: Rinca Edit's CodeIntelClient against the
 real codeintel3 driver, whose lang_go runs gocode, godef and go. Go is
 not needed: small stand-in tools answer as the real ones do and log
 what they were given. RealToolsTestCase runs the installed ones."""
@@ -13,9 +13,9 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from qtedit.main_window import MainWindow  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
 
-from qtedit.codeintel3 import lang_go  # noqa: E402
+from rinca.codeintel3 import lang_go  # noqa: E402
 
 from test_codeintel_js import DriverBase, wait_for  # noqa: E402
 
@@ -153,7 +153,7 @@ def _installed(name):
 @unittest.skipUnless(shutil.which("go") and _installed("gocode") and _installed("godef"),
                      "needs go, gocode and godef")
 class RealToolsTestCase(DriverBase):
-    """The installed gocode and godef, found as qtedit finds them. gocode
+    """The installed gocode and godef, found as Rinca Edit finds them. gocode
     starts a daemon on a socket under $TMPDIR: the tests give it their own
     and close it afterwards, so a daemon of the user's is left alone."""
 
@@ -164,10 +164,10 @@ class RealToolsTestCase(DriverBase):
         os.environ["TMPDIR"] = os.path.join(cls.tmp.name, "gotmp")
         os.makedirs(os.environ["TMPDIR"])
         with open(os.path.join(cls.tmp.name, "go.mod"), "w") as f:
-            f.write("module example.com/qtedittest\n\ngo 1.18\n")
+            f.write("module example.com/rincatest\n\ngo 1.18\n")
         # The tests' Go build cache starts empty (conftest's
         # XDG_CACHE_HOME), and building fmt's export data on the first
-        # completion can take longer than qtedit waits for gocode.
+        # completion can take longer than Rinca Edit waits for gocode.
         subprocess.run([shutil.which("go"), "list", "-export", "fmt"], cwd=cls.tmp.name,
                        env=dict(os.environ), capture_output=True, timeout=300)
 

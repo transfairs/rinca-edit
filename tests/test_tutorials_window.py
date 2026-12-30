@@ -11,10 +11,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QPoint  # noqa: E402
 from PySide6.QtWidgets import QApplication, QSplitter, QWidget  # noqa: E402
 
-import qtedit.tutorials as tutorials  # noqa: E402
-from qtedit.main_window import MainWindow  # noqa: E402
-from qtedit.toolbox import model  # noqa: E402
-from qtedit.tutorials import data_files, meta, panel as panel_mod, runtime  # noqa: E402
+import rinca.tutorials as tutorials  # noqa: E402
+from rinca.main_window import MainWindow  # noqa: E402
+from rinca.toolbox import model  # noqa: E402
+from rinca.tutorials import data_files, meta, panel as panel_mod, runtime  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -218,9 +218,9 @@ class EditorHost(FakeHost):
 
     def __init__(self):
         super().__init__()
-        from qtedit import macro_api
-        from qtedit.editor import CodeEditor
-        from qtedit.prefs import PrefSet
+        from rinca import macro_api
+        from rinca.editor import CodeEditor
+        from rinca.prefs import PrefSet
         self.editor = CodeEditor()
         self.prefs = PrefSet()
         self._macro = macro_api.MacroHost(run_command=self.run_command, open_uri=self.open_uri,
@@ -380,7 +380,7 @@ class JsLogicTestCase(unittest.TestCase):
         self.assertFalse(t.logic_callback("broken"))
         self.assertRegex(self.notes()[-1], r"^Error running broken: TypeError: .* \(line 4\)$")
         self.assertFalse(t.logic_callback("noModule"))
-        self.assertEqual(self.notes()[-1], "Error running noModule: Error: qtedit has no module no/such/module "
+        self.assertEqual(self.notes()[-1], "Error running noModule: Error: Rinca Edit has no module no/such/module "
                                            "(line 7)")
         self.assertTrue(t.logic_callback("later"))
         self.assertTrue(wait_for(lambda: any("undefinedFunction" in n for n in self.notes())))
@@ -489,7 +489,7 @@ class WindowTestCase(unittest.TestCase):
         self.assertEqual(hbox, ["workspace_left_area", "tutorialSplitter", "workspace_right_area"])
         self.assertEqual(panel.width(), panel_mod.DOCKED_WIDTH)
         self.assertEqual(panel.counter.text(), "1 / 12")
-        # The toolbars start hidden in qtedit: the first step says so.
+        # The toolbars start hidden in Rinca Edit: the first step says so.
         panel.next_button.click()
         self.assertIn("enable the Komodo toolbars", tutorial.validation)
         self.assertFalse(panel.validation.isHidden())
@@ -531,7 +531,7 @@ class WindowTestCase(unittest.TestCase):
         _app.processEvents()
         floating = self.controller.floating
         self.assertTrue(floating.isVisible())
-        self.assertTrue(floating.property("qteditTutorial"))
+        self.assertTrue(floating.property("rincaTutorial"))
         floating.close()  # vetoed by preClose
         self.assertTrue(floating.isVisible())
         self.assertIs(self.controller.tutorial, tutorial)
@@ -689,7 +689,7 @@ class DialogTestCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
 
     def test_new_tutorial(self):
-        from qtedit.toolbox.tutorial_dialog import TutorialPropertiesDialog
+        from rinca.toolbox.tutorial_dialog import TutorialPropertiesDialog
         dialog = TutorialPropertiesDialog(folder=self.tmp.name)
         self.addCleanup(dialog.deleteLater)
         self.assertEqual(dialog.name(), "New Tutorial")
@@ -711,7 +711,7 @@ class DialogTestCase(unittest.TestCase):
         self.assertIn("myCallback", item.data["logic"])
 
     def test_edit_rename_and_cancel(self):
-        from qtedit.toolbox.tutorial_dialog import TutorialPropertiesDialog
+        from rinca.toolbox.tutorial_dialog import TutorialPropertiesDialog
         root = self.tmp.name
         data_files.import_tutorials(root)
         path = os.path.join(root, "Tutorials", "Version_Control.ktf")
@@ -738,7 +738,7 @@ class DialogTestCase(unittest.TestCase):
         self.assertIn("showToolbox", logic.value)
 
     def test_tree_icon(self):
-        from qtedit.toolbox.tree_model import _icon
+        from rinca.toolbox.tree_model import _icon
         self.assertFalse(_icon("tutorial").isNull())
 
 
@@ -757,7 +757,7 @@ class HelpTestCase(unittest.TestCase):
         window = mock.Mock()
         with tempfile.TemporaryDirectory() as tmp, \
                 mock.patch.object(tutorials, "samples_dir", return_value=tmp), \
-                mock.patch("qtedit.help_menu.open_url") as open_url:
+                mock.patch("rinca.help_menu.open_url") as open_url:
             commands = tutorials.commands(window, prefs={"doc_site": "http://docs.example"})
             commands["cmd_helpPythonTutorial"].run()
             project = os.path.join(tmp, "python_tutorials", "python_tutorial.komodoproject")

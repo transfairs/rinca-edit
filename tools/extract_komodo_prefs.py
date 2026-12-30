@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Snapshot Komodo's Preferences dialog into qtedit/qtedit/skin/komodo12/:
+"""Snapshot Komodo's Preferences dialog into rinca/skin/komodo12/:
 
 - prefs_ui.json: the category trees of pref.xul and project.xul (labels,
   panel URLs, help tags, "advanced" flags) and every panel's XUL, overlays applied and
@@ -8,9 +8,9 @@
 
 Dev-time tool, like extract_komodo_menus.py, whose chrome registry and
 overlay handling it reuses. Inline <script>s and on* handlers are left
-out: what they do is ported by hand in qtedit/prefs_panels.py.
+out: what they do is ported by hand in rinca/prefs_panels.py.
 
-    python3 qtedit/tools/extract_komodo_prefs.py [--komodo ~/.komodo]
+    python3 rinca/tools/extract_komodo_prefs.py [--komodo ~/.komodo]
 """
 import argparse
 import json
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extract_komodo_menus import ChromeRegistry, Document  # noqa: E402
 
 OUT_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "qtedit", "skin", "komodo12",
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rinca", "skin", "komodo12",
 )
 PREF_WINDOW = "chrome://komodo/content/pref/pref.xul"
 # File > Properties and Project > Project Preferences (peFile.fileProperties).

@@ -1,6 +1,6 @@
 import unittest
 
-from qtedit import named_blocks
+from rinca import named_blocks
 
 PY = "import os\n\nclass A:\n    def f(self):\n        pass\n\ndef g(x):\n    return x\n"
 

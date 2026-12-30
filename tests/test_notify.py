@@ -6,10 +6,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QEvent, QPoint  # noqa: E402
 from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget  # noqa: E402
 
-from qtedit import notify  # noqa: E402
-from qtedit.notifications_pane import NotificationsWidget, copy_text, detail_text, matches  # noqa: E402
-from qtedit.prefs import PrefSet  # noqa: E402
-from qtedit.toolbar import NotificationBox  # noqa: E402
+from rinca import notify  # noqa: E402
+from rinca.notifications_pane import NotificationsWidget, copy_text, detail_text, matches  # noqa: E402
+from rinca.prefs import PrefSet  # noqa: E402
+from rinca.toolbar import NotificationBox  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
 
@@ -258,7 +258,7 @@ class NotificationsWidgetTestCase(unittest.TestCase):
 
 class NotifyPrefsPanelTestCase(unittest.TestCase):
     def test_levels_and_categories(self):
-        from qtedit.prefs_panels import Panel
+        from rinca.prefs_panels import Panel
         prefs = PrefSet()
         prefs.set("notify_disabled_categories_warning", ["codeintel-event", "places"])
         panel = Panel("chrome://notify/content/ui/pref-notify.xul")
@@ -285,12 +285,12 @@ class NotifyPrefsPanelTestCase(unittest.TestCase):
 
 class MainWindowTestCase(unittest.TestCase):
     def setUp(self):
-        from qtedit.main_window import MainWindow
+        from rinca.main_window import MainWindow
         self.window = MainWindow(restore=False)
         notify.notifications().clear()
 
     def tearDown(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         get_global_prefs().delete("ui.classic.toolbar")
         self.window.close_without_asking()
         self.window.deleteLater()
@@ -316,7 +316,7 @@ class MainWindowTestCase(unittest.TestCase):
         self.assertEqual(pane.current_widget_id(), "notifications-widget")
 
     def test_classic_toolbar_pref_applies(self):
-        from qtedit.prefs import get_global_prefs
+        from rinca.prefs import get_global_prefs
         box = self.window._toolbar.notification_box
         get_global_prefs().set("ui.classic.toolbar", True)
         # #notification-widget's max-width 350px holds the box and its

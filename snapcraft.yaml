@@ -1,10 +1,10 @@
 name: rinca-edit
 version: '0.1.0'
-summary: Catch bugs where they live
+summary: A code editor with teeth
 description: |
-  Rinca Edit stays out of your way until a bug shows up. Then the
-  debugger, the terminal and an AI that reads your code are right there
-  in the same window. Old Komodo hand? Your key bindings, color schemes
+  Rinca Edit is a code editor for whatever you write, from a quick script
+  to a whole project. When the code bites back, the debugger, the terminal
+  and an AI are right there. Old Komodo hand? Your key bindings, color schemes
   and menus are where you left them.
 
 # Build with tools/build_snap.sh: it packs from a clean copy of the

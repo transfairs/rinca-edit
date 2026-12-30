@@ -4,12 +4,13 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later</project_license>
   <name>Rinca Edit</name>
-  <summary>Catch bugs where they live</summary>
+  <summary>A code editor with teeth</summary>
   <description>
     <p>
-      Rinca Edit stays out of your way until a bug shows up. Then the
-      debugger, the terminal and an AI that reads your code are right there
-      in the same window.
+      Rinca Edit is a code editor for whatever you write, from a quick script
+      to a whole project. Go to Anything finds any file before you finish
+      typing, and when the code bites back, the debugger, the terminal and
+      an AI are right there.
     </p>
     <p>
       Set a breakpoint in Python, PHP, Perl or Node and watch your variables

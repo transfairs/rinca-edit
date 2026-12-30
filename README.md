@@ -2,11 +2,12 @@
 
 # Rinca Edit
 
-**Catch bugs where they live.** [transfairs.github.io/rinca-edit](https://transfairs.github.io/rinca-edit/)
+**A code editor with teeth.** [transfairs.github.io/rinca-edit](https://transfairs.github.io/rinca-edit/)
 
-Rinca Edit stays out of your way until a bug shows up. Then the debugger,
-the terminal and an AI that reads your code are right there in the same
-window. Set a breakpoint in Python, PHP, Perl or Node and watch your
+Rinca Edit is a code editor for whatever you write, from a quick script to
+a whole project. Go to Anything finds any file before you finish typing,
+language servers keep completions sharp, and when the code bites back, the
+debugger, the terminal and an AI are right there. Set a breakpoint in Python, PHP, Perl or Node and watch your
 variables change line by line, let git show you what the fix changed, and
 ask Anthropic, OpenAI, Gemini, Mistral or a model on your own machine
 about the function nobody remembers writing.

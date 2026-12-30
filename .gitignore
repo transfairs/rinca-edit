@@ -22,3 +22,5 @@ logs/
 /build-flatpak/
 /.flatpak-builder/
 *.flatpak
+# the Komodo data is tracked here (komodo/); its build leftovers are not
+komodo/**/.consign

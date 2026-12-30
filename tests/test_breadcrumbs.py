@@ -161,3 +161,26 @@ class CrumbMenuTestCase(unittest.TestCase):
             window.close_without_asking()
             window.deleteLater()
             _app.processEvents()
+
+
+class BreadcrumbSwitchTestCase(unittest.TestCase):
+    def test_old_crumbs_disappear_at_once(self):
+        # A grab before the event loop runs must not show the last file's
+        # crumbs under the new ones.
+        window = QWidget()
+        self.addCleanup(window.deleteLater)
+        bar = Breadcrumbs(window)
+        window.show()
+        bar.set_path(os.path.join(tempfile.gettempdir(), "README.md"))
+        old = list(bar._crumbs)
+        bar.set_path(os.path.join(tempfile.gettempdir(), "tracker.py"))
+        self.assertTrue(all(c.isHidden() for c in old))
+
+
+class PositionPanelTestCase(unittest.TestCase):
+    def test_labels_keep_the_xul_label_margin_apart(self):
+        from rinca.statusbar import XUL_LABEL_MARGIN, EditorStatusBar
+        bar = EditorStatusBar()
+        self.addCleanup(bar.deleteLater)
+        layout = bar._line_col_label.parentWidget().layout()
+        self.assertEqual(layout.spacing(), 2 * XUL_LABEL_MARGIN)

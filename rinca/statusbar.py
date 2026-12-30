@@ -271,6 +271,9 @@ def _css_px(value, default=0):
         return default
 
 
+XUL_LABEL_MARGIN = 6
+
+
 class Breadcrumbs(QWidget):
     """modules/breadcrumbs: one crumb per path segment of the current file.
     Clicking a folder crumb lists that folder; picking a file opens it.
@@ -342,6 +345,9 @@ class Breadcrumbs(QWidget):
         self._path, self._language = path, language_name
         for crumb in self._crumbs:
             self._layout.removeWidget(crumb)
+            # deleteLater() alone leaves it painted at its old place until
+            # the event loop runs, over the new crumbs.
+            crumb.hide()
             crumb.deleteLater()
         self._crumbs = []
         if not path:
@@ -562,7 +568,9 @@ class EditorStatusBar(QStatusBar):
         # min-width below counts it, like Qt's minimum width does.
         pos_layout.setContentsMargins(StatusbarMenuButton.PANEL_PADDING, 0,
                                       StatusbarMenuButton.PANEL_PADDING, 0)
-        pos_layout.setSpacing(0)
+        # XUL labels carry `margin: 1px 6px 2px` (toolkit xul.css), so the
+        # two read "Pos: 343  Ln: 17", not "Pos: 343Ln: 17".
+        pos_layout.setSpacing(2 * XUL_LABEL_MARGIN)
         pos_layout.addStretch(1)
         pos_layout.addWidget(self._selection_label)
         pos_layout.addWidget(self._line_col_label)

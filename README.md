@@ -2,12 +2,14 @@
 
 # Rinca Edit
 
-**Picks up where Komodo Edit left off.**
+**Picks up where Komodo Edit left off.** [transfairs.github.io/rinca-edit](https://transfairs.github.io/rinca-edit/)
 
 Komodo Edit stopped getting updates years ago, and plenty of us never
 found anything that felt quite as right. Rinca Edit brings it back, rebuilt on Qt 6 and
 Python 3. Same menus, same key bindings, same color schemes, same toolbox.
 Open it and your hands know where everything is.
+
+![Rinca Edit with a Python file open](site/images/editor.png)
 
 Then it goes further than Komodo Edit ever went. You get the debugger and
 source control that used to be reserved for Komodo IDE, language servers

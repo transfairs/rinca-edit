@@ -11,69 +11,60 @@ description: |
 # tracked files plus build-data/komodo, the parts of the Komodo tree
 # rinca reads (tools/stage_komodo_data.py), instead of this directory
 # with its virtualenvs.
+#
+# Classic: an editor opens files anywhere and runs the user's own
+# compilers, interpreters, debuggers and git, which a strict snap can't.
+# Like the AppImage and the .deb it brings its own Python
+# (tools/bundle_python.sh) and takes Qt's system libraries from the host.
 
 base: core24
-confinement: devmode
-grade: devel
+confinement: classic
+grade: stable
 # The program icon (tools/make_icons.py).
 icon: packaging/icons/256.png
+license: MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later
+website: https://transfairs.github.io/rinca-edit/
+source-code: https://github.com/transfairs/rinca-edit
+issues: https://github.com/transfairs/rinca-edit/issues
 
 apps:
   rinca-edit:
     command: bin/rinca
-    extensions: [gnome]
-    plugs:
-      # The gnome extension should wire most of this up already; being
-      # explicit here in case the portal AccessDenied errors are due to
-      # these not being auto-connected in this confinement setup.
-      - desktop
-      - desktop-legacy
-      # Remote server passwords live in the Secret Service (keyring).
-      - password-manager-service
-    environment:
-      # Qt doesn't pick these up on its own under Wayland/GNOME: without
-      # QT_WAYLAND_DECORATION there's no titlebar decoration plugin active
-      # at all (no min/max/close buttons), and without QT_QPA_PLATFORMTHEME
-      # Qt never reads GTK's dark-mode/theme setting, so the titlebar stays
-      # light regardless of the desktop theme. Both plugins already ship
-      # inside the PySide6 wheel (wayland-decoration-client/libadwaita.so,
-      # platformthemes/libqgtk3.so) -- they just weren't being selected.
-      QT_WAYLAND_DECORATION: adwaita
-      QT_QPA_PLATFORMTHEME: gtk3
-      # Komodo's skins, icons, UDL lexers, catalogs, add-ons, ... (the
-      # komodo-data part; rinca/paths.py).
-      RINCA_KOMODO_ROOT: $SNAP/komodo
+    common-id: io.github.transfairs.RincaEdit
+    desktop: usr/share/applications/io.github.transfairs.RincaEdit.desktop
 
 parts:
   rinca:
-    plugin: python
+    plugin: nil
     source: .
-    python-requirements:
-      - requirements.txt
-    build-environment:
-      # The gnome extension points PYTHONPATH at the SDK's Python 3.10
-      # dist-packages, whose pip then shadows the venv's own (ImportError
-      # in pip's entry point). The venv needs none of it.
-      - PYTHONPATH: ""
-    stage-packages:
-      - libxkbcommon0
-      - libxkbcommon-x11-0
-      - fontconfig
-      - git
-      # pyenchant (Check Spelling) and a dictionary for it
-      - libenchant-2-2
-      - hunspell-en-us
+    build-packages: [curl]
     override-build: |
-      craftctl default
-      install -Dm755 "$CRAFT_PART_INSTALL/bin/python3" \
-        "$CRAFT_PART_INSTALL/bin/rinca-python3" 2>/dev/null || true
+      sh tools/bundle_python.sh "$CRAFT_PART_INSTALL" .
+      mkdir -p "$CRAFT_PART_INSTALL/bin"
       cat > "$CRAFT_PART_INSTALL/bin/rinca" <<'EOF'
       #!/bin/sh
-      exec "$SNAP/bin/python3" -m rinca "$@"
+      unset PYTHONHOME PYTHONPATH PYTHONSTARTUP
+      # Komodo's skins, icons, UDL lexers, catalogs, add-ons, ... (the
+      # komodo-data part; rinca/paths.py).
+      export RINCA_KOMODO_ROOT="$SNAP/komodo"
+      export RINCA_DESKTOP_ID=rinca-edit_rinca-edit
+      export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/rinca/pycache"
+      exec "$SNAP/python/bin/python3" -m rinca "$@"
       EOF
       chmod +x "$CRAFT_PART_INSTALL/bin/rinca"
+      install -Dm644 packaging/linux/io.github.transfairs.RincaEdit.desktop \
+        "$CRAFT_PART_INSTALL/usr/share/applications/io.github.transfairs.RincaEdit.desktop"
+      sed -i 's|^Icon=.*|Icon=${SNAP}/meta/gui/icon.png|' \
+        "$CRAFT_PART_INSTALL/usr/share/applications/io.github.transfairs.RincaEdit.desktop"
+      install -Dm644 packaging/linux/io.github.transfairs.RincaEdit.metainfo.xml \
+        "$CRAFT_PART_INSTALL/usr/share/metainfo/io.github.transfairs.RincaEdit.metainfo.xml"
   komodo-data:
     plugin: dump
     source: build-data/komodo
     organize:
       '*': komodo/
+
+lint:
+  # the bundled Python and Qt find their libraries themselves (rpaths into
+  # the snap) and the rest on the host, as a classic snap does
+  ignore: [classic, library]

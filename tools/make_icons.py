@@ -3,8 +3,8 @@
 rinca/resources/app-icon.svg is the icon; app-icon-small.svg is the same
 head with a bigger eye, for 32 pixels and less, where the small eye of the
 big one disappears. The PNGs (packaging/icons/<size>.png), the .ico
-(packaging/windows/app.ico) and the .icns (packaging/macos/app.icns) are
-committed, so the package builds need no
+(packaging/windows/app.ico), the .icns (packaging/macos/app.icns) and the
+MSIX package's images (packaging/windows/msix/) are committed, so the package builds need no
 SVG renderer; run this again after changing an SVG:
 
     QT_QPA_PLATFORM=offscreen .venv/bin/python tools/make_icons.py
@@ -28,14 +28,28 @@ ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 # are the next size up)
 ICNS_TYPES = (("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512),
               ("ic10", 1024), ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512))
+# The MSIX package's images (tools/build_msix.py): name, pixel size and how
+# much of it the head fills. The 44 one is the taskbar's and the Start
+# list's (targetsize-N for those exact sizes, altform-unplated for no
+# tile behind it), the 150 one the Start tile, the 50 one the Store's.
+MSIX_IMAGES = tuple(
+    [(f"Square44x44Logo.scale-{s}.png", 44 * s // 100, 1.0) for s in (100, 200, 400)]
+    + [(f"Square44x44Logo.targetsize-{n}{alt}.png", n, 1.0)
+       for n in (16, 24, 32, 48, 256) for alt in ("", "_altform-unplated")]
+    + [(f"Square150x150Logo.scale-{s}.png", 150 * s // 100, 0.6) for s in (100, 200, 400)]
+    + [(f"StoreLogo.scale-{s}.png", 50 * s // 100, 1.0) for s in (100, 200, 400)])
 
 
-def render(size):
+def render(size, fill=1.0):
+    """The icon on a transparent square of `size`, the head taking `fill`
+    of it, centred."""
     image = QImage(size, size, QImage.Format.Format_ARGB32)
     image.fill(0)
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    QSvgRenderer(SMALL if size <= SMALL_UP_TO else BIG).render(painter, QRectF(0, 0, size, size))
+    head = size * fill
+    margin = (size - head) / 2
+    QSvgRenderer(SMALL if head <= SMALL_UP_TO else BIG).render(painter, QRectF(margin, margin, head, head))
     painter.end()
     return image
 
@@ -87,6 +101,10 @@ def main(out_dir=None):
             pngs[size] = png_bytes(render(size))
     with open(os.path.join(macos, "app.icns"), "wb") as f:
         f.write(icns_bytes([(code, pngs[size]) for code, size in ICNS_TYPES]))
+    msix = os.path.join(windows, "msix")
+    os.makedirs(msix, exist_ok=True)
+    for name, size, fill in MSIX_IMAGES:
+        render(size, fill).save(os.path.join(msix, name))
     return out_dir
 
 

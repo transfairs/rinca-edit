@@ -104,12 +104,18 @@ def repository(prefs=None):
     return value.strip().strip("/")
 
 
-def store_managed(env=None):
-    """'Snap' or 'Flatpak' when that store keeps qtedit up to date."""
+def store_managed(env=None, executable=None):
+    """'Snap' or 'Flatpak' when that store keeps this program up to date.
+    Started from another Snap's or Flatpak's terminal (an editor installed
+    that way), the process inherits that one's SNAP or FLATPAK_ID; only our
+    own Flatpak id, or a Python inside the Snap, count."""
+    from qtedit.commandline import APP_ID
     env = os.environ if env is None else env
-    if env.get("SNAP"):
+    executable = executable or sys.executable
+    snap = env.get("SNAP")
+    if snap and os.path.abspath(executable).startswith(os.path.abspath(snap) + os.sep):
         return "Snap"
-    if env.get("FLATPAK_ID"):
+    if env.get("FLATPAK_ID") == APP_ID:
         return "Flatpak"
     return None
 

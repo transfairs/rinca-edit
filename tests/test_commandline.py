@@ -155,7 +155,9 @@ class DesktopFileTestCase(unittest.TestCase):
     def test_packages_bring_their_own(self):
         from qtedit import __main__ as qtedit_main
         self.assertEqual(qtedit_main.packaged_desktop_id({"QTEDIT_DESKTOP_ID": "a.b.c"}), "a.b.c")
-        self.assertEqual(qtedit_main.packaged_desktop_id({"FLATPAK_ID": "x.y"}), "x.y")
+        self.assertEqual(qtedit_main.packaged_desktop_id({"FLATPAK_ID": "io.github.transfairs.qtedit"}),
+                         "io.github.transfairs.qtedit")
+        self.assertIsNone(qtedit_main.packaged_desktop_id({"FLATPAK_ID": "com.visualstudio.code"}))
         self.assertIsNone(qtedit_main.packaged_desktop_id({}))
 
 

@@ -15,10 +15,10 @@ if _LINUX:
     os.environ.setdefault("QT_QPA_PLATFORMTHEME", "gtk3")
 
 from PySide6.QtCore import QCoreApplication, Qt
-from PySide6.QtGui import QGuiApplication, QIcon
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
-from qtedit.main_window import APP_ICON_PATH, MainWindow
+from qtedit.main_window import APP_ICON_PATH, MainWindow, app_icon
 from qtedit.skin import qss as skin
 
 # Only relevant for a direct venv launch (`python -m qtedit`) -- the packed
@@ -35,8 +35,12 @@ def packaged_desktop_id(env=None):
     """The desktop entry of an installed package: the AppImage's launcher
     sets QTEDIT_DESKTOP_ID, a Flatpak has FLATPAK_ID. Those bring their own
     .desktop file, so no dev entry is written."""
+    from qtedit.commandline import APP_ID
     env = os.environ if env is None else env
-    return env.get("QTEDIT_DESKTOP_ID") or env.get("FLATPAK_ID") or None
+    if env.get("QTEDIT_DESKTOP_ID"):
+        return env["QTEDIT_DESKTOP_ID"]
+    # another Flatpak's id, inherited from its terminal, is not ours
+    return APP_ID if env.get("FLATPAK_ID") == APP_ID else None
 
 
 def _desktop_exec_works(path):
@@ -174,8 +178,7 @@ def main():
     # Some window managers use the application-level icon (taskbar, Alt-Tab,
     # desktop-file association) rather than the per-window one set in
     # MainWindow -- set both.
-    if os.path.isfile(APP_ICON_PATH):
-        app.setWindowIcon(QIcon(APP_ICON_PATH))
+    app.setWindowIcon(app_icon())
     from qtedit.prefs import get_global_prefs
     from qtedit.skin import follow_system, interface
     # The desktop's light or dark mode, when the schemes follow it.

@@ -23,7 +23,7 @@ class BuildInfoTestCase(unittest.TestCase):
 
     def test_package_kind(self):
         self.assertEqual(about_dialog.package_kind({"APPIMAGE": "/x.AppImage"}), "AppImage")
-        self.assertEqual(about_dialog.package_kind({"FLATPAK_ID": "x"}), "Flatpak")
+        self.assertEqual(about_dialog.package_kind({"FLATPAK_ID": "io.github.transfairs.qtedit"}), "Flatpak")
 
 
 class AboutDialogTestCase(ServerTestCase):

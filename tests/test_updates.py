@@ -76,8 +76,11 @@ class VersionTestCase(unittest.TestCase):
         self.assertTrue(updates.is_newer("1.0", "1.0rc1"))
 
     def test_store_and_kind(self):
-        self.assertEqual(updates.store_managed({"SNAP": "/snap/qtedit/1"}), "Snap")
-        self.assertEqual(updates.store_managed({"FLATPAK_ID": "x"}), "Flatpak")
+        self.assertEqual(updates.store_managed({"SNAP": "/snap/qtedit/1"}, "/snap/qtedit/1/usr/bin/python3"), "Snap")
+        self.assertEqual(updates.store_managed({"FLATPAK_ID": "io.github.transfairs.qtedit"}), "Flatpak")
+        # inherited from another Snap's or Flatpak's terminal (VS Code, say)
+        self.assertIsNone(updates.store_managed({"SNAP": "/snap/code/1"}, "/home/me/.venv/bin/python"))
+        self.assertIsNone(updates.store_managed({"FLATPAK_ID": "com.visualstudio.code"}))
         self.assertIsNone(updates.store_managed({}))
         self.assertEqual(updates.install_kind({"APPIMAGE": "/a/q.AppImage"}, "linux"), "appimage")
         self.assertIsNone(updates.install_kind({}, "linux"))
@@ -88,7 +91,7 @@ class VersionTestCase(unittest.TestCase):
         prefs.set(updates.PREF_LAST_CHECK, 1e9 - 3600)
         self.assertFalse(updates.due(prefs, now=1e9, env={}))
         self.assertTrue(updates.due(prefs, now=1e9 + updates.INTERVAL, env={}))
-        self.assertFalse(updates.due(PrefSet(), now=1e9, env={"SNAP": "1"}))
+        self.assertFalse(updates.due(PrefSet(), now=1e9, env={"FLATPAK_ID": "io.github.transfairs.qtedit"}))
         off = PrefSet()
         off.set(updates.PREF_ENABLED, False)
         self.assertFalse(updates.due(off, now=1e9, env={}))

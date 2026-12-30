@@ -366,8 +366,12 @@ def _remove_from(files, folders, node):
     return False
 
 
-SAMPLES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__))))), "src", "samples")
+def _samples_dir():
+    from rinca.paths import KOMODO_ROOT
+    return os.path.join(KOMODO_ROOT, "src", "samples")
+
+
+SAMPLES_DIR = _samples_dir()
 
 
 def install_samples(dest_dir, src_dir=SAMPLES_DIR):

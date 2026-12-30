@@ -28,7 +28,9 @@ from rinca.codeintel3.util import indent, dedent, banner, markup_text, \
 from tests.testlib import TestError, TestSkipped, TestFailed, tag
 from rinca.codeintel3.css_linter import CSSLinter
 
-_SRC_DIR = join(dirname(dirname(dirname(abspath(__file__)))), "src")
+from rinca.paths import KOMODO_ROOT  # noqa: E402
+
+_SRC_DIR = join(KOMODO_ROOT, "src")
 
 
 def _walk(top, visit):

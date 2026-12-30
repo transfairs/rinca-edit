@@ -26,8 +26,23 @@
     </p>
   </description>
   <launchable type="desktop-id">io.github.transfairs.RincaEdit.desktop</launchable>
-  <url type="homepage">https://github.com/transfairs/rinca-edit</url>
+  <url type="homepage">https://transfairs.github.io/rinca-edit/</url>
   <url type="bugtracker">https://github.com/transfairs/rinca-edit/issues</url>
+  <url type="vcs-browser">https://github.com/transfairs/rinca-edit</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A Python project, ready to edit</caption>
+      <image type="source" width="1280" height="800">https://transfairs.github.io/rinca-edit/images/editor.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The same with a light color scheme</caption>
+      <image type="source" width="1280" height="800">https://transfairs.github.io/rinca-edit/images/editor-light.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#f6c7a8</color>
+    <color type="primary" scheme_preference="dark">#7a2f05</color>
+  </branding>
   <developer id="io.github.transfairs">
     <name>Robin Trauer</name>
   </developer>

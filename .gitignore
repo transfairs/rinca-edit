@@ -30,3 +30,4 @@ komodo/**/.consign
 *.deb
 /build-msix/
 *.msix
+/build-flathub/

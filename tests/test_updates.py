@@ -82,6 +82,12 @@ class VersionTestCase(unittest.TestCase):
         self.assertIsNone(updates.store_managed({"SNAP": "/snap/code/1"}, "/home/me/.venv/bin/python"))
         self.assertIsNone(updates.store_managed({"FLATPAK_ID": "com.visualstudio.code"}))
         self.assertIsNone(updates.store_managed({}))
+        # the Microsoft Store's MSIX package runs from WindowsApps
+        msix = r"C:\Program Files\WindowsApps\RobinTrauer.RincaEdit_0.1.0.0_x64__abc\python\pythonw.exe"
+        self.assertEqual(updates.store_managed({}, msix), "Microsoft Store")
+        self.assertIsNone(updates.store_managed({}, r"C:\Program Files\Rinca Edit\python\pythonw.exe"))
+        self.assertEqual(updates.install_kind({"RINCA_PACKAGE": "deb"}, "linux"), "deb")
+        self.assertIsNone(updates.install_kind({"RINCA_PACKAGE": "deb"}, "win32"))
         self.assertEqual(updates.install_kind({"APPIMAGE": "/a/q.AppImage"}, "linux"), "appimage")
         self.assertIsNone(updates.install_kind({}, "linux"))
         # the Windows and Mac packages' launchers say what they are
@@ -127,6 +133,10 @@ class ReleasesTestCase(ServerTestCase):
         self.assertEqual(updates.asset_for(release, "appimage", "aarch64").name, "rinca-0.2.0-aarch64.AppImage")
         self.assertEqual(updates.asset_for(release, "windows", "amd64").name, "rinca-0.2.0-setup.exe")
         self.assertIsNone(updates.asset_for(release, "mac", "arm64"))
+        deb = updates.Release("0.2.0", "v0.2.0", "", assets=[
+            updates.Asset("rinca-edit_0.2.0_amd64.deb", "u1", 1),
+            updates.Asset("RincaEdit-0.2.0-x86_64.AppImage", "u2", 1)])
+        self.assertEqual(updates.asset_for(deb, "deb", "x86_64").name, "rinca-edit_0.2.0_amd64.deb")
         self.assertIsNone(updates.asset_for(release, None))
 
     def test_download_and_replace_appimage(self):

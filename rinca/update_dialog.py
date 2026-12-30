@@ -95,6 +95,8 @@ class UpdateDialog(QDialog):
         self.install_button.setVisible(self.asset is not None and not store)
         if self.kind in ("windows", "mac"):
             self.install_button.setText("Download Installer")
+        elif self.kind == "deb":
+            self.install_button.setText("Download Package")
 
     # --- getting it
 
@@ -148,6 +150,7 @@ class UpdateDialog(QDialog):
             self.install_button.hide()
             self.restart_button.show()
             return
+        # the .deb opens in the desktop's software installer
         self.status.setText(f"Saved {path}. Starting the installer...")
         self.install_button.hide()
         QDesktopServices.openUrl(QUrl.fromLocalFile(path))

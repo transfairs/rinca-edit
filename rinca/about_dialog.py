@@ -20,7 +20,8 @@ from rinca.commandline import APP_NAME
 TITLE = f"About {APP_NAME}"
 ORIGIN = ("Based on Komodo Edit by ActiveState Software Inc., "
           "under the MPL 1.1, GPL 2.0 or LGPL 2.1.")
-KIND_LABELS = {"appimage": "AppImage", "windows": "Windows installer", "mac": "macOS app"}
+KIND_LABELS = {"appimage": "AppImage", "deb": "Debian package", "windows": "Windows installer",
+               "mac": "macOS app"}
 
 
 def package_kind(env=None):

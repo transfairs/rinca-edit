@@ -107,10 +107,11 @@ def repository(prefs=None):
 
 
 def store_managed(env=None, executable=None):
-    """'Snap' or 'Flatpak' when that store keeps this program up to date.
-    Started from another Snap's or Flatpak's terminal (an editor installed
-    that way), the process inherits that one's SNAP or FLATPAK_ID; only our
-    own Flatpak id, or a Python inside the Snap, count."""
+    """'Snap', 'Flatpak' or 'Microsoft Store' when that store keeps this
+    program up to date. Started from another Snap's or Flatpak's terminal
+    (an editor installed that way), the process inherits that one's SNAP or
+    FLATPAK_ID; only our own Flatpak id, or a Python inside the Snap, count.
+    An MSIX package (the Microsoft Store's) runs from WindowsApps."""
     from rinca.commandline import APP_ID
     env = os.environ if env is None else env
     executable = executable or sys.executable
@@ -119,6 +120,8 @@ def store_managed(env=None, executable=None):
         return "Snap"
     if env.get("FLATPAK_ID") == APP_ID:
         return "Flatpak"
+    if "windowsapps" in executable.replace("/", "\\").lower().split("\\"):
+        return "Microsoft Store"
     return None
 
 
@@ -174,8 +177,8 @@ def newest(repo, current, prereleases=False, api=API):
 # --- what to download ---------------------------------------------------------
 
 def install_kind(env=None, platform=None):
-    """'appimage', 'windows', 'mac', a store's name, or None (from source,
-    a distribution package): what a new version is fetched as."""
+    """'appimage', 'deb', 'windows', 'mac', a store's name, or None (from
+    source, a distribution's package): what a new version is fetched as."""
     env = os.environ if env is None else env
     platform = platform or sys.platform
     store = store_managed(env)
@@ -190,6 +193,9 @@ def install_kind(env=None, platform=None):
         return "windows"
     if platform == "darwin" and (package == "mac" or getattr(sys, "frozen", False)):
         return "mac"
+    # our own .deb's launcher (tools/build_deb.sh)
+    if platform.startswith("linux") and package == "deb":
+        return "deb"
     return None
 
 
@@ -200,7 +206,8 @@ def asset_for(release, kind, machine=None):
     machine = machine.lower()
     arch_words = {"x86_64": ("x86_64", "amd64", "x64"), "amd64": ("x86_64", "amd64", "x64"),
                   "aarch64": ("aarch64", "arm64"), "arm64": ("aarch64", "arm64")}.get(machine, (machine,))
-    endings = {"appimage": (".appimage",), "windows": (".exe", ".msi"), "mac": (".dmg",)}.get(kind)
+    endings = {"appimage": (".appimage",), "deb": (".deb",), "windows": (".exe", ".msi"),
+               "mac": (".dmg",)}.get(kind)
     if not endings:
         return None
     candidates = [a for a in release.assets if a.name.lower().endswith(endings)]

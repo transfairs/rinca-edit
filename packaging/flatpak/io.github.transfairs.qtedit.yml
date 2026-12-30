@@ -57,7 +57,8 @@ modules:
       - install -Dm755 packaging/flatpak/host-shim.sh /app/libexec/qtedit/host-shim.sh
       - install -Dm644 packaging/linux/io.github.transfairs.qtedit.desktop -t /app/share/applications
       - install -Dm644 packaging/linux/io.github.transfairs.qtedit.metainfo.xml -t /app/share/metainfo
-      - install -Dm644 build-data/komodo/src/main/komodo128.edit.png /app/share/icons/hicolor/128x128/apps/io.github.transfairs.qtedit.png
+      - for s in 16 24 32 48 64 128 256 512; do install -Dm644 packaging/icons/$s.png /app/share/icons/hicolor/${s}x${s}/apps/io.github.transfairs.qtedit.png; done
+      - install -Dm644 qtedit/resources/app-icon.svg /app/share/icons/hicolor/scalable/apps/io.github.transfairs.qtedit.svg
     sources:
       - type: dir
         path: ../../build-flatpak/src

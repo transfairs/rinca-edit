@@ -82,9 +82,11 @@ chmod +x "$APPDIR/AppRun"
 install -Dm644 "$HERE/packaging/linux/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
 install -Dm644 "$HERE/packaging/linux/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$HERE/packaging/linux/$APP_ID.metainfo.xml" "$APPDIR/usr/share/metainfo/$APP_ID.appdata.xml"
-ICON="$APPDIR/usr/komodo/src/main/komodo128.edit.png"
-install -Dm644 "$ICON" "$APPDIR/$APP_ID.png"
-install -Dm644 "$ICON" "$APPDIR/usr/share/icons/hicolor/128x128/apps/$APP_ID.png"
+install -Dm644 "$HERE/packaging/icons/256.png" "$APPDIR/$APP_ID.png"
+for s in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "$HERE/packaging/icons/$s.png" "$APPDIR/usr/share/icons/hicolor/${s}x${s}/apps/$APP_ID.png"
+done
+install -Dm644 "$HERE/qtedit/resources/app-icon.svg" "$APPDIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 ln -sf "$APP_ID.png" "$APPDIR/.DirIcon"
 
 cd "$OUT"

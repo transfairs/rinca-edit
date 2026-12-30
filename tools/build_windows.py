@@ -12,7 +12,7 @@ DEST (default: build-windows\\qtedit) gets
                 (tools/stage_komodo_data.py)
     qtedit.exe  starts python\\pythonw.exe -m qtedit with
                 QTEDIT_KOMODO_ROOT pointing at komodo\\
-    qtedit.ico  Komodo Edit's icon, for shortcuts
+    qtedit.ico  the program icon (packaging/windows/app.ico), for shortcuts
 
 --installer also builds qtedit-<version>-setup.exe beside DEST with Inno
 Setup (tools/windows/qtedit.iss): ISCC from --iscc, the ISCC environment
@@ -41,10 +41,9 @@ QTEDIT_DIR = os.path.dirname(HERE)
 sys.path.insert(0, QTEDIT_DIR)
 sys.path.insert(0, HERE)
 
-from qtedit.paths import REPO_ROOT  # noqa: E402
 from stage_komodo_data import stage  # noqa: E402
 
-ICON = "src/main/xre/app/komodo.edit.ico"
+ICON = os.path.join(QTEDIT_DIR, "packaging", "windows", "app.ico")  # tools/make_icons.py
 ISS = os.path.join(HERE, "windows", "qtedit.iss")
 
 # Not needed at run time: the C headers and import libraries, the
@@ -123,7 +122,7 @@ def build(dest):
     copy_interpreter(python_dir)
     install_qtedit(os.path.join(python_dir, "python.exe"))
     missing = stage(os.path.join(dest, "komodo"))
-    shutil.copy2(os.path.join(REPO_ROOT, ICON), os.path.join(dest, "qtedit.ico"))
+    shutil.copy2(ICON, os.path.join(dest, "qtedit.ico"))
     with open(os.path.join(dest, "qtedit.exe"), "wb") as f:
         f.write(launcher_exe(launcher("w"), r"<launcher_dir>\python\pythonw.exe", LAUNCHER_MAIN))
     return missing

@@ -28,7 +28,6 @@ KOMODO_DATA = (
     "src/lint/perl",  # HTML::Lint, HTML::Tidy wrappers
     "src/modules",  # the bundled add-ons
     "src/samples",  # sample project, abbreviations, file templates
-    "src/main/komodo128.edit.png",  # the window icon
     "src/schemes/color_schemes",
     "src/sdk/share",  # koextgen templates
     "src/udl/skel",  # the UDL languages' XML catalogs (xmlcatalogs/)

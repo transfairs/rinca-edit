@@ -145,12 +145,37 @@ from qtedit.toolbox.tree_model import (
     build_toolbox_model,
 )
 
-from qtedit.paths import KOMODO_ROOT
 
-# The real Komodo app icons, already sitting in the repo from a prior build
-# rather than duplicated into qtedit/ -- the same "reuse prior build
-# artifacts" pattern used for the codeintel3/stdlibs/*.cix catalogs.
-APP_ICON_PATH = os.path.join(KOMODO_ROOT, "src", "main", "komodo128.edit.png")
+# The program's own icon (qtedit/resources): a Komodo dragon's head. The
+# small variant, with a bigger eye, is what 32 pixels and less show.
+RESOURCES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources")
+APP_ICON_PATH = os.path.join(RESOURCES_DIR, "app-icon.svg")
+APP_ICON_SMALL_PATH = os.path.join(RESOURCES_DIR, "app-icon-small.svg")
+APP_ICON_SMALL_UP_TO = 32
+
+
+def app_icon():
+    """The window and application icon, drawn for each size from the SVG
+    that suits it."""
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QImage, QPainter, QPixmap
+    from PySide6.QtSvg import QSvgRenderer
+    icon = QIcon()
+    renderers = {}
+    for size in (16, 24, 32, 48, 64, 128, 256):
+        path = APP_ICON_SMALL_PATH if size <= APP_ICON_SMALL_UP_TO else APP_ICON_PATH
+        renderer = renderers.get(path) or renderers.setdefault(path, QSvgRenderer(path))
+        if not renderer.isValid():
+            continue
+        image = QImage(size, size, QImage.Format.Format_ARGB32_Premultiplied)
+        image.fill(0)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        renderer.render(painter, QRectF(0, 0, size, size))
+        painter.end()
+        icon.addPixmap(QPixmap.fromImage(image))
+    return icon
+
 
 # Persisted pane layout, like Komodo's ui.tabs.sidepanes.state pref plus
 # the xulstore widths. Defaults match a Komodo 12 classic-mode profile with
@@ -265,8 +290,7 @@ class MainWindow(QMainWindow):
         self._untitled_counters = {}  # koDocumentService._docCounters
         self.resize(1100, 700)
         self.setAcceptDrops(True)
-        if os.path.isfile(APP_ICON_PATH):
-            self.setWindowIcon(QIcon(APP_ICON_PATH))
+        self.setWindowIcon(app_icon())
 
         self._history = EditorHistory(
             self._open_history_location, default_db_path(),

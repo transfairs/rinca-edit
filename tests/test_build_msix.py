@@ -54,3 +54,6 @@ class ManifestTestCase(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(package, "AppxManifest.xml")))
             self.assertTrue(os.path.isfile(os.path.join(package, "rinca.exe")))
             self.assertTrue(os.path.isfile(os.path.join(package, "Assets", "StoreLogo.scale-100.png")))
+            # without resources.pri Windows needs the plain names
+            for base in build_msix.BASE_IMAGES:
+                self.assertTrue(os.path.isfile(os.path.join(package, "Assets", base)), base)

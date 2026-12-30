@@ -41,6 +41,10 @@ FILE_TYPES = (".txt", ".md", ".py", ".pyw", ".mjs", ".ts", ".json", ".html", ".h
               ".rb", ".go", ".rs", ".c", ".h", ".cpp", ".hpp", ".cc", ".java", ".kt", ".cs", ".sh",
               ".sql", ".lua", ".tcl", ".log")
 
+# The images the manifest names; the files are their scale-N and
+# targetsize-N variants.
+BASE_IMAGES = ("Square44x44Logo.png", "Square150x150Logo.png", "StoreLogo.png")
+
 MANIFEST = """\
 <?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -122,9 +126,30 @@ def stage(folder, package):
     os.makedirs(assets, exist_ok=True)
     for path in glob.glob(os.path.join(IMAGES, "*.png")):
         shutil.copy2(path, assets)
+    # The names the manifest gives, for a package without resources.pri
+    # (then Windows only knows these, scaled).
+    for base in BASE_IMAGES:
+        shutil.copy2(os.path.join(IMAGES, base.replace(".png", ".scale-100.png")), os.path.join(assets, base))
     with open(os.path.join(package, "AppxManifest.xml"), "w", encoding="utf-8") as f:
         f.write(manifest())
     return package
+
+
+def make_pri(makepri, package, work):
+    """resources.pri, from which Windows picks the image for the scale and
+    size it shows (scale-N, targetsize-N). Indexed from a copy of the
+    manifest and the images only, not the whole program."""
+    if os.path.exists(work):
+        shutil.rmtree(work)
+    os.makedirs(work)
+    shutil.copytree(os.path.join(package, "Assets"), os.path.join(work, "Assets"))
+    shutil.copy2(os.path.join(package, "AppxManifest.xml"), work)
+    config = os.path.join(work, "priconfig.xml")
+    subprocess.run([makepri, "createconfig", "/cf", config, "/dq", "en-US", "/pv", "10.0.0", "/o"], check=True)
+    pri = os.path.join(work, "resources.pri")
+    subprocess.run([makepri, "new", "/pr", work, "/cf", config, "/mn", os.path.join(work, "AppxManifest.xml"),
+                    "/of", pri, "/o"], check=True)
+    shutil.copy2(pri, os.path.join(package, "resources.pri"))
 
 
 def find_makeappx(given=None):
@@ -150,6 +175,9 @@ def main(argv):
         parser.error("no makeappx.exe: install the Windows SDK or pass --makeappx")
     out = os.path.join(RINCA_DIR, "build-msix")
     package = stage(args.folder, os.path.join(out, "package"))
+    makepri = os.path.join(os.path.dirname(makeappx), "makepri.exe")
+    if os.path.isfile(makepri):
+        make_pri(makepri, package, os.path.join(out, "pri"))
     target = os.path.join(out, f"RincaEdit-{version()}-x64.msix")
     subprocess.run([makeappx, "pack", "/o", "/d", package, "/p", target], check=True)
     print(target)

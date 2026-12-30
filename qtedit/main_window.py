@@ -2515,10 +2515,9 @@ class MainWindow(QMainWindow):
         editor.setSavePoint()
 
     def _about(self):
-        QMessageBox.about(
-            self, "About Komodo",
-            "KomodoEdit (Qt)\n\nA Qt/PySide6 rewrite of the Komodo Edit 12 user interface.",
-        )
+        """cmd_helpAbout: the version, a check for a newer one, the build info."""
+        from qtedit import about_dialog
+        return about_dialog.show(self, self.updates(), APP_ICON_PATH)
 
     def _startup_wizard(self):
         from qtedit import startup_wizard

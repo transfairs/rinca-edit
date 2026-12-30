@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QProg
                                QVBoxLayout)
 
 from qtedit import updates
+from qtedit.commandline import APP_NAME
 
 TITLE = "Check for Updates"
 
@@ -45,7 +46,7 @@ class UpdateDialog(QDialog):
         self.skip_button = QPushButton("Skip This Version")
         self.page_button = QPushButton("Release Page")
         self.install_button = QPushButton("Download and Install")
-        self.restart_button = QPushButton("Restart qtedit")
+        self.restart_button = QPushButton(f"Restart {APP_NAME}")
         self.close_button = QPushButton("Close")
         for button in (self.skip_button, self.page_button, self.install_button, self.restart_button):
             button.hide()
@@ -75,17 +76,17 @@ class UpdateDialog(QDialog):
 
     def _found(self, release):
         if release is None:
-            self.status.setText(f"qtedit {updates.current_version()} is the newest version.")
+            self.status.setText(f"{APP_NAME} {updates.current_version()} is the newest version.")
             return
         self.show_release(release)
 
     def show_release(self, release):
         self.release = release
         self.asset = updates.asset_for(release, self.kind)
-        text = f"qtedit {release.version} is available (this is {updates.current_version()})."
+        text = f"{APP_NAME} {release.version} is available (this is {updates.current_version()})."
         store = updates.store_managed()
         if store:
-            text += f" This qtedit is a {store}; its store brings the update."
+            text += f" This {APP_NAME} is a {store}; its store brings the update."
         self.status.setText(text)
         self.notes.setMarkdown(release.notes or "No release notes.")
         self.notes.show()
@@ -143,7 +144,7 @@ class UpdateDialog(QDialog):
             except updates.UpdateError as exc:
                 self._download_failed(str(exc))
                 return
-            self.status.setText(f"qtedit {self.release.version} is installed. Restart qtedit to use it.")
+            self.status.setText(f"{APP_NAME} {self.release.version} is installed. Restart {APP_NAME} to use it.")
             self.install_button.hide()
             self.restart_button.show()
             return

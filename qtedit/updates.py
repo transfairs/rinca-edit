@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 
 from PySide6.QtCore import QObject, Signal
 
+from qtedit.commandline import APP_NAME
+
 log = logging.getLogger(__name__)
 
 REPOSITORY = "transfairs/KomodoEdit"
@@ -339,7 +341,7 @@ class Updates(QObject):
         self.release = release
         notifier = getattr(self.window, "notifier", None)
         if notifier is not None:
-            notifier.send(f"qtedit {release.version} is available. Click for details.", CATEGORY,
+            notifier.send(f"{APP_NAME} {release.version} is available. Click for details.", CATEGORY,
                           id="qtedit-update", command=lambda: self.show_dialog(release), duration=15000)
 
     def check_now(self):

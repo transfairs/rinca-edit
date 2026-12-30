@@ -19,6 +19,7 @@ from PySide6.QtCore import QDeadlineTimer, QObject, Signal
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 VERSION = "0.0.1"
+APP_NAME = "qtedit"  # the name people see: window titles, About, update messages
 CONNECT_MS = 1000
 END = "end"  # the last line a later qtedit sends
 ACK = "ok"  # the running qtedit's answer

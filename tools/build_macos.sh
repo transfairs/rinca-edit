@@ -65,7 +65,14 @@ rm -rf "$APP/Contents/lib/"*tcl* "$APP/Contents/lib/"itcl* "$APP/Contents/lib/"t
        "$APP/Contents/lib/python$PY_MINOR/tkinter" "$APP/Contents/lib/python$PY_MINOR/turtledemo" \
        "$APP/Contents/lib/python$PY_MINOR/lib-dynload/_tkinter"*
 
-"$PY" -m pip install --no-warn-script-location --disable-pip-version-check --no-compile "$OUT/src"
+# Only wheels: a source build needs compilers and libraries a user's Mac
+# (and the runner) may not have. cryptography (for paramiko) stopped
+# shipping Intel Mac wheels after 48.0.1, so Intel builds keep that one.
+CONSTRAINTS="$OUT/constraints.txt"
+: > "$CONSTRAINTS"
+[ "$ARCH" = x86_64 ] && echo "cryptography<49" > "$CONSTRAINTS"
+"$PY" -m pip install --no-warn-script-location --disable-pip-version-check --no-compile \
+    --only-binary=:all: --constraint "$CONSTRAINTS" "$OUT/src"
 "$PY" -m pip uninstall -y -q pip
 find "$APP/Contents" -name __pycache__ -type d -prune -exec rm -rf {} +
 

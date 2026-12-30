@@ -14,7 +14,7 @@ if _LINUX:
     os.environ.setdefault("QT_WAYLAND_DECORATION", "adwaita")
     os.environ.setdefault("QT_QPA_PLATFORMTHEME", "gtk3")
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
@@ -117,6 +117,35 @@ def _target_window():
     return active or (windows.open_windows() or [None])[-1]
 
 
+class FileOpenFilter(QObject):
+    """macOS hands files from Finder's Open With, or dropped on the Dock
+    icon, to a running app as QFileOpenEvents rather than arguments.
+    Before the first window is up they wait in `pending`."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.pending = []
+        self.ready = False
+
+    def eventFilter(self, obj, event):
+        if event.type() != QEvent.Type.FileOpen:
+            return False
+        path = event.file() or event.url().toLocalFile()
+        if path:
+            if self.ready:
+                handle_commandments([f"open\t{path}"])
+            else:
+                self.pending.append(path)
+        return True
+
+    def start(self):
+        """The window is there: open what came before it."""
+        self.ready = True
+        lines, self.pending = [f"open\t{path}" for path in self.pending], []
+        if lines:
+            handle_commandments(lines)
+
+
 def handle_commandments(lines):
     """A later `rinca ...`'s commandments, here in the running one; a
     plain second start brings its window to the front."""
@@ -150,6 +179,8 @@ def main():
     # Qt WebEngine (preview.BrowserView) is created after the application.
     QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
     app = QApplication(sys.argv)
+    file_open = FileOpenFilter(app)
+    app.installEventFilter(file_open)
     # QStandardPaths.AppConfigLocation (used by prefs.py) is keyed off
     # applicationName; without this it falls back to argv[0]'s basename,
     # e.g. "-c" or "__main__" depending on how the app was launched.
@@ -219,6 +250,7 @@ def main():
     lines = [line for line in lines if line != "new_window"]
     if lines:
         handle_commandments(lines)
+    file_open.start()
     return app.exec()
 
 

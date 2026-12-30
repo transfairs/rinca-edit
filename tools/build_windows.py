@@ -60,6 +60,7 @@ import sys
 
 here = os.path.dirname(os.path.abspath(sys.argv[0]))
 os.environ.setdefault("RINCA_KOMODO_ROOT", os.path.join(here, "komodo"))
+os.environ.setdefault("RINCA_PACKAGE", "windows")  # rinca.updates.install_kind
 from rinca.__main__ import main
 sys.exit(main())
 """

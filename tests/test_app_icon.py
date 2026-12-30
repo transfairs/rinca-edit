@@ -42,6 +42,11 @@ class AppIconTestCase(unittest.TestCase):
         self.addCleanup(shutil.rmtree, out, True)
         make_icons.main(out)
         self.assertTrue(os.path.isfile(os.path.join(out, "icons", "512.png")))
+        with open(os.path.join(out, "macos", "app.icns"), "rb") as f:
+            data = f.read()
+        self.assertEqual(data[:4], b"icns")
+        self.assertEqual(struct.unpack(">I", data[4:8])[0], len(data))
+        self.assertIn(b"ic10", data)
         with open(os.path.join(out, "windows", "app.ico"), "rb") as f:
             self.assertEqual(struct.unpack("<HHH", f.read(6))[2], len(make_icons.ICO_SIZES))
 

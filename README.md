@@ -26,6 +26,11 @@ Grab the latest build from [Releases](https://github.com/transfairs/rinca-edit/r
 | Linux | `RincaEdit-<version>-x86_64.AppImage`: make it executable and run it |
 | Linux (Flatpak) | `RincaEdit-<version>-x86_64.flatpak`: `flatpak install --user RincaEdit-*.flatpak` |
 | Windows 10 and 11 | `RincaEdit-<version>-setup.exe`, no administrator rights needed |
+| macOS 14 or newer | `RincaEdit-<version>-arm64.dmg` (Apple Silicon) or `-x86_64.dmg` (Intel) |
+
+On a Mac, the first start needs one extra click: the app is not notarized
+by Apple yet, so open System Settings, Privacy & Security, and choose
+"Open Anyway".
 
 Rinca Edit tells you when a new version is out. The AppImage updates
 itself in place; on Windows the new installer is one click away.
@@ -51,7 +56,7 @@ A few features use programs from your system when they are there:
 
 | Feature | Needs |
 |---|---|
-| Check Spelling | Enchant 2 and Hunspell dictionaries |
+| Check Spelling | Enchant 2 and Hunspell dictionaries (on a Mac: `brew install enchant`) |
 | Source control | `git` |
 | Go debugging | delve (`dlv`) |
 | Ruby debugging | Ruby 3.1 or newer |
@@ -64,12 +69,14 @@ A few features use programs from your system when they are there:
 ```sh
 tools/build_appimage.sh          # RincaEdit-<version>-x86_64.AppImage
 tools/build_flatpak.sh           # RincaEdit-<version>-x86_64.flatpak, installed for you
+tools/build_macos.sh             # on a Mac: RincaEdit-<version>-<arch>.dmg
 python tools\build_windows.py --installer   # on Windows, with Inno Setup
 ```
 
 The scripts build from the committed files, so commit first. Pushing a
-tag like `v0.2.0` builds all three on GitHub and attaches them to the
-release, which is where the update check looks.
+tag like `v0.2.0` builds all of them on GitHub and attaches them to the
+release, which is where the update check looks. Every push to `main`
+builds them too, as downloads of that workflow run.
 
 ## Tests
 

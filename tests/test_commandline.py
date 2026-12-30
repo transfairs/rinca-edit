@@ -208,5 +208,28 @@ class OpenTestCase(unittest.TestCase):
         self.assertEqual(names, ["f.txt", "g.txt"])
 
 
+class MacTestCase(unittest.TestCase):
+    def test_finder_process_serial_number_is_ignored(self):
+        options = commandline.parse(["-psn_0_12345", "a.py"])
+        self.assertEqual([os.path.basename(f) for f in options.files], ["a.py"])
+
+    def test_file_open_events_wait_for_the_window(self):
+        from PySide6.QtCore import QEvent
+        from PySide6.QtGui import QFileOpenEvent
+        from rinca import __main__ as rinca_main
+        handled = []
+        with mock.patch.object(rinca_main, "handle_commandments", handled.extend):
+            file_open = rinca_main.FileOpenFilter()
+            event = QFileOpenEvent("/tmp/early.py")
+            self.assertEqual(event.type(), QEvent.Type.FileOpen)
+            self.assertTrue(file_open.eventFilter(None, event))
+            self.assertEqual(handled, [])
+            file_open.start()
+            self.assertEqual(handled, ["open\t/tmp/early.py"])
+            file_open.eventFilter(None, QFileOpenEvent("/tmp/later.py"))
+            self.assertEqual(handled[-1], "open\t/tmp/later.py")
+            self.assertFalse(file_open.eventFilter(None, QEvent(QEvent.Type.KeyPress)))
+
+
 if __name__ == "__main__":
     unittest.main()

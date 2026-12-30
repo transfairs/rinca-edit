@@ -1,0 +1,90 @@
+# Rinca Edit's packages: the AppImage, the Flatpak bundle, the Windows
+# installer and the macOS disk images (Apple Silicon and Intel), as
+# artifacts of the run. On every push to main, by hand, and for a release
+# (release.yml calls this workflow).
+name: Packages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["site/**", "docs/**", "**.md"]
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  appimage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tools/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: RincaEdit-*-x86_64.AppImage
+          if-no-files-found: error
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh tools/build_flatpak.sh --no-install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: RincaEdit-*-x86_64.flatpak
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Inno Setup
+        run: choco install innosetup -y --no-progress
+      - run: python tools\build_windows.py --installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            build-windows/RincaEdit-*-setup.exe
+            build-windows/RincaEdit.zip
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, arch: arm64}
+          - {runner: macos-15-intel, arch: x86_64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tools/build_macos.sh
+      - name: The app starts
+        run: |
+          app="build-macos/Rinca Edit.app/Contents/MacOS"
+          "$app/RincaEdit" --version
+          QT_QPA_PLATFORM=offscreen RINCA_KOMODO_ROOT="$app/../Resources/komodo" \
+            "$app/python3" -c "import rinca.main_window, rinca.paths, os; assert os.path.isdir(rinca.paths.KOMODO_ROOT)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: RincaEdit-*-${{ matrix.arch }}.dmg
+          if-no-files-found: error

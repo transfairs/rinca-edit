@@ -89,6 +89,8 @@ class Options:
 def parse(argv):
     """KoStart_HandleArgV: argv (without the program) as Options. Raises
     UsageError for what Komodo refused."""
+    # macOS's Finder once passed a -psn_<process serial number>
+    argv = [arg for arg in argv if not arg.startswith("-psn_")]
     options = Options()
     try:
         opts, args = getopt.gnu_getopt(argv, "hVvnXPl:s:", [

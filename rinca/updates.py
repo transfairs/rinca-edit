@@ -33,6 +33,7 @@ from rinca.commandline import APP_NAME
 log = logging.getLogger(__name__)
 
 REPOSITORY = "transfairs/rinca-edit"
+PACKAGE_ENV = "RINCA_PACKAGE"  # set by the Windows and Mac packages' launchers
 API = "https://api.github.com"
 
 PREF_ENABLED = "update_check_enabled"
@@ -182,9 +183,12 @@ def install_kind(env=None, platform=None):
         return store
     if env.get("APPIMAGE"):
         return "appimage"
-    if platform.startswith("win") and getattr(sys, "frozen", False):
+    # the Windows build's launcher and the Mac app's say so (PACKAGE_ENV);
+    # both run a real interpreter, not a frozen one
+    package = env.get(PACKAGE_ENV)
+    if platform.startswith("win") and (package == "windows" or getattr(sys, "frozen", False)):
         return "windows"
-    if platform == "darwin" and getattr(sys, "frozen", False):
+    if platform == "darwin" and (package == "mac" or getattr(sys, "frozen", False)):
         return "mac"
     return None
 

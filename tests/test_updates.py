@@ -84,6 +84,11 @@ class VersionTestCase(unittest.TestCase):
         self.assertIsNone(updates.store_managed({}))
         self.assertEqual(updates.install_kind({"APPIMAGE": "/a/q.AppImage"}, "linux"), "appimage")
         self.assertIsNone(updates.install_kind({}, "linux"))
+        # the Windows and Mac packages' launchers say what they are
+        self.assertEqual(updates.install_kind({"RINCA_PACKAGE": "windows"}, "win32"), "windows")
+        self.assertEqual(updates.install_kind({"RINCA_PACKAGE": "mac"}, "darwin"), "mac")
+        self.assertIsNone(updates.install_kind({}, "win32"))
+        self.assertIsNone(updates.install_kind({}, "darwin"))
 
     def test_due(self):
         prefs = PrefSet()

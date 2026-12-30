@@ -2,8 +2,9 @@
 
 rinca/resources/app-icon.svg is the icon; app-icon-small.svg is the same
 head with a bigger eye, for 32 pixels and less, where the small eye of the
-big one disappears. The PNGs (packaging/icons/<size>.png) and the .ico
-(packaging/windows/app.ico) are committed, so the package builds need no
+big one disappears. The PNGs (packaging/icons/<size>.png), the .ico
+(packaging/windows/app.ico) and the .icns (packaging/macos/app.icns) are
+committed, so the package builds need no
 SVG renderer; run this again after changing an SVG:
 
     QT_QPA_PLATFORM=offscreen .venv/bin/python tools/make_icons.py
@@ -23,6 +24,10 @@ SMALL = os.path.join(RESOURCES, "app-icon-small.svg")
 SMALL_UP_TO = 32
 PNG_SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
+# the .icns entries with PNG data: type code and pixel size (the @2x ones
+# are the next size up)
+ICNS_TYPES = (("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512),
+              ("ic10", 1024), ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512))
 
 
 def render(size):
@@ -58,6 +63,12 @@ def ico_bytes(images):
     return header + entries + blobs
 
 
+def icns_bytes(images):
+    """An .icns of PNG entries: (type code, PNG bytes) pairs."""
+    body = b"".join(code.encode("ascii") + struct.pack(">I", 8 + len(blob)) + blob for code, blob in images)
+    return b"icns" + struct.pack(">I", 8 + len(body)) + body
+
+
 def main(out_dir=None):
     out_dir = out_dir or os.path.join(HERE, "packaging")
     icons = os.path.join(out_dir, "icons")
@@ -68,6 +79,14 @@ def main(out_dir=None):
     os.makedirs(windows, exist_ok=True)
     with open(os.path.join(windows, "app.ico"), "wb") as f:
         f.write(ico_bytes([(size, png_bytes(render(size))) for size in ICO_SIZES]))
+    macos = os.path.join(out_dir, "macos")
+    os.makedirs(macos, exist_ok=True)
+    pngs = {}
+    for _code, size in ICNS_TYPES:
+        if size not in pngs:
+            pngs[size] = png_bytes(render(size))
+    with open(os.path.join(macos, "app.icns"), "wb") as f:
+        f.write(icns_bytes([(code, pngs[size]) for code, size in ICNS_TYPES]))
     return out_dir
 
 

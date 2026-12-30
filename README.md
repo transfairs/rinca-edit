@@ -26,6 +26,7 @@ Grab the latest build from [Releases](https://github.com/transfairs/rinca-edit/r
 | System | Download |
 |---|---|
 | Linux | `RincaEdit-<version>-x86_64.AppImage`: make it executable and run it |
+| Debian, Ubuntu, Mint | `rinca-edit_<version>_amd64.deb`: `sudo apt install ./rinca-edit_*_amd64.deb` |
 | Linux (Flatpak) | `RincaEdit-<version>-x86_64.flatpak`: `flatpak install --user RincaEdit-*.flatpak` |
 | Windows 10 and 11 | `RincaEdit-<version>-setup.exe`, no administrator rights needed |
 | macOS 14 or newer | `RincaEdit-<version>-arm64.dmg` (Apple Silicon) or `-x86_64.dmg` (Intel) |
@@ -35,7 +36,8 @@ by Apple yet, so open System Settings, Privacy & Security, and choose
 "Open Anyway".
 
 Rinca Edit tells you when a new version is out. The AppImage updates
-itself in place; on Windows the new installer is one click away.
+itself in place; the next .deb and the next Windows installer are one
+click away.
 
 Coming from Komodo? Your color schemes, key binding schemes (`.kkf`),
 toolboxes, projects and macros work as they are.
@@ -70,9 +72,12 @@ A few features use programs from your system when they are there:
 
 ```sh
 tools/build_appimage.sh          # RincaEdit-<version>-x86_64.AppImage
+tools/build_deb.sh               # rinca-edit_<version>_amd64.deb
+tools/build_snap.sh              # rinca-edit_<version>_amd64.snap (classic)
 tools/build_flatpak.sh           # RincaEdit-<version>-x86_64.flatpak, installed for you
 tools/build_macos.sh             # on a Mac: RincaEdit-<version>-<arch>.dmg
 python tools\build_windows.py --installer   # on Windows, with Inno Setup
+python tools\build_msix.py       # then the Microsoft Store's MSIX (Windows SDK)
 ```
 
 The scripts build from the committed files, so commit first. Pushing a

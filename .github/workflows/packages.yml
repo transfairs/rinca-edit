@@ -1,6 +1,6 @@
-# Rinca Edit's packages: the AppImage, the Flatpak bundle, the Windows
-# installer and the macOS disk images (Apple Silicon and Intel), as
-# artifacts of the run. On every push to main, by hand, and for a release
+# Rinca Edit's packages: the AppImage, the .deb, the Flatpak bundle, the
+# snap, the Windows installer, the Microsoft Store's MSIX and the macOS
+# disk images (Apple Silicon and Intel), as artifacts of the run. On every push to main, by hand, and for a release
 # (release.yml calls this workflow).
 name: Packages
 
@@ -26,6 +26,40 @@ jobs:
         with:
           name: appimage
           path: RincaEdit-*-x86_64.AppImage
+          if-no-files-found: error
+
+  deb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tools/build_deb.sh
+      - name: It installs and starts
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ./rinca-edit_*_amd64.deb
+          rinca-edit --version
+          QT_QPA_PLATFORM=offscreen RINCA_KOMODO_ROOT=/opt/rinca-edit/komodo \
+            /opt/rinca-edit/python/bin/python3 -c "import rinca.main_window, rinca.paths, os; assert os.path.isdir(rinca.paths.KOMODO_ROOT)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: rinca-edit_*_amd64.deb
+          if-no-files-found: error
+
+  snap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: python3 tools/stage_komodo_data.py build-data/komodo
+      - uses: snapcore/action-build@v1
+        id: build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap
+          path: ${{ steps.build.outputs.snap }}
           if-no-files-found: error
 
   flatpak:
@@ -57,12 +91,24 @@ jobs:
       - name: Inno Setup
         run: choco install innosetup -y --no-progress
       - run: python tools\build_windows.py --installer
+      - name: MSIX for the Microsoft Store
+        env:
+          # the identity Partner Center reserved (repository variables)
+          RINCA_MSIX_NAME: ${{ vars.RINCA_MSIX_NAME }}
+          RINCA_MSIX_PUBLISHER: ${{ vars.RINCA_MSIX_PUBLISHER }}
+          RINCA_MSIX_PUBLISHER_NAME: ${{ vars.RINCA_MSIX_PUBLISHER_NAME }}
+        run: python tools\build_msix.py
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
             build-windows/RincaEdit-*-setup.exe
             build-windows/RincaEdit.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msstore
+          path: build-msix/RincaEdit-*-x64.msix
           if-no-files-found: error
 
   macos:

@@ -24,9 +24,12 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml | head -1)
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "pyproject.toml says $version, the tag $GITHUB_REF_NAME" >&2; exit 1; }
+      # what people download themselves; the snap and the MSIX go to
+      # their stores
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: "{appimage,deb,flatpak,windows,macos-*}"
           merge-multiple: true
       - name: Release
         env:
@@ -38,3 +41,23 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Rinca Edit ${TAG#v}" --generate-notes $prerelease
           gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+
+  # The snap to the Snap Store's stable channel, once the store account is
+  # set up: the repository secret SNAPCRAFT_STORE_CREDENTIALS (snapcraft
+  # export-login). Without it this job does nothing.
+  snap-store:
+    needs: packages
+    runs-on: ubuntu-latest
+    env:
+      SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+    steps:
+      - if: env.SNAPCRAFT_STORE_CREDENTIALS != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: snap
+          path: snap
+      - if: env.SNAPCRAFT_STORE_CREDENTIALS != ''
+        run: |
+          sudo snap install snapcraft --classic
+          case "$GITHUB_REF_NAME" in *-*|*rc*|*a[0-9]*|*b[0-9]*) channel=beta;; *) channel=stable;; esac
+          snapcraft upload snap/*.snap --release="$channel"
